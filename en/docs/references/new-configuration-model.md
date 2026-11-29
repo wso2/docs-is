@@ -1,4 +1,4 @@
-# New Configuration Model
+# New configuration model
 
 Configuring WSO2 Identity Server is made easier with a simplified, centralized configuration model that supports injecting configurations with multiple methods such as environment variables, to improve compatibility with different configuration automation tools and cloud native environments. The following sections compare the previous configuration model and new configuration model.
 ## Previous configuration model
