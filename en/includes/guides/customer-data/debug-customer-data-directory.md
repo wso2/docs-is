@@ -14,7 +14,7 @@ bin/start.sh --debug        # bin\start.bat --debug on Windows
 
 To follow one request through the logs, send it with an `X-Correlation-ID` header. CDD also accepts `X-Request-ID`. An ID can be up to 64 letters, digits, `.`, `_`, or `-`. For a request without a valid ID, CDD generates one.
 
-CDD returns the ID in the `X-Correlation-ID` response header, and writes it as `correlation_id` on the request's access log record and on the audit records of any changes the request makes. Most application log records do not carry it; find those by their time.
+CDD returns the ID in the `X-Correlation-ID` response header, and writes it as `correlation_id` on the request's access log record and on the audit records of any changes the request makes.
 
 For a call that the {{ product_name }} Console makes to CDD, open the browser's developer tools, find the call in the **Network** tab, and search the CDD logs for its `X-Correlation-ID` response header.
 
