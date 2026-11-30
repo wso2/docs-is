@@ -9,7 +9,7 @@ The remote user store agent is built-in with a secure vault implementation that 
 1. Add the following [secrets] configurations to the bottom of the `deployment.toml` file. Secrets can be listed with any alias and the value should be enclosed within double quotes and square brackets.
 
     === "Configuration format"
-        
+
         ```toml
         [secrets]
         secret_alias = "[secret_value]"

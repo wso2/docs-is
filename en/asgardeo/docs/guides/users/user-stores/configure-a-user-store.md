@@ -7,7 +7,7 @@ WSO2 Identity Platform allows you to connect a remote user store and onboard use
 WSO2 Identity Platform connects to a remote user store through a user store agent that runs in your network. The connection supports both **read/write** and **read-only** user stores, and offers full management capabilities.
 
 !!! note "Switch connections from read-only to read/write"
-    
+
     If you have connected a user store before 7th February 2023, you will only have **read-only** access for the user store. If you need **read/write** access for your user store in WSO2 Identity Platform,
 
     1. Delete the existing remote user store.
@@ -28,7 +28,7 @@ Ensure your system has the following before you proceed.
     - Active Directory (AD)
 
 - To run the user store agent:
-   
+
     - Install JAVA 8 or JAVA 11.
     - Configure `JAVA_HOME`.
 
@@ -96,7 +96,7 @@ To configure a remote user store for your organization:
         <tr>
             <td><b>Access type</b></td>
             <td>
-            Select the access type of the user store. It can be any one of the following: 
+            Select the access type of the user store. It can be any one of the following:
             <br> - Read-only
             <br> - Read/Write
             <br><br><b>Note:</b> The access type of the user store cannot be modified after creation.
@@ -114,7 +114,7 @@ To configure a remote user store for your organization:
         </tr>
         <tr>
             <td><b>Username</b></td>
-            <td>This attribute is used as the user identifier. Provide an attribute that identifies users in your on-premise user store. 
+            <td>This attribute is used as the user identifier. Provide an attribute that identifies users in your on-premise user store.
             <br>For the best experience, use a username that satisfies validation rules in the [Username validation]({{base_path}}/guides/user-accounts/account-login/username-validation/) section.</td>
         </tr>
         <tr>
@@ -153,22 +153,22 @@ After registering the user store, you'll be redirected to the **Setup Guide** of
 
     3. Update the configurations according to your user store settings. A sample configuration is given below for the reference.
 
-        ```conf 
+        ```conf
         [user_store]
         type = "ldap"
         base_dn = "dc=wso2,dc=org"
         connection_url = "ldap://localhost:10391"
         connection_name = "cn=admin,dc=example,dc=org"
         connection_password = "adminpassword"
-        user_id_search_filter = "(&amp;(objectClass=inetOrgperson)(uid=?))"
+        user_id_search_filter = "(&(objectClass=inetOrgperson)(uid=?))"
         user_name_list_filter = "(objectClass=inetOrgperson)"
         user_id_attribute = "uid"
         user_name_attribute = "cn"
-        user_name_search_filter = "(&amp;(objectClass=inetOrgperson)(cn=?))"
+        user_name_search_filter = "(&(objectClass=inetOrgperson)(cn=?))"
         password_hash_method = "PLAIN_TEXT"
         group_search_base = "ou=Groups,dc=example,dc=org"
         group_name_attribute = "cn"
-        group_name_search_filter = "(&amp;(objectClass=groupOfNames)(cn=?))"
+        group_name_search_filter = "(&(objectClass=groupOfNames)(cn=?))"
         group_name_list_filter = "(objectClass=groupOfNames)"
         group_id_attribute = "gid"
         membership_attribute = "member"
