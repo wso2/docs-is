@@ -20,7 +20,7 @@ For a call that the {{ product_name }} Console makes to CDD, open the browser's 
 
 ## Run CDD under a debugger
 
-Start CDD with `--debug` and a port. CDD then also runs under [Delve](https://github.com/go-delve/delve){: target="_blank"}, the Go debugger, which listens on that port for VS Code, GoLand, or the `dlv` command line to attach. You can then set breakpoints, step through the code, and inspect variables.
+Start CDD with `--debug` and a port. CDD then also runs under [Delve](https://github.com/go-delve/delve){: target="_blank"}, the Go debugger, which listens on that port for VS Code or GoLand to attach. You can then set breakpoints, step through the code, and inspect variables.
 
 !!! warning
     Use this mode only on a development or test machine, never on a production server. Anyone who can connect to the debugger port can run code as CDD. CDD binds the port to `127.0.0.1` only.
@@ -76,24 +76,6 @@ You can attach, detach, and attach again while CDD runs.
     3. Run the configuration in **Debug** mode.
 
     The pack is built from a different directory than your copy of the source code. If a breakpoint on a line does not take effect, set it on the function name instead.
-
-=== "Delve command line"
-
-    From the pack directory, connect with the Delve that CDD set up:
-
-    ```bash
-    tools/dlv connect 127.0.0.1:2345
-    ```
-
-    If CDD used a Delve that was already installed, run `dlv connect 127.0.0.1:2345` instead.
-
-    ```text
-    (dlv) break HandleHealth
-    (dlv) continue
-    (dlv) args
-    (dlv) stack
-    (dlv) quit -c                   # detach, and leave CDD running
-    ```
 
 ### What to expect
 
