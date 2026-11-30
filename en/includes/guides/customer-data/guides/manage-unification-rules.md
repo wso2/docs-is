@@ -93,7 +93,7 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 
 {% if product_name == "WSO2 Identity Server" %}
 !!! note
-    In {{ product_name }}, **Tolerant** matching is available only when it is turned on for the {{ cd_name }} deployment. It is on in the `deployment.yaml` shipped with the {{ cd_name }}, and off if the setting is not in `deployment.yaml`. While it is off, tolerant rules cannot be created and existing ones are evaluated as **Exact**. See [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching).
+    In {{ product_name }}, **Tolerant** matching is available only when the {{ cd_name }} deployment turns it on. The `deployment.yaml` shipped with the {{ cd_name }} turns it on, and a `deployment.yaml` without the setting keeps it off. While tolerant matching is off, tolerant rules cannot be created and existing ones are evaluated as **Exact**. See [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching).
 {% endif %}
 
 ![Unification Rules]({{base_path}}/assets/img/guides/customer-data/unification-rules.png){: width="auto" style="display: block; margin: 0;"}

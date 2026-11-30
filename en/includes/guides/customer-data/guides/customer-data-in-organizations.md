@@ -7,6 +7,7 @@ With [organizations]({{base_path}}/guides/organization-management/), a root orga
 ## Before you begin
 
 {% if product_name == "WSO2 Identity Server" %}
+
 - The CDD deployment has organization support turned on, with the following in `<CDD_HOME>/repository/conf/deployment.yaml`:
 
     ```yaml
@@ -15,6 +16,7 @@ With [organizations]({{base_path}}/guides/organization-management/), a root orga
     ```
 
 {% endif %}
+
 - CDD is [enabled]({{base_path}}/guides/customer-data/enable-customer-data-directory) in the root organization.
 
 ## What a child organization inherits
