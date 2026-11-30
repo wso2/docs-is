@@ -1,0 +1,90 @@
+{% if product_name == "WSO2 Identity Server" %}
+
+# Debug the Customer Data Directory
+
+When the Customer Data Directory (CDD) does not behave as you expect, start with its logs. If the logs do not explain the behavior, run CDD under a debugger and step through its code.
+
+## Log at DEBUG level
+
+Start CDD with `--debug` to log at `DEBUG` level until the next restart.
+
+```bash
+bin/start.sh --debug        # bin\start.bat --debug on Windows
+```
+
+To follow one request through the logs, send it with an `X-Correlation-ID` header. CDD writes that ID on every log record of the request and returns it in the `X-Correlation-ID` response header. When a request has no such header, or one that is not a valid ID, CDD generates an ID and returns it the same way.
+
+For a call that the {{ product_name }} Console makes to CDD, open the browser's developer tools, find the call in the **Network** tab, and search the CDD logs for its `X-Correlation-ID` response header.
+
+## Run CDD under a debugger
+
+Start CDD with `--debug` and a port. CDD then also runs under [Delve](https://github.com/go-delve/delve){: target="_blank"}, the Go debugger, which listens on that port for VS Code, GoLand, or the `dlv` command line to attach. You can then set breakpoints, step through the code, and inspect variables.
+
+!!! warning
+    Use this mode only on a development or test machine, never on a production server. Anyone who can connect to the debugger port can run code as CDD. CDD binds the port to `127.0.0.1` only.
+
+### Before you begin
+
+- Install Go or Delve on the machine that runs CDD. The CDD pack does not include Delve.
+    - With Go installed, CDD installs Delve on its first start in this mode, into the `tools` directory of the pack. This needs access to the Go module proxy.
+    - Without Go, install Delve yourself, so that `dlv` is on the `PATH`.
+- Get the CDD source code at the version of your pack, so that the code you step through matches the code that runs:
+
+    ```bash
+    git clone https://github.com/wso2/identity-customer-data-service.git
+    cd identity-customer-data-service
+    git checkout v<version>     # the version in the pack's version.txt
+    ```
+
+- Install VS Code with the Go extension, or GoLand.
+- On macOS, install the Xcode Command Line Tools. If macOS asks for your password when the debugger starts, run `sudo DevToolsSecurity -enable` once.
+
+### Start CDD
+
+```bash
+bin/start.sh --debug 2345       # bin\start.bat --debug 2345 on Windows
+```
+
+CDD logs at `DEBUG` level, and Delve listens on `127.0.0.1:2345`. CDD starts right away and does not wait for a debugger. Press Ctrl+C to stop both.
+
+### Attach a debugger
+
+You can attach, detach, and attach again while CDD runs.
+
+=== "VS Code"
+
+    1. Open the CDD source code in VS Code.
+    2. Open **Run and Debug**, select **Attach to a CDD pack**, and press F5. The repository defines this configuration in `.vscode/launch.json`.
+    3. Set a breakpoint in the code, and send a request that reaches it.
+
+    Press F10 to step over, F11 to step into, and F5 to continue. **Disconnect** leaves CDD running.
+
+=== "GoLand"
+
+    1. Open the CDD source code in GoLand.
+    2. Go to **Run** > **Edit Configurations**, and add a **Go Remote** configuration with **Host** `127.0.0.1` and **Port** `2345`.
+    3. Run the configuration in **Debug** mode.
+
+    The pack is built from a different directory than your copy of the source code. If a breakpoint on a line does not take effect, set it on the function name instead.
+
+=== "Delve command line"
+
+    ```bash
+    dlv connect 127.0.0.1:2345      # or <CDD_HOME>/tools/dlv, if CDD installed Delve
+    ```
+
+    ```text
+    (dlv) break HandleHealth
+    (dlv) continue
+    (dlv) args
+    (dlv) stack
+    (dlv) quit -c                   # detach, and leave CDD running
+    ```
+
+### What to expect
+
+- **Some variables cannot be read.** The pack contains an optimized build. Breakpoints and the call stack work, but some variables show as `optimized away`, and stepping can skip lines.
+- **Paused requests fail.** CDD drops a response that it cannot send within 15 seconds, and the clock keeps running while a request is paused at a breakpoint. The client then gets an error such as `HTTP/2 stream was not closed cleanly`. The {{ product_name }} and the Console also time out on their calls to CDD. Send the request again when you are done.
+- **Ctrl+C stops CDD at once.** CDD does not go through its graceful shutdown in this mode.
+
+{% endif %}
