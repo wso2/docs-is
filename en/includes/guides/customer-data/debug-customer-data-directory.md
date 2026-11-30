@@ -27,17 +27,7 @@ Start CDD with `--debug` and a port. CDD then also runs under [Delve](https://gi
 
 ### Before you begin
 
-- Install Go or Delve on the machine that runs CDD. The CDD pack does not include Delve.
-    - CDD looks for Delve on the `PATH`, in the `tools` directory of the pack, and in Go's bin directory, where `go install` puts it.
-    - If it finds none and Go is installed, CDD installs Delve on its first start in this mode, into the `tools` directory of the pack. This needs access to the Go module proxy.
-    - Without Go, install Delve from a package manager, for example `brew install delve` on macOS.
-- To run `dlv` yourself, for example to connect from a terminal, add Go's bin directory to the `PATH`. `go install` puts `dlv` there, in `~/go/bin` by default, and the Go installer does not add that directory to the `PATH`:
-
-    ```bash
-    export PATH="$(go env GOPATH)/bin:$PATH"
-    ```
-
-    Add the line to your shell profile, such as `~/.zshrc` or `~/.bashrc`, to keep it for new terminals.
+- Install Go on the machine that runs CDD. CDD uses it to set up Delve the first time you start it in this mode.
 - Get the CDD source code at the version of your pack, so that the code you step through matches the code that runs:
 
     ```bash
@@ -55,7 +45,17 @@ Start CDD with `--debug` and a port. CDD then also runs under [Delve](https://gi
 bin/start.sh --debug 2345       # bin\start.bat --debug 2345 on Windows
 ```
 
-CDD logs at `DEBUG` level, and Delve listens on `127.0.0.1:2345`. CDD starts right away and does not wait for a debugger. Press Ctrl+C to stop both.
+The first time, CDD sets up Delve for you: it prints `Installing Delve for debugging`, downloads and builds Delve with Go, and keeps it in the `tools` directory of the pack. This takes up to a minute, and later starts reuse it. If Delve is already installed on the machine, CDD uses that one instead.
+
+CDD then logs at `DEBUG` level, and Delve listens on `127.0.0.1:2345`. CDD starts right away and does not wait for a debugger. Press Ctrl+C to stop both.
+
+!!! note "If CDD cannot set up Delve"
+    CDD needs Go, and access to the Go module proxy, to set up Delve. If either is missing, CDD stops with a message that says so:
+
+    - **No access to the Go module proxy:** set `GOPROXY` to a Go module proxy that your network allows, such as your organization's, and start CDD again.
+    - **No Go:** install Delve from a package manager, for example `brew install delve` on macOS, and start CDD again.
+
+    CDD uses a Delve that is on the `PATH`, or in Go's bin directory (`~/go/bin` by default), where `go install` puts it.
 
 ### Attach a debugger
 
@@ -79,9 +79,13 @@ You can attach, detach, and attach again while CDD runs.
 
 === "Delve command line"
 
+    From the pack directory, connect with the Delve that CDD set up:
+
     ```bash
-    dlv connect 127.0.0.1:2345      # or ~/go/bin/dlv, or <CDD_HOME>/tools/dlv
+    tools/dlv connect 127.0.0.1:2345
     ```
+
+    If CDD used a Delve that was already installed, run `dlv connect 127.0.0.1:2345` instead.
 
     ```text
     (dlv) break HandleHealth
