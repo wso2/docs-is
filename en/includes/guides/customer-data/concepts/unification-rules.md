@@ -1,5 +1,5 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Unification rules
 
@@ -28,6 +28,8 @@ The kind of value matters even when matching is exact, because it decides how mu
 | Date (e.g. date of birth) | Counts for little — birthdays collide | Blocks a merge |
 | Name | Counts for little on its own | Counts against the match |
 | Location / address | Counts for little on its own | Counts for little |
+
+Select **Other** for an attribute that is none of these kinds.
 
 Dates, phone numbers and identifiers are also tidied into a standard form before comparison, so the same date written two ways still matches, and `ABC123` and `abc123` match as unique identifiers. Names, email addresses and locations matched exactly must be identical character for character.
 

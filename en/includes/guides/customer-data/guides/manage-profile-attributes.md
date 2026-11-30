@@ -2,7 +2,7 @@
 
 # Manage profile attributes
 
-Profile attributes control which fields can be stored on a profile and how they behave. Manage them from the **Customer Data** page in the console, under **Profile Attributes**.
+Profile attributes control which fields can be stored on a profile and how they behave. Manage them from the **Customer Data** page in the Console, under **Profile Attributes**.
 
 For a conceptual overview of attribute types, mutability, and merge strategies see [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes).
 
@@ -12,7 +12,7 @@ For a conceptual overview of attribute types, mutability, and merge strategies s
 
 {% set steps %}
 
-1. From the console, go to **Customer Data** and select **Profile Attributes**.
+1. From the Console, go to **Customer Data** and select **Profile Attributes**.
 2. The list shows every attribute defined for your organization, each tagged with its scope.
 
 {% endset %}
@@ -45,16 +45,13 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
 
 1. Click **Add Profile Attribute**.
 2. In the **General Details** step, fill in:
-    - **Scope** — `Traits` or `Application Data`.
-    - **Application** — required for `Application Data` attributes. Select the application the attribute belongs to.
-    - **Attribute name** — the name of the attribute (e.g. `preferred_language`). The scope prefix is added automatically.
-    - **Display name** — optional, human-readable label.
-    - **Description** — optional, a short description of the attribute.
+    - **Attribute** — select the scope, **Traits** or **Application Data**, and enter the name of the attribute (e.g. `preferred_language`). For **Application Data**, also select the application the attribute belongs to. The scope prefix is added automatically.
+    - **Display Name** — optional, a human-readable name.
 3. Click **Next** and, in the **Type & Configuration** step, fill in:
-    - **Value type** — see [supported value types]({{base_path}}/guides/customer-data/concepts/profile-attributes#supported-value-types).
-    - **Mutability** — controls whether the value can be changed once set.
-    - **Allow multiple values** — select if the attribute holds an array of values. Required when the merge strategy is `Combine`.
-    - **Merge strategy** — `Overwrite` or `Combine`. Choose `Combine` for attributes where both pre- and post-merge values should be kept (e.g. interest tags).
+    - **Value Type** — the data type that the attribute holds. See [supported value types]({{base_path}}/guides/customer-data/concepts/profile-attributes#supported-value-types). For **Text**, you can define the allowed label-value pairs. For **Object**, select the **Sub-attributes** it holds.
+    - **Mutability** — controls whether the attribute value can change once set.
+    - **Allow Multiple Values for this attribute** — select this option if the attribute can have multiple values. Required when the merge strategy is **Combine**.
+    - **Merge Strategy** — **Overwrite** or **Combine**. Determines how the values of the attribute from different profiles are merged when the profiles are unified. Choose **Combine** for attributes where both pre- and post-merge values should be kept (e.g. interest tags).
 4. Click **Finish**.
 
 {% endset %}
@@ -154,7 +151,7 @@ Existing profile data stored under the attribute is dropped.
 
 `merge_strategy` is applied on **future** unification runs only. Existing master profiles are not re-merged when you change the strategy.
 
-If you switch a single-valued attribute to `combine`, also select **Allow multiple values** — otherwise the merge will fall back to `overwrite`.
+If you switch a single-valued attribute to `combine`, also select **Allow Multiple Values for this attribute** — otherwise the merge will fall back to `overwrite`.
 
 ---
 

@@ -6,7 +6,7 @@ Configure when matching profiles require administrator review or can be unified 
 
 {% set steps %}
 
-Manage these settings from the **Customer Data** page in the console, under **Settings** → **Profile unification**.
+Manage these settings from the **Customer Data** page in the Console, under **Settings** → **Profile unification**. Select **Update** to save your changes.
 
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}

@@ -1,6 +1,6 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
-{% set cd_title = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer data service" %}
+{% set cd_name = "Customer Data Directory" %}
+{% set cd_title = "Customer Data Directory" %}
 
 <h1>{{ cd_title }} use cases</h1>
 
@@ -10,7 +10,7 @@ These guides show common patterns for integrating with the {{ cd_name }} from yo
 
 ## Before you begin
 
-- [Enable {{ cd_name }}]({{base_path}}/guides/customer-data/enable-customer-data-service) for your organization.
+- [Enable {{ cd_name }}]({{base_path}}/guides/customer-data/enable-customer-data-directory) for your organization.
 - A [machine-to-machine (M2M) application]({{base_path}}/guides/applications/register-machine-to-machine-app) is registered for your backend to call the {{ cd_name }} APIs, granted the `internal_cds_profile_create`, `internal_cds_profile_update`, and `internal_cds_profile_view` scopes and configured to issue tokens with the `iam-cds` audience. If your backend links profiles through the link API, the application also has the `internal_cds_profile_link` scope.
 - The [profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes) that your activity maps to are defined, each with the merge strategy it should use.
 - The [unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules) that decide when two profiles are the same person are defined.

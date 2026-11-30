@@ -1,5 +1,5 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Unify anonymous and registered profiles
 
@@ -16,11 +16,11 @@ Registration is the deterministic signal that ties the activity to the user, so 
 
 ## Configure
 
-The activity captured is stored in [profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes). Add the attributes your anonymous activity maps to from the console:
+The activity captured is stored in [profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes). Add the attributes your anonymous activity maps to from the Console:
 
 1. Go to **Customer Data**, select **Profile Attributes**, and click **Add Profile Attribute**.
-2. Choose the **Scope** and set the **Attribute name**.
-3. Choose the **Value type** and the **Merge strategy**, which controls what happens to the value when the temporary profile merges into the permanent one. Use `Combine` with **Allow multiple values** to keep the values captured before registration alongside those added after.
+2. In **Attribute**, select the scope and enter the attribute name. Click **Next**.
+3. Choose the **Value Type** and the **Merge Strategy**, which controls what happens to the value when the temporary profile merges into the permanent one. Use **Combine** with **Allow Multiple Values for this attribute** to keep the values captured before registration alongside those added after.
 4. Click **Finish**.
 
 For the full field reference, see [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes).

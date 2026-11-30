@@ -1,5 +1,5 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Accumulate data across multiple devices
 
@@ -18,20 +18,20 @@ Signing in is the deterministic signal that the devices belong to the same perso
 
 The activity accumulated are stored in [profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes). What happens to those values when two profiles merge is governed by each attribute's **merge strategy**, not by any unification rule.
 
-Add each attribute that should accumulate across devices from the console:
+Add each attribute that should accumulate across devices from the Console:
 
 1. Go to **Customer Data**, select **Profile Attributes**, and click **Add Profile Attribute**.
-2. Choose the **Scope** — for example `Traits`, or `Application Data` with the **Application** set to your application — and set the **Attribute name**.
-3. Choose the **Value type**.
-4. Set the **Merge strategy** to `Combine`.
-5. Select **Allow multiple values** (required for `Combine`).
+2. In **Attribute**, select the scope — for example **Traits**, or **Application Data** with your application selected — and enter the attribute name. Click **Next**.
+3. Choose the **Value Type**.
+4. Set the **Merge Strategy** to **Combine**.
+5. Select **Allow Multiple Values for this attribute** (required for **Combine**).
 6. Click **Finish**.
 
 For the full field reference, see [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes).
 
 !!! warning
 
-    If the merge strategy is `overwrite`, the value from the most recently merged device replaces the value captured earlier on another device, and the user appears to lose the activity from their other device. Use `combine` with **Allow multiple values** selected for any attribute that should accumulate across devices. See [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes).
+    If the merge strategy is `overwrite`, the value from the most recently merged device replaces the value captured earlier on another device, and the user appears to lose the activity from their other device. Use `combine` with **Allow Multiple Values for this attribute** selected for any attribute that should accumulate across devices. See [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes).
 
 ## Implement
 

@@ -1,10 +1,10 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
-{% set cd_lower = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "customer data service" %}
+{% set cd_name = "Customer Data Directory" %}
+{% set cd_lower = "Customer Data Directory" %}
 
 <h1>Enable {{ cd_lower }}</h1>
 
-The {{ cd_name }} is disabled by default. Enable it for your organization from the **Customer Data** page in the console.
+The {{ cd_name }} is disabled by default. Enable it for your organization from the **Customer Data** page in the Console.
 
 {% if product_name == "WSO2 Identity Server" %}
 !!! note "Before you begin"
@@ -15,19 +15,19 @@ Enabling the {{ cd_name }} for an organization also creates an application named
 
 ## Enable {{ cd_lower }}
 
-1. On the console, go to **Customer Data** in the left navigation pane.
-2. Turn on the **Enable Customer Data Service** toggle.
+1. On the Console, go to **Customer Data** in the left navigation pane.
+2. Turn on the **Enable {{ cd_name }}** toggle.
 
-Once enabled, the page shows the profiles collected for your organization, along with the **Profile Attributes** and **Unification Rules** configurations.
+Once enabled, the page shows the profiles collected for your organization, along with **Organization Access Settings**, **Profile Attributes**, **Unification Rules**, and **Review Tasks**. Select **Settings** to configure how the {{ cd_name }} behaves for your organization.
 
-![Enable Customer Data Service]({{base_path}}/assets/img/guides/customer-data/enable-cds-toggle.png){: width="auto" style="display: block; margin: 0;"}
+![Enable {{ cd_name }}]({{base_path}}/assets/img/guides/customer-data/enable-cdd-toggle.png){: width="auto" style="display: block; margin: 0;"}
 
 ## Disable {{ cd_lower }}
 
 To turn the feature off again,
 
-1. On the console, go to **Customer Data** in the left navigation pane.
-2. Turn off the **Enable Customer Data Service** toggle.
+1. On the Console, go to **Customer Data** in the left navigation pane.
+2. Turn off the **Enable {{ cd_name }}** toggle.
 
 Existing profile, attribute, and unification rule data is preserved while the feature is disabled.
 

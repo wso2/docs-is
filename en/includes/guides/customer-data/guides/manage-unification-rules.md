@@ -1,9 +1,9 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Manage unification rules
 
-Unification rules tell the {{ cd_name }} when two profiles should be recognized as the same person and merged. Manage them from the **Customer Data** page in the console, under **Unification Rules**.
+Unification rules tell the {{ cd_name }} when two profiles should be recognized as the same person and merged. Manage them from the **Customer Data** page in the Console, under **Unification Rules**.
 
 For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules).
 
@@ -13,7 +13,7 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 
 {% set steps %}
 
-1. From the console, go to **Customer Data** and select **Unification Rules**.
+1. From the Console, go to **Customer Data** and select **Unification Rules**.
 2. The list shows every rule defined for your organization, ordered by priority. The lowest priority number is evaluated first.
 
 {% endset %}
@@ -44,11 +44,11 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 
 1. Click **Add Unification Rule**.
 2. Fill in:
-    - **Rule name** — human-readable name.
-    - **Attribute** — the profile attribute to match on. Select the scope (e.g. `Identity Attributes`) and the attribute (e.g. `emailaddress`).
-    - **What this attribute holds** — the kind of value the attribute carries, such as **Email address** or **Name**. This decides how values are compared and how much a match counts. See [what the attribute holds]({{base_path}}/guides/customer-data/concepts/unification-rules).
-    - **How it is matched** — **Exact** matches only the same value. Dates, phone numbers and unique identifiers are put in a standard form first, so `ABC123` and `abc123` match as unique identifiers; names, email addresses and locations must be identical character for character. **Tolerant** also matches typos and spelling variations, so it finds duplicates exact matching misses, and sends more matches for an administrator to confirm.
-    - **Priority** — lower numbers are evaluated first.
+    - **Rule Name** — a name that describes the unification criteria, e.g. `Unify on email`. The name cannot be changed after the rule is created.
+    - **Attribute** — the profile attribute to match on. Select the scope, **Identity Attributes** or **Trait**, and the attribute (e.g. `emailaddress`).
+    - **How it is matched** — **Exact** matches only the same value. Dates, phone numbers and unique identifiers are put in a standard form first, so `ABC123` and `abc123` match as unique identifiers; names, email addresses and locations must be identical character for character. Keep **Exact** for identifiers, where a difference means a different person. **Tolerant** also matches typos and spelling variations, so it finds duplicates exact matching misses, and sends more matches for an administrator to confirm.
+    - **What this attribute holds** — the kind of value the attribute carries: **Email address**, **Phone number**, **Name**, **Unique identifier**, **Date (e.g. date of birth)**, **Location / address** or **Other**. This decides how values are compared and how much a match counts. **Unique identifier** and **Date (e.g. date of birth)** are offered only with **Exact**. See [what the attribute holds]({{base_path}}/guides/customer-data/concepts/unification-rules#what-the-attribute-holds).
+    - **Priority** — lower numbers mean higher priority. Rules with higher priority are evaluated first.
     - **Enable this rule immediately** — select this option to apply the rule when you create it.
 3. Click **Create Rule**.
 
@@ -76,9 +76,9 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 
     | Field | Console |
     |---|---|
-    | `rule_name` | **Rule name**. It cannot be changed later. |
+    | `rule_name` | **Rule Name**. It cannot be changed later. |
     | `property_name` | **Attribute**, written `<scope>.<attribute>`. |
-    | `attribute_type` | **What this attribute holds**: `PRIMITIVE_EXACT`, `FUZZY_STRING`, `NAME`, `EMAIL`, `PHONE`, `LOCATION`, `DATE` or `UNIQUE_ID`. |
+    | `attribute_type` | **What this attribute holds**: `EMAIL`, `PHONE`, `NAME`, `UNIQUE_ID`, `DATE`, `LOCATION`, or for **Other**, `PRIMITIVE_EXACT` with `deterministic` and `FUZZY_STRING` with `fuzzy`. |
     | `unification_method` | **How it is matched**: `deterministic` for **Exact**, `fuzzy` for **Tolerant**. |
     | `priority` | **Priority**. |
     | `is_active` | **Enable this rule immediately**. |
@@ -93,7 +93,7 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 
 {% if product_name == "WSO2 Identity Server" %}
 !!! note
-    In {{ product_name }}, **Tolerant** matching is available only when it is turned on for the {{ cd_name }} deployment. It is off by default. While it is off, tolerant rules cannot be created and existing ones are evaluated as **Exact**. See [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching).
+    In {{ product_name }}, **Tolerant** matching is available only when it is turned on for the {{ cd_name }} deployment. It is on in the `deployment.yaml` shipped with the {{ cd_name }}, and off if the setting is not in `deployment.yaml`. While it is off, tolerant rules cannot be created and existing ones are evaluated as **Exact**. See [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching).
 {% endif %}
 
 ![Unification Rules]({{base_path}}/assets/img/guides/customer-data/unification-rules.png){: width="auto" style="display: block; margin: 0;"}

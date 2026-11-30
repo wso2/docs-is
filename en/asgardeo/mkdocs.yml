@@ -621,7 +621,7 @@ nav:
         - Workflow requests: guides/workflows/workflow-requests.md
       - Customer Data:
         - Customer Data: guides/customer-data/index.md
-        - Enable Customer Data Service: guides/customer-data/enable-customer-data-service.md
+        - Enable Customer Data Directory: guides/customer-data/enable-customer-data-directory.md
         - Concepts:
           - Profiles: guides/customer-data/concepts/profiles.md
           - Profile attributes: guides/customer-data/concepts/profile-attributes.md
@@ -631,6 +631,7 @@ nav:
           - Manage unification rules: guides/customer-data/guides/manage-unification-rules.md
           - Configure matching confidence: guides/customer-data/guides/configure-matching-confidence.md
           - Review profile matches: guides/customer-data/guides/review-profile-matches.md
+          - Customer data in organizations: guides/customer-data/guides/customer-data-in-organizations.md
         - Use cases:
           - Use cases: guides/customer-data/use-cases/index.md
           - Unify anonymous and registered profiles: guides/customer-data/use-cases/self-registration.md

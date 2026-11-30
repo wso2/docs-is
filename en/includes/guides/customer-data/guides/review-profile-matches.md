@@ -1,17 +1,17 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Review profile matches
 
 Where the {{ cd_name }} finds two profiles similar enough to be worth asking about, but not similar enough to unify on its own, it adds the pair to a review queue for an administrator to decide.
 
-Open it from the **Customer Data** page in the console, under **Review Tasks**.
+Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 
 ## Review a pair
 
 {% set steps %}
 
-1. From the console, go to **Customer Data** and select **Review Tasks**.
+1. From the Console, go to **Customer Data** and select **Review Tasks**.
 2. The list shows each pair with its match score, strongest matches first.
 3. Expand a row to see the evidence — the attributes each rule compared, the values held by both profiles, and what each scored.
 4. Choose **Merge** or **Reject**.
