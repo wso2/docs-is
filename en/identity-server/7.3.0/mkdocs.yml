@@ -124,7 +124,7 @@ extra:
 hooks:
   - hooks.py
   - ../../flatten_markdown.py
-  - ../../home_page_links.py
+  - ../../home_page.py
 
 plugins:
   - search: 
