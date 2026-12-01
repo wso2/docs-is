@@ -1,163 +1,310 @@
 ---
 template: templates/guided-home-page.html
 
-# Home page content, rendered top to bottom by templates/guided-home-page.html.
-# Each `path` is a docs source file relative to docs/. The build warns if a
-# path no longer exists (see en/home_page_links.py).
+# The home page content is the Markdown below, so it reads well in any
+# Markdown renderer or converter. These hints only style it on this site:
+# templates/guided-home-page.html renders it, and en/home_page.py merges the
+# two. List one entry per `##` section, in order, with one icon per item and
+# one logo per framework, also in order.
 home:
   sections:
     - layout: steps
       featured: true
       eyebrow: Start here
-      title: Get up and running in three steps
-      description: "New to WSO2 Identity Platform? Create your account, explore the Console, and add login to your first app."
-      items:
-        - title: Create your account
-          text: "Sign up for WSO2 Identity Platform and set up your first organization in minutes."
-          cta: Create an account
-          path: get-started/create-identity-platform-account.md
-        - title: Explore the platform
-          text: "Take a tour of the Console and try login with a sample application."
-          cta: Explore the Console
-          path: get-started/explore-identity-platform.md
-        - title: Integrate your app
-          text: "Pick your framework for a step-by-step guide, or start from a sample app."
-          cta: See all integration options
-          path: get-started/start-integrating-apps/index.md
-          frameworks:
-            - title: "React"
-              logo: react
-              path: quick-starts/react.md
-            - title: "Next.js"
-              logo: nextjs
-              path: quick-starts/nextjs.md
-            - title: "Angular"
-              logo: angular
-              path: quick-starts/angular.md
-            - title: "Vue"
-              logo: vue
-              path: quick-starts/vue.md
-            - title: "Nuxt"
-              logo: nuxt
-              path: quick-starts/nuxt.md
-            - title: "JavaScript"
-              logo: javascript
-              path: quick-starts/javascript.md
-            - title: "Node.js"
-              logo: node
-              path: quick-starts/nodejs.md
-            - title: "Express.js"
-              logo: expressjs
-              path: complete-guides/expressjs/introduction.md
-            - title: ".NET"
-              logo: dotnet
-              path: complete-guides/dotnet/introduction.md
-            - title: "Spring Boot"
-              logo: spring-boot
-              path: quick-starts/springboot.md
+      logos:
+        - react
+        - nextjs
+        - angular
+        - vue
+        - nuxt
+        - javascript
+        - node
+        - expressjs
+        - dotnet
+        - spring-boot
     - layout: tiles
       eyebrow: Guides
-      title: Explore by capability
-      description: "Go straight to the guides for the identity feature you are working on."
-      items:
-        - title: "Applications"
-          text: "Register web, mobile, and machine-to-machine apps."
-          icon: octicons/browser-24
-          path: guides/applications/index.md
-        - title: "Authentication"
-          text: "Passwordless login, MFA, social login, and adaptive flows."
-          icon: octicons/key-24
-          path: guides/authentication/index.md
-        - title: "Authorization"
-          text: "Role-based access control and API authorization."
-          icon: octicons/shield-check-24
-          path: guides/authorization/index.md
-        - title: "User management"
-          text: "Users, groups, roles, and connected user stores."
-          icon: octicons/people-24
-          path: guides/users/index.md
-        - title: "User self-service"
-          text: "Self sign-up, account recovery, and My Account."
-          icon: octicons/person-24
-          path: guides/user-self-service/index.md
-        - title: "Organizations"
-          text: "Build B2B apps with organizations and delegated administration."
-          icon: octicons/organization-24
-          path: guides/organization-management/index.md
-        - title: "Branding"
-          text: "Customize login pages, emails, and text to match your brand."
-          icon: octicons/paintbrush-16
-          path: guides/branding/index.md
-        - title: "Agentic AI"
-          text: "Give AI agents an identity and secure MCP servers."
-          icon: octicons/dependabot-24
-          path: guides/agentic-ai/ai-agents/index.md
+      icons:
+        - octicons/browser-24
+        - octicons/key-24
+        - octicons/shield-check-24
+        - octicons/people-24
+        - octicons/person-24
+        - octicons/organization-24
+        - octicons/paintbrush-16
+        - octicons/dependabot-24
     - layout: stages
       eyebrow: Go live
-      title: Get ready for production
-      description: "Prepare your organization for real users, then monitor and improve it."
-      items:
-        - title: "Custom domain"
-          text: "Serve login pages from your own domain."
-          icon: octicons/globe-24
-          path: guides/branding/configure-custom-domains.md
-        - title: "Notifications"
-          text: "Send emails and SMS through your own providers."
-          icon: octicons/mail-24
-          path: guides/notification-channels/configure-email-provider.md
-        - title: "Account security"
-          text: "Set login security, account recovery, and onboarding policies."
-          icon: octicons/shield-lock-24
-          path: guides/account-configurations/index.md
-        - title: "Extend"
-          text: "Add your own logic to flows with service extensions."
-          icon: octicons/plug-24
-          path: guides/service-extensions/understanding-service-extensions.md
-        - title: "Monitor"
-          text: "Review audit and diagnostic logs."
-          icon: octicons/pulse-24
-          path: guides/identity-platform-logs/index.md
-        - title: "Analyze"
-          text: "Track sign-ins and user activity with insights."
-          icon: octicons/graph-24
-          path: guides/insights/index.md
+      icons:
+        - octicons/globe-24
+        - octicons/mail-24
+        - octicons/shield-lock-24
+        - octicons/plug-24
+        - octicons/pulse-24
+        - octicons/graph-24
     - layout: tiles
       eyebrow: Developer resources
-      title: Build on WSO2 Identity Platform
-      description: "APIs, SDKs, and working samples to extend and integrate the platform."
-      items:
-        - title: "APIs"
-          text: "REST APIs to manage and extend your organization."
-          icon: octicons/code-24
-          path: apis/index.md
-        - title: "SDKs and integrations"
-          text: "Libraries for web, mobile, and backend apps."
-          icon: octicons/package-24
-          path: integrations/index.md
-        - title: "Sample apps"
-          text: "Run working apps against your organization."
-          icon: octicons/beaker-24
-          path: get-started/try-samples/index.md
-        - title: "Tutorials"
-          text: "End-to-end scenarios to learn by doing."
-          icon: octicons/mortar-board-24
-          path: tutorials/index.md
+      icons:
+        - octicons/code-24
+        - octicons/package-24
+        - octicons/beaker-24
+        - octicons/mortar-board-24
     - layout: links
       eyebrow: Community and support
-      title: Get help and contribute
-      items:
-        - title: "Join the community"
-          text: "Ask questions and learn from other developers on Discord."
-          icon: octicons/comment-discussion-24
-          url: https://discord.com/invite/wso2
-        - title: "Improve the docs"
-          text: "Report a docs issue or suggest a change on GitHub."
-          icon: octicons/mark-github-16
-          url: https://github.com/wso2/docs-is/issues
-        - title: "Get enterprise support"
-          text: "Explore plans with support from WSO2 experts."
-          icon: octicons/briefcase-24
-          url: https://wso2.com/identity-platform/pricing/
+      icons:
+        - octicons/comment-discussion-24
+        - octicons/mark-github-16
+        - octicons/briefcase-24
 ---
 
-<!-- The home page is rendered from templates/guided-home-page.html using the front matter above. -->
+
+# WSO2 Identity Platform documentation
+
+Learn how to build a seamless login experience for your applications using WSO2 Identity Platform.
+
+## Get up and running in three steps
+
+New to WSO2 Identity Platform? Create your account, explore the Console, and add login to your first app.
+
+<div class="row">
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+### 1. Create your account
+
+Sign up for WSO2 Identity Platform and set up your first organization in minutes.
+
+[Create an account →](get-started/create-identity-platform-account.md)
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+### 2. Explore the platform
+
+Take a tour of the Console and try login with a sample application.
+
+[Explore the Console →](get-started/explore-identity-platform.md)
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+### 3. Integrate your app
+
+Pick your framework for a step-by-step guide, or start from a sample app.
+
+- [React](quick-starts/react.md)
+- [Next.js](quick-starts/nextjs.md)
+- [Angular](quick-starts/angular.md)
+- [Vue](quick-starts/vue.md)
+- [Nuxt](quick-starts/nuxt.md)
+- [JavaScript](quick-starts/javascript.md)
+- [Node.js](quick-starts/nodejs.md)
+- [Express.js](complete-guides/expressjs/introduction.md)
+- [.NET](complete-guides/dotnet/introduction.md)
+- [Spring Boot](quick-starts/springboot.md)
+
+[See all integration options →](get-started/start-integrating-apps/index.md)
+
+</div></div>
+
+</div>
+
+## Explore by capability
+
+Go straight to the guides for the identity feature you are working on.
+
+<div class="row">
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Applications](guides/applications/index.md)**
+
+Register web, mobile, and machine-to-machine apps.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Authentication](guides/authentication/index.md)**
+
+Passwordless login, MFA, social login, and adaptive flows.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Authorization](guides/authorization/index.md)**
+
+Role-based access control and API authorization.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[User management](guides/users/index.md)**
+
+Users, groups, roles, and connected user stores.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[User self-service](guides/user-self-service/index.md)**
+
+Self sign-up, account recovery, and My Account.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Organizations](guides/organization-management/index.md)**
+
+Build B2B apps with organizations and delegated administration.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Branding](guides/branding/index.md)**
+
+Customize login pages, emails, and text to match your brand.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Agentic AI](guides/agentic-ai/ai-agents/index.md)**
+
+Give AI agents an identity and secure MCP servers.
+
+</div></div>
+
+</div>
+
+## Get ready for production
+
+Prepare your organization for real users, then monitor and improve it.
+
+<div class="row">
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Custom domain](guides/branding/configure-custom-domains.md)**
+
+Serve login pages from your own domain.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Notifications](guides/notification-channels/configure-email-provider.md)**
+
+Send emails and SMS through your own providers.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Account security](guides/account-configurations/index.md)**
+
+Set login security, account recovery, and onboarding policies.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Extend](guides/service-extensions/understanding-service-extensions.md)**
+
+Add your own logic to flows with service extensions.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Monitor](guides/identity-platform-logs/index.md)**
+
+Review audit and diagnostic logs.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Analyze](guides/insights/index.md)**
+
+Track sign-ins and user activity with insights.
+
+</div></div>
+
+</div>
+
+## Build on WSO2 Identity Platform
+
+APIs, SDKs, and working samples to extend and integrate the platform.
+
+<div class="row">
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[APIs](apis/index.md)**
+
+REST APIs to manage and extend your organization.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[SDKs and integrations](integrations/index.md)**
+
+Libraries for web, mobile, and backend apps.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Sample apps](get-started/try-samples/index.md)**
+
+Run working apps against your organization.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Tutorials](tutorials/index.md)**
+
+End-to-end scenarios to learn by doing.
+
+</div></div>
+
+</div>
+
+## Get help and contribute
+
+<div class="row">
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Join the community](https://discord.com/invite/wso2)**
+
+Ask questions and learn from other developers on Discord.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Improve the docs](https://github.com/wso2/docs-is/issues)**
+
+Report a docs issue or suggest a change on GitHub.
+
+</div></div>
+
+<div class="col col--6 margin-bottom--md"><div class="card padding--md">
+
+**[Get enterprise support](https://wso2.com/identity-platform/pricing/)**
+
+Explore plans with support from WSO2 experts.
+
+</div></div>
+
+</div>
