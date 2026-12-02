@@ -36,6 +36,8 @@ To cluster any running Carbon instance, either one of the following ports must b
 - `45564` - Opened if the membership scheme is multicast
 - `4000` - Opened if the membership scheme is wka
 
+Open the clustering port only to the other nodes of the cluster. Don't expose it to client applications or external networks.
+
 ## Random ports
 
 Certain ports are randomly opened during server startup. This is due to specific properties and configurations that become effective when the product is started. Note that the IDs of these random ports will change every time the server is started.
