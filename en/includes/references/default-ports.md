@@ -7,7 +7,7 @@ This page describes the default ports that are used for each WSO2 product when t
 offset = <PORT_OFFSET_VALUE>
 ```
 
-For example, if you are running two WSO2 products on the same server, and you set the port offset to `1` in one product and `2` in the second product, the management console port will be changed from the default of `9443` to `9444` in the first product and to `9445` in the second product. See [here](#change-the-offset-for-default-ports) for more information on changing the offset.
+For example, if you are running two WSO2 products on the same server, and you set the port offset to `1` in one product and `2` in the second product, the management console port will be changed from the default of `9443` to `9444` in the first product and to `9445` in the second product. See [Change the offset for default ports](#change-the-offset-for-default-ports) for more information.
 
 ## Common ports
 
@@ -20,7 +20,6 @@ WSO2 products that provide a WSO2 IS console use the following servlet transport
 - `9443` - HTTPS servlet transport (the default URL of the WSO2 IS console is `https://localhost:9443/console`)
 - `9763` - HTTP servlet transport
 
-
 <!-- TODO ## JMX monitoring ports
 
 WSO2 Carbon platform uses TCP ports to monitor a running Carbon instance using a JMX client such as JConsole. By default, JMX is enabled in all products. To disable it, see [Disable JMX for the server]({{base_path}}/deploy/monitor/jmx-based-monitoring/#disable-jmx-for-the-server).
@@ -28,13 +27,15 @@ WSO2 Carbon platform uses TCP ports to monitor a running Carbon instance using a
 - `11111` - RMIRegistry port. Used to monitor Carbon remotely
 - `9999` - RMIServer port. Used along with the RMIRegistry port when Carbon is monitored from a JMX client that is behind a firewall-->
 
-
 ## Clustering ports
 
 To cluster any running Carbon instance, either one of the following ports must be opened.
 
 - `45564` - Opened if the membership scheme is multicast
 - `4000` - Opened if the membership scheme is wka
+
+!!! important
+    **Open the clustering port only to the other nodes of the cluster. Don't expose it to client applications or external networks.**
 
 ## Random ports
 
@@ -64,7 +65,7 @@ WSO2 IS also opens the following additional ports.
 
 ## Change the offset for default ports
 
-When you run multiple {{product_name}} instances, you need to change their default ports with a port offset. Port offset defines the number by which all ports defined in the runtime (such as for HTTP/HTTPS) will be changed. 
+When you run multiple {{product_name}} instances, you need to change their default ports with a port offset. Port offset defines the number by which all ports defined in the runtime (such as for HTTP/HTTPS) will be changed.
 
 !!! note
 
@@ -76,7 +77,7 @@ There are two ways to set an offset to a port:
 
 - Pass the port offset to the server during startup. The following command starts the server with the default port incremented by 3.
 
-    ```
+    ```bash
     ./wso2server.sh -DportOffset=3
     ```
 
