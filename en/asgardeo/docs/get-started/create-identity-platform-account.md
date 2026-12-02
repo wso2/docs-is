@@ -4,16 +4,13 @@ Let's begin setting up your WSO2 Identity Platform account.
 
 ## Create an organization
 
-An organization in WSO2 Identity Platform will be your own unique space and it will contain your users and application configurations. Let's sign up and create your first organization.
+An organization in WSO2 Identity Platform will be your own unique space and it will contain your users and application configurations.
 
-1. Go to the [WSO2 Identity Platform webpage](https://wso2.com/identity-platform/) and click **Sign up for free**.
+!!! warning "New sign-ups have moved to Choreo Cloud"
+    Registration for new WSO2 Identity Platform organizations is no longer available. To get started, sign up and create your organization in Choreo Cloud. See [Sign up and create your organization](https://docs.choreolabs.com/documentation/cloud-console/cloud/get-started/sign-up/) for instructions.
 
-2. Enter your email address and click **Register**. You will receive an email with instructions on how to complete your account creation.
-
-    ![Sign up to WSO2 Identity Platform]({{base_path}}/assets/img/get-started/sign-up-to-asgardeo.png){: width="700" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
-
-!!! tip "Access the WSO2 Identity Platform Console"
-    As an organization owner or administrator, you can manage your organizations, applications, and users through the WSO2 Identity Platform Console. Make sure to use the appropriate console URL based on the region chosen during registration.
+!!! tip "Already have a WSO2 Identity Platform organization?"
+    Existing organizations are not affected. As an organization owner or administrator, you can continue to manage your organizations, applications, and users through the WSO2 Identity Platform Console. Make sure to use the console URL for the region your organization was created in.
 
     - US Region: https://console.asgardeo.io
     - EU Region: https://console.eu.asgardeo.io
