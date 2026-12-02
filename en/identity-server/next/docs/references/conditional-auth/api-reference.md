@@ -1207,7 +1207,7 @@ This function updates the user password.
 
 `skipLoginCaptcha(context)`
 
-This function turns off the login reCAPTCHA for the current login. The sign-in page shows no reCAPTCHA, the submit isn't checked for a reCAPTCHA token, and an external bot detection decision service, if configured, isn't asked. Call it before the first `executeStep()`. Called later, it has no effect on steps that have already run, and {{product_name}} logs a warning.
+This function turns off the login reCAPTCHA for the current login. The sign-in page shows no reCAPTCHA, the submit isn't checked for a reCAPTCHA token, and a bot challenge service, if configured, isn't asked. Call it before the first `executeStep()`. Called later, it has no effect on steps that have already run, and {{product_name}} logs a warning.
 
 - **Parameters**
 

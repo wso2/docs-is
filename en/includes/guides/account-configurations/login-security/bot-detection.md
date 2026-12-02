@@ -27,68 +27,93 @@ To enable bot detection, proceed with the following:
 
 {% if product_name == "WSO2 Identity Server" and is_version > "7.3.0" %}
 
-## Use an external bot detection service
+## Use a bot challenge service
 
-You can connect {{product_name}} to an external bot detection decision service. The service then decides whether a protected page needs reCAPTCHA, and it checks every reCAPTCHA token in place of {{product_name}}'s own check with Google. {{product_name}} still renders the reCAPTCHA widget.
+You can connect {{product_name}} to an external bot challenge service. The service decides whether a protected page needs reCAPTCHA, and it checks every reCAPTCHA token in place of {{product_name}}'s own check with Google. {{product_name}} still renders the reCAPTCHA widget.
 
-- Before a protected sign-in, registration or recovery page, {{product_name}} asks the service once per login session or flow. The service answers `allow` (no captcha), `captcha` (show reCAPTCHA) or `block` (show an access denied page).
-- When a page showed reCAPTCHA, {{product_name}} sends the token to the service on submit. The service checks it with Google using its own secret and answers `allow` or `block`.
-- Every other reCAPTCHA check, such as password recovery, self-registration and the recovery REST API, asks the service whether the token is valid.
+- Before a protected sign-in, registration or recovery page, {{product_name}} asks the service once per login session or flow. The service answers allow (no captcha), captcha (show reCAPTCHA) or block (show an access denied page).
+- When a page showed reCAPTCHA, {{product_name}} sends the token to the service on submit. The service checks it with Google using its own secret and accepts or rejects it.
+- Every other reCAPTCHA check, such as password recovery, self-registration and the recovery REST API, also sends the token to the service.
 
-The organization's bot detection settings in the Console still decide which flows are protected.
+The Bot Detection switch above still decides which flows are protected. When it is off, {{product_name}} doesn't call the service.
 
-### Configure the decision service
+### Allow bot challenge services on the server
 
 Add the following to the `deployment.toml` file in the `<IS_HOME>/repository/conf/` directory, then restart the server. The `[recaptcha]` configuration must also be in place.
 
 ```toml
 [bot_detection]
 enabled = true
-provider = "http"
-on_error = "captcha"
-on_verify_error = "block"
+allowed_hosts = "bot.example.com"
+max_timeout_ms = 3000
+retry_count = 0
 correlation_header = "X-Correlation-ID"
-send_username = false
-
-[bot_detection.http]
-url = "https://<decision-service>/bot/assess"
-verify_url = "https://<decision-service>/bot/captcha-result"
-validate_url = "https://<decision-service>/bot/captcha-validate"
-api_key = "$secret{bot_detection_api_key}"
-timeout_ms = 1000
 ```
 
 | Property | Description |
 | --- | --- |
-| `enabled` | Turns the decision service on. When `[bot_detection]` is not configured, reCAPTCHA works as before. |
-| `provider` | The decision provider to use. `http` is the built-in provider that calls the URLs below. |
-| `on_error` | What to do when a decision can't be obtained (timeout, error or unknown answer): `captcha` (default), `allow` or `block`. |
-| `on_verify_error` | What to do when a token check fails: `block` (default) rejects the submit, `allow` lets it through. |
-| `correlation_header` | Request header whose value is sent to the service as the correlation ID. |
-| `send_username` | Whether to send the username when it is already known. Default `false`. |
-| `url` | Endpoint that decides before a protected page. |
-| `verify_url` | Endpoint that checks the token of a session that received a decision. Without it, {{product_name}} checks tokens with Google. |
-| `validate_url` | Endpoint that checks any other token. Without it, {{product_name}} checks tokens with Google. |
-| `api_key` | API key sent in the `X-API-Key` header. Store it as a [secure vault]({{base_path}}/deploy/security/encrypt-passwords-with-cipher-tool/) secret. |
-| `timeout_ms` | Timeout for each call, in milliseconds. Default `1000`. |
+| `enabled` | Lets organizations configure a bot challenge service. When `[bot_detection]` is not configured, reCAPTCHA works as before. |
+| `allowed_hosts` | Comma-separated hosts that an organization's service may use. An endpoint on any other host is refused, so with this empty, no organization can use a service. |
+| `max_timeout_ms` | The longest timeout an organization can set, in milliseconds. Default `3000`. |
+| `retry_count` | Retries after a connection failure or an HTTP 5xx response. Default `0`. |
+| `correlation_header` | Request header whose value is sent to the service as the request ID. Default `X-Correlation-ID`. |
 
-The URLs must use HTTPS. Plain HTTP is accepted only for `localhost`, for local testing. Responses larger than 64 KB are treated as failed calls.
+### Configure the challenge service for an organization
 
-### Decision service contract
+1. On the {{product_name}} Console, go to **Login & Registration** > **Login Security** > **Bot Detection**.
+2. Under **Challenge service**, select **Use a challenge service** and fill in the following:
 
-{{product_name}} sends `POST` requests with a JSON body to the three endpoints.
+    | Field | Description |
+    | --- | --- |
+    | **Endpoint URL** | HTTPS URL of the challenge service, on a host allowed in the server configuration. |
+    | **Authentication** | **None**, **Basic**, **Bearer token** or **API key**. Basic needs a username and password, a bearer token needs the token, and an API key needs the header name and the key. |
+    | **Forwarded request headers** | Comma-separated request headers sent to the service, such as `x-correlation-id`. |
+    | **Timeout (ms)** | Time to wait for each call. Default `1000`, capped by `max_timeout_ms`. |
+    | **Send the username** | Include the username when it is already known. Off by default. |
+    | **Allow when a decision fails** | When the service can't be reached or doesn't answer, let the user through. Off by default, which shows reCAPTCHA. |
+    | **Allow when a token check fails** | When a token can't be checked, accept the submit. Off by default, which rejects it. |
 
-| Endpoint | Request body | Response |
+3. Click **Update**.
+
+!!! warning
+    Users who can view the organization's login security settings through the API can read the authentication secret.
+
+### Challenge service contract
+
+{{product_name}} sends `POST` requests with a JSON body to the endpoint. The `eventType` is `CHALLENGE_DECISION` before a protected page, and `CHALLENGE_VERIFICATION` when a reCAPTCHA token is submitted.
+
+```json
+{
+  "requestId": "<correlation ID>",
+  "eventType": "CHALLENGE_DECISION",
+  "event": {
+    "tenant": {"id": "-1234", "name": "carbon.super"},
+    "application": {"id": "<application ID>", "name": "<application name>"},
+    "flow": {"type": "LOGIN", "id": "<session or flow ID>"},
+    "request": {
+      "clientIp": "<client IP>",
+      "userAgent": "<User-Agent>",
+      "path": "<request path>",
+      "additionalHeaders": [{"name": "x-correlation-id", "value": ["<value>"]}]
+    }
+  }
+}
+```
+
+A `CHALLENGE_VERIFICATION` request also carries `"captcha": {"token": "<reCAPTCHA token>", "reference": "<reference from the decision>"}`. A token checked outside a decided session, for example during password recovery, has no `reference`. When **Send the username** is on, requests include `"user": {"username": "<username>"}` once it is known.
+
+| Response | `CHALLENGE_DECISION` | `CHALLENGE_VERIFICATION` |
 | --- | --- | --- |
-| `url` | `sessionId`, `ip`, `userAgent`, `path`, `app`, `username`, `correlationId`, `flowType` (`LOGIN`, `REGISTRATION`, ...), `tenant` | `{"action": "allow" \| "captcha" \| "block", "ref": "<reference>"}` |
-| `verify_url` | The same fields, plus `ref` from the decision and `captchaToken` | `{"action": "allow" \| "block"}` |
-| `validate_url` | The client fields and `captchaToken`; no session or `ref` | `{"valid": true \| false}` |
+| `{"actionStatus": "SUCCESS", "data": {"decision": "ALLOW", "reference": "<reference>"}}` | No reCAPTCHA | Token accepted (`data` isn't needed) |
+| `{"actionStatus": "SUCCESS", "data": {"decision": "CAPTCHA", "reference": "<reference>"}}` | Show reCAPTCHA | Not applicable |
+| `{"actionStatus": "FAILED", "failureReason": "<reason>", "failureDescription": "<description>"}` | Block: show an access denied page | Token rejected |
+| `{"actionStatus": "ERROR", "errorMessage": "<message>"}`, a timeout, an HTTP error, or an invalid body | The **Allow when a decision fails** setting applies | The **Allow when a token check fails** setting applies |
 
-An unknown `action` in a decision is treated as `captcha`. Any other answer to a token check is treated as a failed check.
+An unknown `decision` is treated as `CAPTCHA`. Responses larger than 64 KB are treated as failures.
 
 ### Turn off the login captcha for an application
 
-To turn off the login captcha for one application, call `skipLoginCaptcha(context)` in the application's [conditional authentication script]({{base_path}}/references/conditional-auth/api-reference/#skip-login-captcha) before the first step. The sign-in page then shows no reCAPTCHA, and the decision service isn't asked. This applies to sign-in only, with or without an external decision service.
+To turn off the login captcha for one application, call `skipLoginCaptcha(context)` in the application's [conditional authentication script]({{base_path}}/references/conditional-auth/api-reference/#skip-login-captcha) before the first step. The sign-in page then shows no reCAPTCHA, and the challenge service isn't asked. This applies to sign-in only, with or without a challenge service.
 
 ```js
 var onLoginRequest = function (context) {
