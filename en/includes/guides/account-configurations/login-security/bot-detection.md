@@ -67,6 +67,7 @@ correlation_header = "X-Correlation-ID"
     | **Authentication** | **None**, **Basic**, **Bearer token** or **API key**. Basic needs a username and password, a bearer token needs the token, and an API key needs the header name and the key. |
     | **Forwarded request headers** | Comma-separated request headers sent to the service, such as `x-correlation-id`. |
     | **Timeout (ms)** | Time to wait for each call. Default `1000`, capped by `max_timeout_ms`. |
+    | **Retries** | Extra attempts, from `0` to `3`, after a connection failure, a timeout or an HTTP 5xx response. Default `0`. Each attempt can take the full timeout, so a sign-in page can wait up to the timeout times (retries + 1). |
     | **Allow when a decision fails** | When the service can't be reached or doesn't answer, let the user through. Off by default, which shows reCAPTCHA. A token that can't be checked is always rejected. |
 
 3. Click **Update**.
@@ -105,7 +106,7 @@ A `CHALLENGE_VERIFICATION` request also carries `"captcha": {"token": "<reCAPTCH
 | `{"actionStatus": "FAILED", "failureReason": "<reason>", "failureDescription": "<description>"}` | Block: show an access denied page | Token rejected |
 | `{"actionStatus": "ERROR", "errorMessage": "<message>"}`, a timeout, an HTTP error, or an invalid body | The **Allow when a decision fails** setting applies | Token rejected |
 
-An unknown `decision` is treated as `CAPTCHA`. Responses larger than 64 KB are treated as failures. {{product_name}} doesn't retry a failed call.
+An unknown `decision` is treated as `CAPTCHA`. Responses larger than 64 KB are treated as failures. An `ERROR` answer, a 4xx response or an invalid body isn't retried.
 
 ### Turn off the login captcha for an application
 
