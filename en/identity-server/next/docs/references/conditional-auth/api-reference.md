@@ -32,6 +32,7 @@
     - [`httpPost()`](#http-post)
     - [`resolveMultiAttributeLoginIdentifier()`](#resolve-multi-attribute-login-identifier)
     - [`updateUserPassword()`](#update-user-password)
+    - [`skipLoginCaptcha()`](#skip-login-captcha)
   
 - [Object references](#object-reference): You can use objects to capture user behaviors and set attributes. For example, you can use the **user** and **request** objects and write the login conditions accordingly. Listed below are the object references that can be used in conditional authentication scripts.
   
@@ -1200,6 +1201,35 @@ This function updates the user password.
         Log.info("Password update failed.");
       }
     }, true);
+    ```
+
+### Skip login captcha
+
+`skipLoginCaptcha(context)`
+
+This function turns off the login reCAPTCHA for the current login. The sign-in page shows no reCAPTCHA, the submit isn't checked for a reCAPTCHA token, and a bot challenge service, if configured, isn't asked. Call it before the first `executeStep()`. Called later, it has no effect on steps that have already run, and {{product_name}} logs a warning.
+
+- **Parameters**
+
+    <table>
+      <tbody>
+        <tr>
+          <td><code>context</code></td>
+          <td>The authentication context.</td>
+        </tr>
+      </tbody>
+    </table>
+
+- **Example**
+
+    ``` js
+    var onLoginRequest = function (context) {
+        var userAgent = context.request.headers["user-agent"];
+        if (userAgent && userAgent.indexOf("trusted-kiosk") >= 0) {
+            skipLoginCaptcha(context);
+        }
+        executeStep(1);
+    };
     ```
 
 ## Object reference
