@@ -34,7 +34,7 @@ A temporary profile has no `user_id`. When the visitor registers or signs in, th
 
 Choose the method that fits your setup. The profile cookie works only when your application and {{ product_name }} use the same parent domain. The link API works with any domain. For the steps, see [Link with the profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie) and [Link from your backend]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-from-your-backend).
 
-The link API returns a `409` with the `CDS-11017` error code when the profile is already linked to a different user, and a `404` with the `CDS-11019` error code when {{ product_name }} has no user with the given ID.
+The link API rejects the call when the profile is already linked to a different user, or when {{ product_name }} has no user with the given ID.
 
 ---
 

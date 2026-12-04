@@ -15,7 +15,7 @@ log:
       enabled: true
 ```
 
-CDD then writes the following files under `<CDD_HOME>/repository/logs`:
+CDD then writes these files. They are in `<CDD_HOME>/repository/logs`.
 
 | File | Content |
 | --- | --- |
@@ -35,9 +35,9 @@ To change the level for every start, set the `LOG_LEVEL` environment variable to
 
 To follow one request through the logs, send it with an `X-Correlation-ID` header. CDD also accepts `X-Request-ID`. An ID can be up to 64 letters, digits, `.`, `_`, or `-`. For a request without a valid ID, CDD generates one.
 
-CDD returns the ID in the `X-Correlation-ID` response header, and writes it as `correlation_id` on the request's access log record and on the audit records of any changes the request makes.
+CDD returns the ID in the `X-Correlation-ID` response header. It also writes the ID as `correlation_id` on the request's access log record and on the audit records of any changes the request makes.
 
-For a call that the {{ product_name }} Console makes to CDD, open the browser's developer tools, find the call in the **Network** tab, and search the CDD logs for its `X-Correlation-ID` response header.
+For a call that the {{ product_name }} Console makes to CDD, find the call in the **Network** tab of the browser's developer tools. Then search the CDD logs for its `X-Correlation-ID` response header.
 
 ## Run CDD under a debugger
 

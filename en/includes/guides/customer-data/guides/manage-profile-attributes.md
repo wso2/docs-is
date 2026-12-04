@@ -33,7 +33,7 @@ For a conceptual overview of attribute types, mutability, and merge strategies s
 {{ steps }}
 {% endif %}
 
-Attributes sourced from {{ product_name }} claims appear in the **Identity Attributes** section and are managed by the system. They are read-only here. You can't add, edit, or delete identity attributes from **Profile Attributes**.{% if product_name == "WSO2 Identity Server" %} The API returns a `400` with the `CDS-13006` error code when you try to create or update one.{% endif %}
+Attributes sourced from {{ product_name }} claims appear in the **Identity Attributes** section and are managed by the system. They are read-only here, so you can't add, edit, or delete them from **Profile Attributes**.
 
 ![Profile Attribute View]({{base_path}}/assets/img/guides/customer-data/profile-attribute-view.png){: width="auto" style="display: block; margin: 0;"}
 
@@ -157,7 +157,7 @@ Attributes synced from {{ product_name }} cannot be edited from here — change 
 The attribute leaves the profile schema right away. The values that profiles hold for the attribute are then removed in the background, including in child organizations that the attribute was shared with. In an organization with many profiles, the removal can take minutes. Until the removal completes:
 
 - Profiles don't show the values, and a search on the attribute returns no profiles.
-- You can't create an attribute with the same name, or rename another attribute to that name.{% if product_name == "WSO2 Identity Server" %} The API returns a `409` with the `CDS-13007` error code.{% endif %}
+- You can't create an attribute with an existing name or rename another attribute to it.
 
 ---
 

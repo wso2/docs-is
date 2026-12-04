@@ -2,7 +2,7 @@
 
 # Customer data in organizations
 
-With [organizations]({{base_path}}/guides/organization-management/), a root organization serves business customers or partners through child organizations. The Customer Data Directory (CDD) gives each child organization its own profiles, while the root organization decides which child organizations use CDD and which profile attributes and unification rules they work with.
+With [organizations]({{base_path}}/guides/organization-management/), a root organization serves business customers or partners through child organizations. The Customer Data Directory (CDD) gives each child organization its own profiles. The root organization decides which child organizations use CDD and which profile attributes and unification rules they work with.
 
 ## Before you begin
 
@@ -204,13 +204,13 @@ Share each rule that child organizations should unify their profiles with.
 {{ steps }}
 {% endif %}
 
-A shared rule runs in a child organization only when the child organization sees its attribute. A rule on an identity attribute always does. A rule on a trait or on application data needs that attribute shared with the same child organizations; until then, the rule is listed in the child organization as inactive because its attribute is missing.
+A shared rule runs in a child organization only when the child organization sees its attribute. A rule on an identity attribute always does. A rule on a trait or on application data needs that attribute shared with the same child organizations. Until then, the child organization lists the rule as inactive because its attribute is missing.
 
 In a child organization, shared rules keep the order the root organization gave them.
 
 ### Stop sharing
 
-In the **Sharing** tab of the attribute or rule, select **Do not share the attribute with any organization** or **Do not share the rule with any organization**, and select **Save**.{% if product_name == "WSO2 Identity Server" %} With the API, delete the sharing policy.{% endif %}
+In the **Sharing** tab of the attribute or rule, select **Do not share the attribute with any organization** or **Do not share the rule with any organization**. Then select **Save**.{% if product_name == "WSO2 Identity Server" %} With the API, delete the sharing policy.{% endif %}
 
 Child organizations stop seeing the attribute or rule straight away. Profiles already unified in a child organization stay unified.
 

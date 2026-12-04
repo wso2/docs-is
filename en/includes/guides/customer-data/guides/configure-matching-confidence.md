@@ -42,7 +42,7 @@ Manage these settings from the **Customer Data** page in the Console, under **Se
 
 By default, **Automatically unify high-confidence matches** and **Automatically unify exact-rule matches** are selected. The default automatic unification threshold is 1.00, and the default review threshold is 0.75.
 
-A child organization uses its root organization's settings and can't change them.{% if product_name == "WSO2 Identity Server" %} In a child organization, the API returns a `403` with the `CDS-17013` error code.{% endif %}
+A child organization uses its root organization's settings and can't change them.
 
 ## Automatic unification
 

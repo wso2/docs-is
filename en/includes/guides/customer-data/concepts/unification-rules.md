@@ -59,7 +59,7 @@ When a profile is created or updated with a user ID, or with a value that an act
 3. The remaining rules may object. A disagreement on an attribute that blocks a merge — a different date of birth, a different unique identifier — holds the pair back for review even when another rule agrees.
 4. A single agreeing rule merges profiles on its own only where that attribute identifies a person by itself. A shared name alone is sent for review rather than merged. Even an attribute that identifies a person goes to review when 50 or more profiles in the organization share the matched value.
 
-Steps 3 and 4 do not apply when the rule from step 2 is a unique identifier that matches exactly, or when any **Exact** rule agrees while **Automatically unify exact-rule matches** is selected (the default). The profiles are then unified straight away, without the other rules being consulted.
+Steps 3 and 4 do not apply in two cases. One is when the rule from step 2 is a unique identifier that matches exactly. The other is when any **Exact** rule agrees while **Automatically unify exact-rule matches** is selected (the default). The profiles are then unified straight away, without the other rules being consulted.
 
 The match score is then compared against the thresholds described in [Configure matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence) to decide between merging automatically, sending the pair for review, or doing nothing.
 

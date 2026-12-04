@@ -3,7 +3,7 @@
 
 # Review profile matches
 
-Where the {{ cd_name }} finds two profiles similar enough to be worth asking about, but not similar enough to unify on its own, it adds the pair to a review queue for an administrator to decide.
+When the {{ cd_name }} finds two profiles that are close but not close enough to unify, it adds the pair to a review queue. An administrator then decides.
 
 Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 
@@ -62,9 +62,9 @@ Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 
 ## What a rejection remembers
 
-A rejection is a statement about identity, not about the data at the time. Two different people do not become the same person because one of them changed a phone number, so an attribute changing is not by itself a reason to ask again.
+A rejection is a statement about identity, not about the data at the time. Two different people do not become the same person because one of them changed a phone number. A changed attribute is not by itself a reason to ask again.
 
-A rejected pair is put back in front of an administrator only when a later evaluation is materially stronger than the one that was rejected, or when a rule now agrees that did not agree when the pair was rejected — new evidence the administrator has not seen. The total score does not have to rise for the second case. A score that is the same, lower, or drifts up slightly leaves the rejection standing.
+A rejected pair is put back in front of an administrator only when a later evaluation is materially stronger than the rejected one. It also returns when a rule now agrees that did not agree at the time. This is new evidence the administrator has not seen. The total score does not have to rise for the second case. A score that is the same, lower, or drifts up slightly leaves the rejection standing.
 
 A pair that is put back is always sent for review, never unified automatically, even when its new score reaches the automatic unification threshold. Unifying it then would overturn an administrator's decision without an administrator.
 

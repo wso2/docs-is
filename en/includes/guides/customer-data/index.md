@@ -16,8 +16,8 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 ## What you can do with it
 
 - **Capture anonymous activity:** Capture what a visitor favorites, submits, or browses, before they ever create an account or sign in.
-- **Keep the data when they sign up:** When the visitor signs up or signs in, {{ cd_short }} links the anonymous profile to the user, through the profile cookie or the link API. If the user already has a permanent profile, {{ cd_short }} merges the anonymous profile into it. Otherwise, the anonymous profile becomes the user's permanent profile. Either way, activity from before the account existed carries over.
-- **Unify a person across devices and applications:** Bring user data together into a single profile, linked by the `user_id` after sign-in or by a matching identifier, such as an email address, before sign-in.
+- **Keep the data when they sign up:** When the visitor signs up or signs in, {{ cd_short }} links the anonymous profile to the user. The link comes from the profile cookie or the link API. If the user already has a permanent profile, {{ cd_short }} merges the anonymous profile into it. Otherwise, the anonymous profile becomes the user's permanent profile. Either way, activity from before the account existed carries over.
+- **Unify a person across devices and applications:** Bring user data together into a single profile. After sign-in, the `user_id` links the data. Before sign-in, a matching identifier such as an email address does.
 - **Control what a profile holds and how it merges:** Define profile attributes, their data types, and merge strategies. When two profiles merge, the merge strategy decides whether the values of both profiles are combined or the incoming value replaces the existing one.
 
 ## Where to start

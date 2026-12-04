@@ -36,7 +36,14 @@ Step 4 matters. While tolerant matching is off, CDD does not index profiles for 
 | Other text | Identical. | Similar spellings score high. |
 | Unique identifier, date | Always exact. A difference there means a different person. | Not offered. |
 
-Values that identify nobody are ignored on both sides, whatever the rule: role mailboxes such as `noreply@` and `info@`, reserved domains such as `example.com`, placeholder dates such as `1970-01-01`, phone numbers of one repeated digit or of fewer than seven digits, names of a single character, and text such as `N/A`.
+Values that identify nobody are ignored on both sides, whatever the rule. These are:
+
+- Role mailboxes such as `noreply@` and `info@`.
+- Reserved domains such as `example.com`.
+- Placeholder dates such as `1970-01-01`.
+- Phone numbers of one repeated digit or of fewer than seven digits.
+- Names of a single character.
+- Text such as `N/A`.
 
 ## How tolerant matches are decided
 
