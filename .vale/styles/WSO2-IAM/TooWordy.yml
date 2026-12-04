@@ -2,6 +2,8 @@ extends: existence
 message: "'%s' is too wordy."
 ignorecase: true
 level: warning
+exceptions:
+  - How it is matched
 tokens:
   - a number of
   - abundance
