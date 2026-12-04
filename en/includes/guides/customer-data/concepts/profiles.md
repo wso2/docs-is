@@ -18,12 +18,15 @@ Profiles are either **temporary** (anonymous) or **permanent** (identified).
 - Created when an anonymous user first interacts (e.g. visits a website)
 - Has no `user_id`
 - Accumulates behavioral data during the anonymous session
+- Merges with a matching temporary profile into a new temporary profile, which gets a new `profile_id`. The `merged_to` field of both original profiles points to the new profile.
+- Expires after a period without updates, and the {{ cd_name }} then deletes it. See [Temporary profile retention](#temporary-profile-retention).
 
 ### Permanent profile
 
 - Has a `user_id`, which is set when the user is created in {{ product_name }}, when the user signs in with the profile cookie, or when your backend links the profile through the link API. See [Link profiles to users]({{base_path}}/guides/customer-data/use-cases/#link-profiles-to-users).
 - Acts as the master record for that identity
 - May have one or more temporary profiles merged into it over time
+- Takes its `identity_attributes` from {{ product_name }}, the source of truth for them. A request that changes them fails with `CDS-11018`. When a temporary profile merges into the permanent profile, the identity attributes of the temporary profile fill only the attributes that the permanent profile has no value for.
 
 ---
 
@@ -38,10 +41,30 @@ Profiles are either **temporary** (anonymous) or **permanent** (identified).
 | `application_data` | Per-application data, keyed by the application's ID. |
 | `meta.created_at` | When the profile was created. Read-only. |
 | `meta.updated_at` | When the profile was last modified. Read-only. |
+| `meta.location` | The URL of the profile in the {{ cd_name }} API. Read-only. |
 | `merged_from` | References to profiles that were unified into this one. |
 | `merged_to` | Set on child profiles, points to the master profile they were merged into. |
 
+{% if product_name == "WSO2 Identity Server" %}
+!!! note "Application data"
+    - `application_data` uses the application ID as its key, or the OAuth client ID when `application_identifier_type` in `<CDD_HOME>/repository/conf/deployment.yaml` is `client_id`.
+    - `GET /profiles/{profileId}` returns `application_data` only when you pass `includeApplicationData=true`, and then returns only the entry of the calling application. An application that the organization lists in its `system_applications` setting reads the data of every application.
+{% endif %}
+
 ![Profile Structure]({{base_path}}/assets/img/guides/customer-data/profile-structure.png){: width="auto" style="display: block; margin: 0;"}
+
+---
+
+## Temporary profile retention
+
+The {{ cd_name }} deletes a temporary profile that has not been updated for the retention period, together with its cookies, application data, and consents. A visit that does not change the profile does not reset the period. Permanent profiles, and profiles that are part of a merge, are never deleted this way. Deletion is permanent.
+
+Set the period from the **Customer Data** page in the Console, under **Settings** → **Temporary profile retention**:
+
+- **Retention period**: The number of days without an update before a temporary profile is deleted. The default is 90 days.
+- **Cleanup interval**: The number of days between two cleanups. The default is 30 days.
+
+A child organization follows the settings of its root organization.
 
 ---
 

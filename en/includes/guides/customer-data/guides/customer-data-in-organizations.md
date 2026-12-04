@@ -8,7 +8,7 @@ With [organizations]({{base_path}}/guides/organization-management/), a root orga
 
 {% if product_name == "WSO2 Identity Server" %}
 
-- The CDD deployment has organization support turned on, with the following in `<CDD_HOME>/repository/conf/deployment.yaml`:
+- The CDD deployment has organization support turned on. The shipped `<CDD_HOME>/repository/conf/deployment.yaml` turns it on with the following setting:
 
     ```yaml
     organization_management:
@@ -68,7 +68,7 @@ The sync runs in the background. When it completes, the page shows the organizat
       -H "Authorization: Bearer <access_token>"
     ```
 
-    The sync runs in the background. Check its state with `GET /organizations/sync-status`.
+    The request returns `202` and the sync runs in the background. Check its state with `GET /organizations/sync-status`. While a sync is running, another sync request returns `409`.
 
     The sync needs the `internal_cds_organization_update` scope, and the status `internal_cds_organization_view`.
 {% else %}
@@ -127,7 +127,7 @@ The organization access lists the child organizations that can use CDD. Until yo
     | `selected` | `org` | The listed organization only. |
     | `selected` | `subtree` | The listed organization and every organization below it, including those created later. |
 
-    A listed organization must be a direct child of the root organization. The root organization has at most one organization access policy: change it with `PUT /organizations/access-policies/{orgPolicyId}`, and remove it with `DELETE`. All three need the `internal_cds_organization_update` scope.
+    A listed organization must be an active, direct child of the root organization. Until the first [sync of the organization tree](#sync-the-organization-tree) completes, creating or changing the policy returns `400`. The root organization has at most one organization access policy, so a second `POST` returns `409`. Change the policy with `PUT /organizations/access-policies/{orgPolicyId}`, and remove it with `DELETE`. All three need the `internal_cds_organization_update` scope.
 {% else %}
 {{ steps }}
 {% endif %}
@@ -230,6 +230,7 @@ They use an access token issued for the child organization, carrying the `iam-cd
 |---|---|
 | `internal_org_cds_profile_view`, `internal_org_cds_profile_create`, `internal_org_cds_profile_update`, `internal_org_cds_profile_delete` | Reading and managing the child organization's profiles. |
 | `internal_org_cds_profile_link` | Linking an anonymous profile to a user. |
+| `internal_org_cds_profile_consent_view`, `internal_org_cds_profile_consent_update` | Reading and updating the consents of the child organization's profiles. |
 | `internal_org_cds_identity_resolution_view`, `internal_org_cds_identity_resolution_update` | Listing and deciding on review tasks. |
 | `internal_org_cds_profile_schema_view` | Reading the profile attributes it inherits and is shared. |
 | `internal_org_cds_unification_rule_view` | Reading the rules shared with it. |

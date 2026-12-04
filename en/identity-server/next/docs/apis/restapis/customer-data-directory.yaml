@@ -9,7 +9,9 @@ info:
     Call the API with an access token issued for the organization, with the `iam-cds` audience and
     the scope each operation names. In a child organization, use the path of the child organization and
     the `internal_org_cds_*` scope of the operation, for example `internal_org_cds_profile_view` for
-    `internal_cds_profile_view`.
+    `internal_cds_profile_view`. Only the profile, consent and review task operations and the view
+    operations of the other resources have such a scope. Any other operation returns a 403 in a child
+    organization, and the organization operations return a 400.
   version: v1
   license:
     name: Apache 2.0
@@ -53,8 +55,10 @@ paths:
         filtered as it is when retrieved by id: only the attributes covered by a consent that profile has given are
         returned, and `application_data` only for the caller's own application. A profile is
         left out when a `filter` or `fuzzyFilter` condition tests a value the caller could not
-        read on it, so a page can hold fewer profiles than `page_size`. A `filter` condition
-        on `application_data.<key>` is read as one on the caller's own application.
+        read on it. With `filter` alone, pages and their cursors cover only the profiles left
+        in; a `fuzzyFilter` search can return fewer profiles than `page_size`. A `filter`
+        condition on `application_data.<key>` or `application_data.*.<key>` is read as one on
+        the caller's own application.
 
         <br><b>Scope required:</b> `internal_cds_profile_view`
       operationId: getAllProfiles
@@ -65,6 +69,10 @@ paths:
         description: |
           An exact condition, written `<key> <operator> <value>`. Repeat the parameter to
           apply more than one condition, or join several in one value with ` and `.
+          A field of a complex attribute is named by its path, such as `traits.address.city`
+          or `application_data.<application>.prefs.color`. Use `*` as the application,
+          as in `application_data.*.prefs.color`, to match the data of any application;
+          for an application that is not a system application, `*` stands for its own.
 
           Operators are `eq` (equals), `co` (contains) and `sw` (starts with).
         schema:
@@ -233,6 +241,17 @@ paths:
       summary: Link an anonymous profile to a user
       description: |
         Sets the `user_id` of an anonymous profile.
+
+        When the user has a permanent profile, the anonymous `identity_attributes` only fill those
+        the permanent profile has no value for: the identity provider is the source of truth for the
+        identity attributes of a profile linked to a user, and unification merges the anonymous
+        profile into the permanent one.
+
+        When the user has no permanent profile, CDD reads the user from the identity provider. If the
+        identity provider has the user, the anonymous profile becomes the permanent profile of the
+        user, with the user's attributes from the identity provider over its own. If it has no such
+        user, the link is rejected with `CDS-11019`. Such a first link waits on the identity provider.
+
         The call is idempotent: linking a profile to the user it is already linked to returns
         a 200 with no change.
 
@@ -264,9 +283,15 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/ProfileNotFound'
+          description: |
+            Not Found. The profile does not exist (`CDS-11001`), or the identity provider has no user
+            with the `user_id` (`CDS-11019`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '409':
-          description: Conflict. The profile is already linked to a different user (`PROFILE_ALREADY_LINKED`).
+          description: Conflict. The profile is already linked to a different user (`CDS-11017`).
           content:
             application/json:
               schema:
@@ -304,7 +329,8 @@ paths:
         required: false
         description: |
           Application identifiers whose `application_data` is returned, comma-separated. Use `*` for all
-          applications.
+          applications. Works only with `includeApplicationData=true`, and only for an application
+          listed in `system_applications`. Any other application gets its own data only.
         schema:
           type: string
         example: app-1,app-2
@@ -343,7 +369,11 @@ paths:
         Partially updates a profile.
         `identity_attributes`, `traits` and `application_data` in the body are deep merged
         into the existing values. If the profile has been merged into another profile, the
-        patch is applied to that profile's data.
+        patch is applied to that profile's data. A field that is not in the request schema,
+        `user_id` included, gives a 400.
+
+        The identity provider is the source of truth for the `identity_attributes` of a profile
+        linked to a user, so a patch that changes them gives a 400 (`CDS-11018`).
 
         <br><b>Scope required:</b> `internal_cds_profile_update`
       operationId: patchProfile
@@ -375,19 +405,19 @@ paths:
       - Profile
       summary: Delete profile by Id
       description: |
-        <b>Scope required:</b> `internal_cds_profile_delete`
+        The call is idempotent: deleting a profile that does not exist also returns a 204.
+
+        <br><b>Scope required:</b> `internal_cds_profile_delete`
       operationId: deleteProfile
       responses:
         '204':
-          description: Profile deleted successfully
+          description: Profile deleted successfully, or it did not exist.
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/ProfileNotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /profiles/{profileId}/consents:
@@ -398,7 +428,7 @@ paths:
       - Profile
       summary: Get the consents of a profile
       description: |
-        <b>Scope required:</b> `internal_cds_profile_view`
+        <b>Scope required:</b> `internal_cds_profile_consent_view`
       operationId: getProfileConsents
       responses:
         '200':
@@ -424,7 +454,7 @@ paths:
       - Profile
       summary: Update the consents of a profile
       description: |
-        <b>Scope required:</b> `internal_cds_profile_update`
+        <b>Scope required:</b> `internal_cds_profile_consent_update`
       operationId: updateProfileConsents
       requestBody:
         required: true
@@ -485,24 +515,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '500':
           $ref: '#/components/responses/InternalServerError'
-    delete:
-      tags:
-      - Profile Schema
-      summary: Delete the whole profile schema
-      description: |
-        <b>Scope required:</b> `internal_cds_profile_schema_delete`
-      operationId: deleteProfileSchema
-      responses:
-        '204':
-          description: Profile schema deleted
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
   /profile-schema/{scope}:
     parameters:
     - $ref: '#/components/parameters/Scope'
@@ -547,7 +559,7 @@ paths:
                     items:
                       $ref: '#/components/schemas/ProfileSchemaAttribute'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidRequestAnyFormat'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -602,35 +614,9 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '409':
-          description: Conflict. An attribute conflicts with one that already exists.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          $ref: '#/components/responses/InternalServerError'
-    delete:
-      tags:
-      - Profile Schema
-      summary: Delete all schema attributes of a scope
-      description: |
-        Not allowed for `identity_attributes`, which
-        returns a 405.
-
-        <br><b>Scope required:</b> `internal_cds_profile_schema_delete`
-      operationId: deleteProfileSchemaForScope
-      responses:
-        '204':
-          description: Attributes deleted
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '405':
-          description: Method Not Allowed. The scope is `identity_attributes`, whose attributes are managed
-            in the identity provider.
+          description: |
+            Conflict. An attribute conflicts with one that already exists, or the values of a
+            deleted attribute of the same name are still being removed (`CDS-13007`).
           content:
             application/json:
               schema:
@@ -656,7 +642,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ProfileSchemaAttribute'
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidRequestAnyFormat'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -670,9 +656,9 @@ paths:
       - Profile Schema
       summary: Update a schema attribute
       description: |
-        Despite the method, this is a **partial
-        update**: only the fields in the body change. The body is any JSON object of attribute
-        fields.
+        Send `attribute_name`, `value_type`, `merge_strategy` and `mutability` every time. Other
+        fields that you leave out keep their values. A field that is not in the request schema gives
+        a 400.
 
         Not allowed for `identity_attributes`, which returns a 400.
 
@@ -684,10 +670,53 @@ paths:
           application/json:
             schema:
               type: object
-              additionalProperties: true
-              description: The attribute fields to change.
+              additionalProperties: false
+              description: The attribute fields to set.
+              required:
+              - attribute_name
+              - value_type
+              - merge_strategy
+              - mutability
+              properties:
+                attribute_name:
+                  type: string
+                  maxLength: 255
+                display_name:
+                  type: string
+                value_type:
+                  type: string
+                merge_strategy:
+                  type: string
+                mutability:
+                  type: string
+                multi_valued:
+                  type: boolean
+                canonical_values:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      value:
+                        type: string
+                      label:
+                        type: string
+                sub_attributes:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      attribute_id:
+                        type: string
+                      attribute_name:
+                        type: string
+                application_identifier:
+                  type: string
               example:
+                attribute_name: traits.city
                 display_name: Preferred city
+                value_type: string
+                merge_strategy: overwrite
+                mutability: readWrite
       responses:
         '200':
           description: The attribute after the update.
@@ -697,21 +726,26 @@ paths:
                 $ref: '#/components/schemas/ProfileSchemaAttribute'
         '400':
           description: |
-            Bad Request. The body is not valid (this response can have a plain text body), the
-            scope is `identity_attributes` or not a valid scope, or CDD is not enabled.
+            Bad Request. The body is not valid, the scope is `identity_attributes` or not a valid
+            scope, or CDD is not enabled.
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AnyError'
-            text/plain:
-              schema:
-                type: string
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          description: |
+            Conflict. The new name is used by an attribute shared with the organization, or the
+            values of a deleted attribute of that name are still being removed (`CDS-13007`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '500':
           $ref: '#/components/responses/InternalServerError'
     delete:
@@ -720,9 +754,15 @@ paths:
       summary: Delete a schema attribute
       description: |
         The call is idempotent: deleting an attribute that does not exist also returns a 204.
-        A shared or inherited attribute is read-only and gives a 403. An attribute that is a
-        sub-attribute of another attribute cannot be deleted until it is removed from its
-        parent, which gives a 400.
+        An attribute of another scope is not in the scope of the path, so it is kept and the
+        call also returns a 204. A shared or inherited attribute is read-only and gives a 403.
+        An attribute that is a sub-attribute of another attribute cannot be deleted until it
+        is removed from its parent, which gives a 400. An identity attribute cannot be
+        deleted, which also gives a 400.
+
+        Deleting removes the attribute from the schema at once. Its values are removed from the
+        profiles in the background; until then, reads leave them out, and an attribute of the same
+        name cannot be created (409, `CDS-13007`).
 
         <br><b>Scope required:</b> `internal_cds_profile_schema_delete`
       operationId: deleteProfileSchemaAttribute
@@ -730,7 +770,7 @@ paths:
         '204':
           description: Attribute deleted, or it did not exist.
         '400':
-          $ref: '#/components/responses/BadRequest'
+          $ref: '#/components/responses/InvalidRequestAnyFormat'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -922,6 +962,7 @@ paths:
           `identity_resolution.allow_evidence_strength_override` turned off
         - `attribute_type`, `unification_method`, `match_strength` or `mismatch_strength` has a
           value outside its list
+        - another rule of the organization has the same `priority` (`CDS-12004`)
 
         <br><b>Scope required:</b> `internal_cds_unification_rule_create`
       operationId: addUnificationRule
@@ -944,6 +985,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          description: |
+            Conflict. The organization already has a rule on the `property_name` (`CDS-12003`), or a
+            parent organization shares one (`CDS-17004`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '500':
           $ref: '#/components/responses/InternalServerError'
     get:
@@ -1016,7 +1065,7 @@ paths:
 
         The 400 cases of `POST /unification-rules` that concern `attribute_type`,
         `unification_method` and the evidence strengths apply here, checked against the rule as
-        it will be after the change.
+        it will be after the change. A `priority` that another rule has gives a 400 (`CDS-12004`).
 
         <br><b>Scope required:</b> `internal_cds_unification_rule_update`
       operationId: patchUnificationRule
@@ -1236,7 +1285,7 @@ paths:
       summary: Add consent category
       description: |
         `category_identifier` is generated by the
-        server and cannot be sent.
+        server and is ignored if sent.
 
         <br><b>Scope required:</b> `internal_cds_consent_category_create`
       operationId: addConsentCategory
@@ -1259,6 +1308,14 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '409':
+          description: |
+            Conflict. The organization already has a category with the `category_name`
+            (`CDS-14002`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /consent-categories/{categoryId}:
@@ -1491,7 +1548,10 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: Conflict. The task is already resolved.
+          description: |
+            Conflict. The task is already resolved (`CDS-17003`). On approval, it is also a 409 when a
+            profile was merged with another profile since the task was raised, both profiles are
+            linked to different users, or the profiles cannot be merged (`CDS-17001`).
           content:
             application/json:
               schema:
@@ -1877,7 +1937,7 @@ components:
             every rule, so a rule in the breakdown can score higher than this. It is not
             lowered when another rule disagrees: that decides whether profiles merge
             unattended, not how alike they are.
-          example: 0.9429
+          example: 0.9
         score_breakdown:
           type: object
           description: Each rule that had something to compare, and what it scored.
@@ -1885,8 +1945,8 @@ components:
             type: number
             format: double
           example:
-            name: 0.9429
-            city: 1.0
+            identity_attributes.name: 0.9
+            traits.city: 1.0
     ProfileResponse:
       type: object
       required:
@@ -1956,12 +2016,8 @@ components:
           description: Reason the profiles were merged, for example the unification rule name.
     ProfileRequest:
       type: object
-      description: Fields that are not listed here are rejected.
+      description: Fields that are not listed here, `user_id` included, are rejected.
       properties:
-        user_id:
-          type: string
-          description: User to link the profile to. Leave out for an anonymous profile.
-          example: 40497337-e8bf-4d92-9545-711894ab2af3
         identity_attributes:
           type: object
           additionalProperties: true
@@ -1986,7 +2042,7 @@ components:
       type: object
       description: |
         The parts of the profile to change. Each of the three objects is deep merged into the
-        existing value.
+        existing value. Fields that are not listed here are rejected.
       properties:
         identity_attributes:
           type: object
@@ -2002,6 +2058,7 @@ components:
       example:
         traits:
           city: Colombo
+      additionalProperties: false
     ConsentRecord:
       type: object
       properties:
@@ -2021,6 +2078,7 @@ components:
           example: e8bf7337-4049-4d92-9545-711894ab2af3
         user_id:
           type: string
+          maxLength: 255
           example: 40497337-e8bf-4d92-9545-711894ab2af3
       required:
       - profile_id
@@ -2051,10 +2109,12 @@ components:
       properties:
         rule_name:
           type: string
+          maxLength: 255
           description: Descriptive name for the rule
           example: email based
         property_name:
           type: string
+          maxLength: 128
           description: |
             Path of the profile attribute to unify on. The attribute has to be in the profile
             schema and cannot be complex. `user_id`, `identity_attributes.user_id` and
@@ -2062,6 +2122,7 @@ components:
           example: identity_attributes.email
         priority:
           type: integer
+          format: int32
           description: Priority of the rule (lower number = higher priority)
           example: 1
         is_active:
@@ -2133,6 +2194,7 @@ components:
       properties:
         priority:
           type: integer
+          format: int32
           description: Priority of the rule (lower number = higher priority)
           example: 1
         is_active:
@@ -2269,6 +2331,7 @@ components:
       properties:
         category_name:
           type: string
+          maxLength: 255
           example: User behavior analytics
         purpose:
           type: string
@@ -2326,11 +2389,10 @@ components:
       - attribute_name
       - value_type
       - merge_strategy
-      description: Fields that are not listed here are rejected when attributes are added.
+      description: A profile schema attribute, as the API returns it.
       properties:
         attribute_id:
           type: string
-          description: Generated when omitted.
         attribute_name:
           type: string
           description: Name of the attribute, for example `traits.city`.
@@ -2512,6 +2574,7 @@ components:
           type: boolean
         system_applications:
           type: array
+          description: Stored as one JSON array, which must not exceed 500 characters.
           items:
             type: string
         auto_merge_enabled:
@@ -2519,13 +2582,23 @@ components:
         auto_merge_threshold:
           type: number
           format: double
+          minimum: 0
+          maximum: 1
+          description: Lowest match score that unifies two profiles automatically. The default is 1.0.
         manual_review_threshold:
           type: number
           format: double
+          minimum: 0
+          maximum: 1
+          description: |
+            Lowest match score that raises a review task. Greater than 0.3, and at most
+            `auto_merge_threshold` minus 0.01. The default is 0.75. A value outside the limits gives
+            a 400 (`CDS-16002`).
         deterministic_match_decisive:
           type: boolean
         cors_allowed_origins:
           type: array
+          description: Stored as one JSON array, which must not exceed 500 characters.
           items:
             type: string
         temporary_profile_retention_days:
@@ -2851,6 +2924,7 @@ components:
           description: Generated when omitted.
         attribute_name:
           type: string
+          maxLength: 255
           description: Name of the attribute, for example `traits.city`.
           example: traits.city
         scope:
@@ -2863,6 +2937,9 @@ components:
           type: string
         value_type:
           type: string
+          description: |
+            An `integer` value must be a whole number between -9007199254740991 and 9007199254740991
+            (2^53 - 1), the range in which a JSON number holds every integer exactly.
           enum:
           - string
           - integer

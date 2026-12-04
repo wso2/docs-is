@@ -16,9 +16,9 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 ## What you can do with it
 
 - **Capture anonymous activity:** Capture what a visitor favorites, submits, or browses, before they ever create an account or sign in.
-- **Keep the data when they sign up:** When the visitor signs up or signs in, {{ cd_short }} links the anonymous profile to the user, through the profile cookie or the link API. Then it merges the anonymous profile into the user's permanent one, so activity from before the account existed gets carried over.
+- **Keep the data when they sign up:** When the visitor signs up or signs in, {{ cd_short }} links the anonymous profile to the user, through the profile cookie or the link API. If the user already has a permanent profile, {{ cd_short }} merges the anonymous profile into it. Otherwise, the anonymous profile becomes the user's permanent profile. Either way, activity from before the account existed carries over.
 - **Unify a person across devices and applications:** Bring user data together into a single profile, linked by the `user_id` after sign-in or by a matching identifier, such as an email address, before sign-in.
-- **Control what a profile holds and how it merges:** Define profile attributes, data types, and merge rules, including whether values accumulate over time or are replaced by the most recent value.
+- **Control what a profile holds and how it merges:** Define profile attributes, their data types, and merge strategies. When two profiles merge, the merge strategy decides whether the values of both profiles are combined or the incoming value replaces the existing one.
 
 ## Where to start
 
@@ -28,6 +28,10 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 | [Profiles]({{base_path}}/guides/customer-data/concepts/profiles) | The shape of a profile and how anonymous and permanent profiles relate. |
 | [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes) | Attribute types, mutability, and merge strategies. |
 | [Unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules) | When two records get merged into one. |
+| [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes) | Add, edit, and delete the profile attributes of your organization. |
+| [Manage unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules) | Create, reorder, disable, and delete unification rules. |
+| [Configure matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence) | When matching profiles are unified automatically and when they wait for administrator review. |
+| [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches) | Merge or reject the profile pairs that wait for review. |
 | [Use cases]({{base_path}}/guides/customer-data/use-cases/) | Common integration patterns for unifying activity across sessions, devices, and applications. |
 
 {% if product_name == "WSO2 Identity Server" %}
@@ -36,6 +40,7 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 
 | Read | What it covers |
 |---|---|
+| [Debug the {{ cd_name }}]({{base_path}}/guides/customer-data/debug-customer-data-directory) | Find the logs, and run the {{ cd_name }} under a debugger. |
 | [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) | Match profiles despite typos and spelling variations. |
 | [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles) | Find profiles by exact values or by similarity. |
 | [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations) | What child organizations inherit, and how to share profile attributes and unification rules with them. |

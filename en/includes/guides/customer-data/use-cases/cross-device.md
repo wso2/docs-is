@@ -24,7 +24,7 @@ Add each attribute that should accumulate across devices from the Console:
 2. In **Attribute**, select the scope — for example **Traits**, or **Application Data** with your application selected — and enter the attribute name. Click **Next**.
 3. Choose the **Value Type**.
 4. Set the **Merge Strategy** to **Combine**.
-5. Select **Allow Multiple Values for this attribute** (required for **Combine**).
+5. Select **Allow Multiple Values for this attribute**, so that **Combine** keeps the values of both profiles.
 6. Click **Finish**.
 
 For the full field reference, see [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes).
@@ -71,7 +71,7 @@ If your backend links profiles through the link API, also request the `internal_
     "meta": {
         "created_at": "2026-06-05T03:38:04.834627Z",
         "updated_at": "2026-06-05T03:38:04.834627Z",
-        "location": "<your-organization-name>/cds/api/v1/profiles/a551bebd-2d2e-4e57-9f45-b02d7505670d"
+        "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/a551bebd-2d2e-4e57-9f45-b02d7505670d"
         }
     }
     ```
@@ -112,6 +112,9 @@ Where you write the value depends on the attribute's **scope**, and you must tar
       }
     }'
     ```
+
+!!! note
+    Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`.
 
 ![Activity captured in the profile attributes section]({{base_path}}/assets/img/guides/customer-data/profile-attributes-captured.png){: width="auto" style="display: block; margin: 0;"}
 

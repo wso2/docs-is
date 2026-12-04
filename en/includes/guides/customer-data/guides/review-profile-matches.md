@@ -12,7 +12,7 @@ Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 {% set steps %}
 
 1. From the Console, go to **Customer Data** and select **Review Tasks**.
-2. The list shows each pair with its match score, strongest matches first.
+2. The list shows each pair, newest first, with the **Profile**, the **Candidate profile**, and **Actions**.
 3. Expand a row to see the evidence — the attributes each rule compared, the values held by both profiles, and what each scored.
 4. Choose **Merge** or **Reject**.
 
@@ -31,7 +31,9 @@ Open it from the **Customer Data** page in the Console, under **Review Tasks**.
       -H 'Authorization: Bearer <access_token>'
     ```
 
-    Each task names the two profiles, `incoming_profile_id` and `candidate_profile_id`, with the score of each rule in `score_breakdown`. Add `profile_id=<profile_id>` to the query to list only the tasks of one profile.
+    The response lists the pending tasks, newest first, 5 at a time by default. Add `page_size=<number>` to the query to list up to 200. Each task names the two profiles, `incoming_profile_id` and `candidate_profile_id`, with the score of each rule in `score_breakdown`. The task's `explanation` lists the rules compared, with each rule's score and verdict, and `reasons` gives codes for why the pair was held for review, such as `DISCRIMINATING_MISMATCH` or `WEAK_SOLE_EVIDENCE`. A task doesn't return a single match score for the pair.
+
+    Add `profile_id=<profile_id>` to the query to list only the tasks raised for that profile, where the profile is the `incoming_profile_id`.
 
     Decide on a task:
 
@@ -42,7 +44,13 @@ Open it from the **Customer Data** page in the Console, under **Review Tasks**.
       -d '{ "decision": "APPROVED", "notes": "Same customer" }'
     ```
 
-    `APPROVED` is **Merge** and `REJECTED` is **Reject**. `notes` is optional. A task that is already resolved gives a 409. Listing needs the `internal_cds_identity_resolution_view` scope, and deciding `internal_cds_identity_resolution_update`.
+    `APPROVED` is **Merge** and `REJECTED` is **Reject**. `notes` is optional. Any other `decision` returns a `400`. The request returns a `409` when:
+
+    - The task is already resolved.
+    - One of the two profiles was merged with another profile after the task was raised. The task is then withdrawn.
+    - You approve a pair of profiles that are linked to different users.
+
+    A task ID that doesn't exist returns a `404` with the `CDS-17002` error code, and a task whose profile no longer exists also returns a `404`. Listing needs the `internal_cds_identity_resolution_view` scope, and deciding `internal_cds_identity_resolution_update`.
 {% else %}
 {{ steps }}
 {% endif %}
@@ -60,7 +68,7 @@ A rejected pair is put back in front of an administrator only when a later evalu
 
 A pair that is put back is always sent for review, never unified automatically, even when its new score reaches the automatic unification threshold. Unifying it then would overturn an administrator's decision without an administrator.
 
-Rejections follow their profiles: unifying a profile moves its rejections onto the surviving profile, and deleting a profile removes them.
+Rejections follow their profiles. A rejection stays on the two profiles the administrator compared. Each side is read as the master profile it now belongs to, so a master profile is checked against the rejections of all its child profiles. Deleting a child profile whose master profile stays moves its rejections onto the master profile. Deleting a master profile together with its child profiles removes their rejections.
 
 ## Keeping the queue short
 
@@ -68,7 +76,7 @@ If the queue grows faster than it can be worked through, the matching is too loo
 
 - Raise the review threshold so that weaker matches are left alone.
 - Switch a rule from **Tolerant** to **Exact** where the attribute is an identifier rather than something a person types differently each time.
-- Check that the rule's **What this attribute holds** is right. A name matched as free text produces more candidates than a name matched as a name.
+- Check that the rule's **What this attribute holds** is right. The kind decides how two values are scored and how much an agreement counts. A name matched as **Name** finds at least the candidates that it would find as **Other**. The difference is in the scoring: for example, **Name** ignores word order.
 
 !!! warning
     Both of the first two changes can turn a pair that was sent for review into one that is unified automatically.
