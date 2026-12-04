@@ -1,19 +1,23 @@
-{% if product_name == "WSO2 Identity Server" and is_version > "7.2.0" %}
+{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
 
 # Customer data in organizations
 
-With [organizations]({{base_path}}/guides/organization-management/), a root organization serves business customers or partners through child organizations. The Customer Data Directory (CDD) gives each child organization its own profiles, while the root organization decides which child organizations use CDD and which profile attributes and unification rules they work with.
+With [organizations]({{base_path}}/guides/organization-management/), a root organization serves business customers or partners through child organizations. The Customer Data Directory (CDD) gives each child organization its own profiles. The root organization decides which child organizations use CDD and which profile attributes and unification rules they work with.
 
 ## Before you begin
 
-- The CDD deployment has organization support turned on, with the following in `<CDD_HOME>/repository/conf/deployment.yaml`:
+{% if product_name == "WSO2 Identity Server" %}
+
+- The CDD deployment has organization support turned on. The shipped `<CDD_HOME>/repository/conf/deployment.yaml` turns it on with the following setting:
 
     ```yaml
     organization_management:
       enabled: true
     ```
 
-- CDD is [enabled]({{base_path}}/guides/customer-data/enable-customer-data-service) in the root organization.
+{% endif %}
+
+- CDD is [enabled]({{base_path}}/guides/customer-data/enable-customer-data-directory) in the root organization.
 
 ## What a child organization inherits
 
@@ -23,7 +27,7 @@ A child organization keeps its own profiles and review tasks. Everything else co
 |---|---|
 | Profiles | Its own. A child organization's profiles are unified only with each other, never with the profiles of the root organization or of another child organization. |
 | Review tasks | Its own. An administrator of the child organization reviews its matches. |
-| Enablement | Follows the root organization. CDD is on in a child organization when it is on in the root organization and the [organization access](#choose-the-child-organizations-that-use-cdd) includes the child organization. |
+| Enablement | Follows the root organization. CDD is on in a child organization when the root organization has it on and the [organization access](#choose-the-child-organizations-that-use-cdd) includes the child organization. |
 | Identity attributes | Inherited from the root organization, as child organizations inherit its attributes in {{ product_name }}. They stay in sync through the root organization. |
 | Traits and application data attributes | Only those the root organization [shares](#share-profile-attributes) with it. |
 | Unification rules | Only those the root organization [shares](#share-unification-rules) with it. |
@@ -36,20 +40,26 @@ A child organization that is disabled or deleted in {{ product_name }} can no lo
 
 ## Set up organizations
 
-The root organization sets up its child organizations in the {{ product_name }} Console, or through the [CDD API]({{base_path}}/apis/customer-data-service-rest-api/) with an access token of the root organization.
+The root organization sets up its child organizations in the {{ product_name }} Console{% if product_name == "WSO2 Identity Server" %}, or through the [CDD API]({{base_path}}/apis/customer-data-directory-rest-api/) with an access token of the root organization{% endif %}.
 
 ### Sync the organization tree
 
 CDD keeps its own copy of the organization tree, and needs it before you choose the child organizations that use CDD. Sync it once. After the first sync, {{ product_name }} sends CDD every child organization that is created, updated or deleted, so the tree stays current without another sync.
 
+{% set steps %}
+
+1. On the Console, go to **Customer Data** and select **Organization Access Settings**.
+2. Select **Sync organizations**.
+
+The sync runs in the background. When it completes, the page shows the organization access.
+
+![Sync organizations]({{base_path}}/assets/img/guides/customer-data/organization-sync.png){: width="auto" style="display: block; margin: 0;"}
+
+{% endset %}
+{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
-    1. On the Console, go to **Customer Data** and select **Organization Access Settings**.
-    2. Select **Sync organizations**.
-
-    The sync runs in the background. When it completes, the page shows the organization access.
-
-    ![Sync organizations]({{base_path}}/assets/img/guides/customer-data/organization-sync.png){: width="auto" style="display: block; margin: 0;"}
+    {{ steps | indent(4) }}
 
 === "API"
 
@@ -58,29 +68,40 @@ CDD keeps its own copy of the organization tree, and needs it before you choose 
       -H "Authorization: Bearer <access_token>"
     ```
 
-    The sync runs in the background. Check its state with `GET /organizations/sync-status`.
+    The request returns `202` and the sync runs in the background. Check its state with `GET /organizations/sync-status`. While a sync is running, another sync request returns `409`.
 
     The sync needs the `internal_cds_organization_update` scope, and the status `internal_cds_organization_view`.
+{% else %}
+{{ steps }}
+{% endif %}
 
+{% if product_name == "WSO2 Identity Server" %}
 If CDD was unreachable while organizations changed, sync again with the API.
+{% endif %}
 
 ### Choose the child organizations that use CDD
 
 The organization access lists the child organizations that can use CDD. Until you set it, only the root organization uses CDD.
 
+{% set steps %}
+
+1. On the Console, go to **Customer Data** and select **Organization Access Settings**.
+2. Select who can use CDD besides the root organization:
+    - **Do not allow other organizations to use Customer Data Directory**
+    - **Allow all organizations to use Customer Data Directory**: every child organization, including those created later.
+    - **Allow selected organizations to use Customer Data Directory**
+3. If you allow selected organizations, select the checkbox of each child organization in the list. Select an organization to see its settings:
+    - With **Allow its existing and future child organizations** selected, which is the default, the organizations below it can use CDD too, including those created later.
+    - Clear it to allow the organization only.
+4. Select **Save**.
+
+![Organization access]({{base_path}}/assets/img/guides/customer-data/organization-access.png){: width="auto" style="display: block; margin: 0;"}
+
+{% endset %}
+{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
-    1. On the Console, go to **Customer Data** and select **Organization Access Settings**.
-    2. Select who can use CDD besides the root organization:
-        - **Do not allow other organizations to use Customer Data Service**
-        - **Allow all organizations to use Customer Data Service**: every child organization, including those created later.
-        - **Allow selected organizations to use Customer Data Service**
-    3. If you allow selected organizations, select the checkbox of each child organization in the list. Select an organization to see its settings:
-        - With **Allow its existing and future child organizations** selected, which is the default, the organizations below it can use CDD too, including those created later.
-        - Clear it to allow the organization only.
-    4. Select **Save**.
-
-    ![Organization access]({{base_path}}/assets/img/guides/customer-data/organization-access.png){: width="auto" style="display: block; margin: 0;"}
+    {{ steps | indent(4) }}
 
 === "API"
 
@@ -106,23 +127,32 @@ The organization access lists the child organizations that can use CDD. Until yo
     | `selected` | `org` | The listed organization only. |
     | `selected` | `subtree` | The listed organization and every organization below it, including those created later. |
 
-    A listed organization must be a direct child of the root organization. The root organization has at most one organization access policy: change it with `PUT /organizations/access-policies/{orgPolicyId}`, and remove it with `DELETE`. All three need the `internal_cds_organization_update` scope.
+    A listed organization must be an active, direct child of the root organization. Until the first [sync of the organization tree](#sync-the-organization-tree) completes, creating or changing the policy returns `400`. The root organization has at most one organization access policy, so a second `POST` returns `409`. Change the policy with `PUT /organizations/access-policies/{orgPolicyId}`, and remove it with `DELETE`. All three need the `internal_cds_organization_update` scope.
+{% else %}
+{{ steps }}
+{% endif %}
 
 ### Share profile attributes
 
 Share each trait or application data attribute that child organizations need. Identity attributes are not shared: child organizations inherit them.
 
+{% set steps %}
+
+1. On the Console, go to **Customer Data** and select **Profile Attributes**.
+2. Select a trait or an application data attribute, and open its **Sharing** tab.
+3. Select how the attribute is shared:
+    - **Do not share the attribute with any organization**
+    - **Share the attribute with all organizations**: every child organization, including those created later.
+    - **Share the attribute with selected organizations**: select the child organizations as you do for the [organization access](#choose-the-child-organizations-that-use-cdd). **Share with its existing and future child organizations** also shares it with the organizations below.
+4. Select **Save**.
+
+![Share a profile attribute]({{base_path}}/assets/img/guides/customer-data/share-profile-attribute.png){: width="auto" style="display: block; margin: 0;"}
+
+{% endset %}
+{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
-    1. On the Console, go to **Customer Data** and select **Profile Attributes**.
-    2. Select a trait or an application data attribute, and open its **Sharing** tab.
-    3. Select how the attribute is shared:
-        - **Do not share the attribute with any organization**
-        - **Share the attribute with all organizations**: every child organization, including those created later.
-        - **Share the attribute with selected organizations**: select the child organizations as you do for the [organization access](#choose-the-child-organizations-that-use-cdd). **Share with its existing and future child organizations** also shares it with the organizations below.
-    4. Select **Save**.
-
-    ![Share a profile attribute]({{base_path}}/assets/img/guides/customer-data/share-profile-attribute.png){: width="auto" style="display: block; margin: 0;"}
+    {{ steps | indent(4) }}
 
 === "API"
 
@@ -134,6 +164,9 @@ Share each trait or application data attribute that child organizations need. Id
     ```
 
     `child_orgs` takes the same values as for the [organization access](#choose-the-child-organizations-that-use-cdd). Sharing needs the `internal_cds_profile_schema_share_update` scope, and listing the policies of an attribute `internal_cds_profile_schema_share_view`.
+{% else %}
+{{ steps }}
+{% endif %}
 
 - A complex attribute is shared with its sub-attributes, which cannot be shared alone.
 - A child organization sees a shared attribute only while the organization access includes it.
@@ -142,14 +175,20 @@ Share each trait or application data attribute that child organizations need. Id
 
 Share each rule that child organizations should unify their profiles with.
 
+{% set steps %}
+
+1. On the Console, go to **Customer Data** and select **Unification Rules**.
+2. Select a rule, and open its **Sharing** tab.
+3. Select how the rule is shared, the same way as for a [profile attribute](#share-profile-attributes).
+4. Select **Save**.
+
+![Share a unification rule]({{base_path}}/assets/img/guides/customer-data/share-unification-rule.png){: width="auto" style="display: block; margin: 0;"}
+
+{% endset %}
+{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
-    1. On the Console, go to **Customer Data** and select **Unification Rules**.
-    2. Select a rule, and open its **Sharing** tab.
-    3. Select how the rule is shared, the same way as for a [profile attribute](#share-profile-attributes).
-    4. Select **Save**.
-
-    ![Share a unification rule]({{base_path}}/assets/img/guides/customer-data/share-unification-rule.png){: width="auto" style="display: block; margin: 0;"}
+    {{ steps | indent(4) }}
 
 === "API"
 
@@ -161,14 +200,17 @@ Share each rule that child organizations should unify their profiles with.
     ```
 
     Sharing needs the `internal_cds_unification_rule_share_update` scope, and listing the policies of a rule `internal_cds_unification_rule_share_view`.
+{% else %}
+{{ steps }}
+{% endif %}
 
-A shared rule runs in a child organization only when the child organization sees its attribute. A rule on an identity attribute always does. A rule on a trait or on application data needs that attribute shared with the same child organizations; until it is, the rule is listed in the child organization as inactive because its attribute is missing.
+A shared rule runs in a child organization only when the child organization sees its attribute. A rule on an identity attribute always does. A rule on a trait or on application data needs that attribute shared with the same child organizations. Until then, the child organization lists the rule as inactive because its attribute is missing.
 
 In a child organization, shared rules keep the order the root organization gave them.
 
 ### Stop sharing
 
-In the **Sharing** tab of the attribute or rule, select **Do not share the attribute with any organization** or **Do not share the rule with any organization**, and select **Save**. With the API, delete the sharing policy.
+In the **Sharing** tab of the attribute or rule, select **Do not share the attribute with any organization** or **Do not share the rule with any organization**. Then select **Save**.{% if product_name == "WSO2 Identity Server" %} With the API, delete the sharing policy.{% endif %}
 
 Child organizations stop seeing the attribute or rule straight away. Profiles already unified in a child organization stay unified.
 
@@ -188,6 +230,7 @@ They use an access token issued for the child organization, carrying the `iam-cd
 |---|---|
 | `internal_org_cds_profile_view`, `internal_org_cds_profile_create`, `internal_org_cds_profile_update`, `internal_org_cds_profile_delete` | Reading and managing the child organization's profiles. |
 | `internal_org_cds_profile_link` | Linking an anonymous profile to a user. |
+| `internal_org_cds_profile_consent_view`, `internal_org_cds_profile_consent_update` | Reading and updating the consents of the child organization's profiles. |
 | `internal_org_cds_identity_resolution_view`, `internal_org_cds_identity_resolution_update` | Listing and deciding on review tasks. |
 | `internal_org_cds_profile_schema_view` | Reading the profile attributes it inherits and is shared. |
 | `internal_org_cds_unification_rule_view` | Reading the rules shared with it. |

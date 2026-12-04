@@ -8,7 +8,7 @@ Tolerant matching also powers [similarity search]({{base_path}}/guides/customer-
 
 ## Turn tolerant matching on
 
-Tolerant matching is off by default for the whole Customer Data Directory (CDD) deployment, so an upgrade keeps unifying profiles exactly as before. While it is off, **Tolerant** is not offered when creating a rule, and rules already set to **Tolerant** are evaluated as **Exact**.
+Tolerant matching is turned on or off for the whole Customer Data Directory (CDD) deployment. The `deployment.yaml` shipped with CDD turns it on. A `deployment.yaml` without the setting keeps it off, so an upgrade that keeps its own configuration unifies profiles exactly as before. While tolerant matching is off, **Tolerant** is not offered when creating a rule, and rules already set to **Tolerant** are evaluated as **Exact**.
 
 1. Set the following in `<CDD_HOME>/repository/conf/deployment.yaml` on every instance:
 
@@ -19,9 +19,9 @@ Tolerant matching is off by default for the whole Customer Data Directory (CDD) 
 
 2. Restart the instances.
 3. In each organization, [create the tolerant rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules/#create-a-rule) it needs.
-4. For each rule that was already set to **Tolerant** before you turned tolerant matching on, turn the rule off and on again in the **Unification Rules** list.
+4. For each rule that was already set to **Tolerant** before you turned tolerant matching on, turn the rule off in the **Unification Rules** list. Wait for CDD to finish removing the rule's index, then turn the rule on again.
 
-Step 4 matters. While tolerant matching is off, CDD does not index profiles for it, so a tolerant rule created earlier cannot find the profiles created or changed in the meantime. Turning the rule off and on again reindexes its attribute for the whole organization.
+Step 4 matters. While tolerant matching is off, CDD does not index profiles for it, so a tolerant rule created earlier cannot find the profiles created or changed in the meantime. Turning the rule off and on again reindexes its attribute for the whole organization. CDD applies both changes in the background. If it picks up the two changes in the same run, the attribute keeps its old index and nothing is reindexed. In the CDD log, turning the rule off shows a `Reindexer:` line that ends with `1 attributes to remove`. Turning the rule on shows `1 to add`, followed by a line that ends with `complete` and the number of profiles indexed.
 
 ## How values are compared
 
@@ -30,13 +30,20 @@ Step 4 matters. While tolerant matching is off, CDD does not index profiles for 
 | Kind | Exact | Tolerant |
 |---|---|---|
 | Name | Identical, character for character. | Ignores case, punctuation and word order, so `Smith, John` matches `John Smith`. Similar spellings score high, and names that sound alike score at least 0.9. |
-| Email address | Identical, character for character. | Ignores case. Allows typos in the part before `@` and similar domains. The weaker of the two parts decides the score, so the same name at a different company is not a near match. |
+| Email address | Identical, character for character. | Ignores case. Treats addresses that reach the same mailbox as identical: a `+tag` before `@`, a trailing dot on the domain, and dots before `@` in Gmail addresses are ignored. Allows typos in the part before `@` and similar domains. The weaker of the two parts decides the score, so the same name at a different company is not a near match. |
 | Phone number | The same number in a standard form. | Reads each number every way it can be written: with or without the country code, with a leading `0`, and with `00` for `+`. `+94 77 123 4567` matches `077 123 4567`. Two numbers either reach the same subscriber or don't, so a phone rule never gives a partial score. |
 | Location | Identical. | Expands street abbreviations, such as `St` and `Street`, and compares the words the two values share. |
 | Other text | Identical. | Similar spellings score high. |
 | Unique identifier, date | Always exact. A difference there means a different person. | Not offered. |
 
-Values that identify nobody are ignored on both sides, whatever the rule: role mailboxes such as `noreply@` and `info@`, reserved domains such as `example.com`, placeholder dates such as `1970-01-01`, phone numbers of one repeated digit, and text such as `N/A`.
+Values that identify nobody are ignored on both sides, whatever the rule. These are:
+
+- Role mailboxes such as `noreply@` and `info@`.
+- Reserved domains such as `example.com`.
+- Placeholder dates such as `1970-01-01`.
+- Phone numbers of one repeated digit or of fewer than seven digits.
+- Names of a single character.
+- Text such as `N/A`.
 
 ## How tolerant matches are decided
 
@@ -48,7 +55,11 @@ A tolerant comparison gives a score between 0 and 1. A pair of profiles is unifi
 
 ## How candidates are found
 
-CDD doesn't compare a profile with every other profile. It indexes the values each rule uses, and compares only the profiles that share an index entry. For a tolerant rule, CDD also indexes how a value sounds and fragments of how it is spelled, so that profiles that differ by a typo still meet.
+CDD doesn't compare a profile with every other profile. It indexes the values each rule uses, and compares only the profiles that share an index entry. For a tolerant rule, CDD adds more index entries, so that profiles that differ by a typo still meet:
+
+- Names: how the name sounds.
+- Names, email addresses, locations, and other text: fragments of how the value is spelled, for values of at least four characters.
+- Phone numbers: the last seven digits.
 
 A value shared by more than 100 profiles in an organization is not used to find candidates. A value that common identifies nobody.
 
@@ -57,6 +68,7 @@ A value shared by more than 100 profiles in an organization is not used to find 
 Set `identity_resolution.fuzzy_matching_enabled: false`, or remove the setting, and restart the instances. The change takes effect at once:
 
 - Rules set to **Tolerant** keep that setting, and are evaluated as **Exact**. Turning tolerant matching back on restores them, followed by step 4 of [Turn tolerant matching on](#turn-tolerant-matching-on).
+- A rule set to **Tolerant** can't be turned off, reordered, or otherwise changed. CDD refuses the change with a `400`, unless the same API request also sets `"unification_method": "deterministic"`. You can still delete the rule.
 - Review tasks raised by tolerant matches stay in the queue until an administrator decides on them.
 - Similarity search keeps working, and returns exact matches only.
 

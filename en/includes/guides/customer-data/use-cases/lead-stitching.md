@@ -1,5 +1,5 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Stitch user profiles across websites
 
@@ -18,12 +18,14 @@ A prospective customer interacts anonymously with one of your applications and p
 
 ## Configure
 
-This use case is driven by a **unification rule** that you define from the console.
+This use case is driven by a **unification rule** that you define from the Console.
 
 1. Make sure the shared identifier is defined as a [profile attribute]({{base_path}}/guides/customer-data/guides/manage-profile-attributes) — for example the `emailaddress` identity attribute — and that every application writes it to the profile.
 2. Go to **Customer Data**, select **Unification Rules**, and click **Add Unification Rule**.
-3. Set a **Rule name**, set the **Attribute** to the shared identifier — for example the `emailaddress` identity attribute — and set a **Priority**.
-4. Click **Create Rule**.
+3. Set a **Rule Name**, and set the **Attribute** to the shared identifier — for example the `emailaddress` identity attribute.
+4. Set **How it is matched** to **Exact**, and **What this attribute holds** to the kind of identifier, for example **Email address**.
+5. Set a **Priority**, and select **Enable this rule immediately**.
+6. Click **Create Rule**.
 
 When two profiles share the same value for the match attribute, the service merges them. For the concepts and the full field reference, see [Unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules) and [Manage unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules).
 
@@ -70,10 +72,8 @@ Make the {{ cd_name }} calls from each application's backend. Every touch point 
     ```
 
 **4. The unification rule stitches the profiles.** Each time a profile is created or updated, the service evaluates it against the active unification rules. When two profiles share the same value for the rule's match attribute, they are merged into one lead profile automatically — before any account exists.
-{% if product_name == "WSO2 Identity Server" %}
 
 If the organization's [matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence) is set to **Always require administrator approval**, the pair is sent for [review]({{base_path}}/guides/customer-data/guides/review-profile-matches) instead. The profiles merge when an administrator approves it.
-{% endif %}
 
 **5. Surface the unified profile at sign-in.** When the lead later registers or signs in to a central application with the same email, the profile is already unified. Link the temporary profile of that browser to the user, with the profile cookie or with the link API. See [Link with the profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie) and [Link from your backend]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-from-your-backend). The `user_id` from that link continues to unify any further profiles for that person.
 

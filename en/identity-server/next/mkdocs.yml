@@ -782,7 +782,7 @@ nav:
         - Workflow requests: guides/workflows/workflow-requests.md
       - Customer Data:
         - Customer Data: guides/customer-data/index.md
-        - Enable Customer Data Directory: guides/customer-data/enable-customer-data-service.md
+        - Enable Customer Data Directory: guides/customer-data/enable-customer-data-directory.md
         - Debug Customer Data Directory: guides/customer-data/debug-customer-data-directory.md
         - Concepts:
           - Profiles: guides/customer-data/concepts/profiles.md
@@ -1387,7 +1387,7 @@ nav:
         - Overview: apis/use-the-consent-management-rest-apis.md
         - Consent management API: apis/consent-management-api-definition.md
         - Consent management API v2: apis/consent-management-v2-api-definition.md
-      - Customer Data Directory API: apis/customer-data-service-rest-api.md
+      - Customer Data Directory API: apis/customer-data-directory-rest-api.md
       - Device management API: apis/device-management-rest-api.md
       - Email templates APIs:
         - Email templates v1 API: apis/email-templates-rest-api.md

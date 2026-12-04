@@ -6,7 +6,7 @@ Configure when matching profiles require administrator review or can be unified 
 
 {% set steps %}
 
-Manage these settings from the **Customer Data** page in the console, under **Settings** → **Profile unification**.
+Manage these settings from the **Customer Data** page in the Console, under **Settings** → **Profile unification**. Select **Update** to save your changes.
 
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
@@ -35,10 +35,14 @@ Manage these settings from the **Customer Data** page in the console, under **Se
     | [Automatically unify exact-rule matches](#automatically-unify-exact-rule-matches) | `deterministic_match_decisive` |
     | [Review threshold](#review-threshold) | `manual_review_threshold` |
 
-    Only the fields in the body change. Read the current values with `GET /config`. Changing them needs the `internal_cds_admin_config_update` scope, and reading them `internal_cds_admin_config_view`.
+    Only the fields in the body change. A threshold outside the limits described on this page returns a `400` with the `CDS-16002` error code. Read the current values with `GET /config`. Changing them needs the `internal_cds_admin_config_update` scope, and reading them `internal_cds_admin_config_view`.
 {% else %}
 {{ steps }}
 {% endif %}
+
+By default, **Automatically unify high-confidence matches** and **Automatically unify exact-rule matches** are selected. The default automatic unification threshold is 1.00, and the default review threshold is 0.75.
+
+A child organization uses its root organization's settings and can't change them.
 
 ## Automatic unification
 
@@ -53,7 +57,7 @@ When **Automatically unify high-confidence matches** is selected, two more setti
 
 ### Automatic unification threshold
 
-Profiles scoring from this value up to 1.00 are unified without review. At 1.00, only profiles with a perfect score are unified. Set it with the slider or by entering a value. It cannot go below the review threshold, so the slider and the input stop there.
+Profiles scoring from this value up to 1.00 are unified without review. At 1.00, only profiles with a perfect score are unified. Set it with the slider or by entering a value. It must be at least 0.01 above the review threshold, so the slider and the input stop there.
 
 ### Automatically unify exact-rule matches
 
@@ -74,9 +78,20 @@ Matches that are not unified automatically can be sent to an administrator, who 
 
 Profiles scoring from this value up to 1.00 are sent for review unless they qualify for automatic unification. No action is taken on lower-scoring profiles. Set it with the slider or by entering a value. The slider and the input stop just below the automatic unification threshold and just above 0.30.
 
-The review threshold has to sit below the automatic unification threshold, even while **Always require administrator approval** is selected. A match held back from automatic unification is scored just below that threshold, and it still has to be high enough to be sent for review.
+The review threshold has to sit at least 0.01 below the automatic unification threshold, even while **Always require administrator approval** is selected. A match held back from automatic unification is scored just below that threshold, and it still has to be high enough to be sent for review.
 
-The review threshold also cannot be set too low. It is the bar a rule has to clear to count as agreeing. A low value lets barely related values decide whether profiles are unified.
+The review threshold also cannot be set too low. This is the bar a rule has to clear to count as agreeing. A low value lets barely related values decide whether profiles are unified.
+
+### Why a match above the threshold can go to review
+
+A match that reaches the automatic unification threshold is still sent for review when the other rules give a reason to doubt it:
+
+- A rule on an attribute that blocks a merge disagrees, such as a different date of birth.
+- Most of the other rules that can compare the two profiles disagree.
+- Only one rule agrees, and its attribute doesn't identify a person on its own, such as a name.
+- Only one rule agrees, and 50 or more profiles in the organization share the matched value.
+
+These checks don't apply when the highest-priority rule that agrees is a unique identifier that matches exactly. They also don't apply when an **Exact** rule agrees while **Automatically unify exact-rule matches** is selected. See [how rules are evaluated]({{base_path}}/guides/customer-data/concepts/unification-rules#how-rules-are-evaluated).
 
 ## How matches will be handled
 
@@ -93,6 +108,18 @@ For example, with a review threshold of 0.64 and an automatic unification thresh
 With **Always require administrator approval** selected, only the first two outcomes appear. No action is taken on scores below the review threshold. Scores from the review threshold up to 1.00 are sent for review.
 
 When **Automatically unify exact-rule matches** is selected, exact-rule matches are automatically unified and other rules will not be considered.
+
+## Other settings on this page
+
+The **Settings** page also has these sections:
+
+- **Allowed origins** — the browser origins of your organization's apps that call the Customer Data Directory, such as a web app that uses the SDK.
+- **Applications with full profile access** — the applications allowed to access all the customer data on a profile. The list shows **Console** by default.
+- **Temporary profile retention** — temporary profiles that haven't been updated for the **Retention period** are deleted automatically. The **Cleanup interval** sets how often the cleanup runs. The defaults are 90 days and 30 days. The cleanup never deletes profiles that belong to a user or that are merged with another profile.
+
+{% if product_name == "WSO2 Identity Server" %}
+Through the API, these settings are the `cors_allowed_origins`, `system_applications`, `temporary_profile_retention_days`, and `temporary_profile_cleanup_interval_days` fields of `/config`. Each retention setting is a whole number of days, at least 1.
+{% endif %}
 
 ## Related
 

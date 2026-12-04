@@ -1,18 +1,18 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
-{% set cd_name = "Customer Data Directory" if product_name == "WSO2 Identity Server" else "Customer Data Service" %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Review profile matches
 
-Where the {{ cd_name }} finds two profiles similar enough to be worth asking about, but not similar enough to unify on its own, it adds the pair to a review queue for an administrator to decide.
+When the {{ cd_name }} finds two profiles that are close but not close enough to unify, it adds the pair to a review queue. An administrator then decides.
 
-Open it from the **Customer Data** page in the console, under **Review Tasks**.
+Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 
 ## Review a pair
 
 {% set steps %}
 
-1. From the console, go to **Customer Data** and select **Review Tasks**.
-2. The list shows each pair with its match score, strongest matches first.
+1. From the Console, go to **Customer Data** and select **Review Tasks**.
+2. The list shows each pair, newest first, with the **Profile**, the **Candidate profile**, and **Actions**.
 3. Expand a row to see the evidence — the attributes each rule compared, the values held by both profiles, and what each scored.
 4. Choose **Merge** or **Reject**.
 
@@ -31,7 +31,9 @@ Open it from the **Customer Data** page in the console, under **Review Tasks**.
       -H 'Authorization: Bearer <access_token>'
     ```
 
-    Each task names the two profiles, `incoming_profile_id` and `candidate_profile_id`, with the score of each rule in `score_breakdown`. Add `profile_id=<profile_id>` to the query to list only the tasks of one profile.
+    The response lists the pending tasks, newest first, 5 at a time by default. Add `page_size=<number>` to the query to list up to 200. Each task names the two profiles, `incoming_profile_id` and `candidate_profile_id`, with the score of each rule in `score_breakdown`. The task's `explanation` lists the rules compared, with each rule's score and verdict, and `reasons` gives codes for why the pair was held for review, such as `DISCRIMINATING_MISMATCH` or `WEAK_SOLE_EVIDENCE`. A task doesn't return a single match score for the pair.
+
+    Add `profile_id=<profile_id>` to the query to list only the tasks raised for that profile, where the profile is the `incoming_profile_id`.
 
     Decide on a task:
 
@@ -42,7 +44,13 @@ Open it from the **Customer Data** page in the console, under **Review Tasks**.
       -d '{ "decision": "APPROVED", "notes": "Same customer" }'
     ```
 
-    `APPROVED` is **Merge** and `REJECTED` is **Reject**. `notes` is optional. A task that is already resolved gives a 409. Listing needs the `internal_cds_identity_resolution_view` scope, and deciding `internal_cds_identity_resolution_update`.
+    `APPROVED` is **Merge** and `REJECTED` is **Reject**. `notes` is optional. Any other `decision` returns a `400`. The request returns a `409` when:
+
+    - The task is already resolved.
+    - One of the two profiles was merged with another profile after the task was raised. The task is then withdrawn.
+    - You approve a pair of profiles that are linked to different users.
+
+    A task ID that doesn't exist returns a `404` with the `CDS-17002` error code, and a task whose profile no longer exists also returns a `404`. Listing needs the `internal_cds_identity_resolution_view` scope, and deciding `internal_cds_identity_resolution_update`.
 {% else %}
 {{ steps }}
 {% endif %}
@@ -54,13 +62,13 @@ Open it from the **Customer Data** page in the console, under **Review Tasks**.
 
 ## What a rejection remembers
 
-A rejection is a statement about identity, not about the data at the time. Two different people do not become the same person because one of them changed a phone number, so an attribute changing is not by itself a reason to ask again.
+A rejection is a statement about identity, not about the data at the time. Two different people do not become the same person because one of them changed a phone number. A changed attribute is not by itself a reason to ask again.
 
-A rejected pair is put back in front of an administrator only when a later evaluation is materially stronger than the one that was rejected, or when a rule now agrees that did not agree when the pair was rejected — new evidence the administrator has not seen. The overall score does not have to rise for the second case. A score that is the same, lower, or drifts up slightly leaves the rejection standing.
+A rejected pair is put back in front of an administrator only when a later evaluation is materially stronger than the rejected one. It also returns when a rule now agrees that did not agree at the time. This is new evidence the administrator has not seen. The total score does not have to rise for the second case. A score that is the same, lower, or drifts up slightly leaves the rejection standing.
 
 A pair that is put back is always sent for review, never unified automatically, even when its new score reaches the automatic unification threshold. Unifying it then would overturn an administrator's decision without an administrator.
 
-Rejections follow their profiles: unifying a profile moves its rejections onto the surviving profile, and deleting a profile removes them.
+Rejections follow their profiles. A rejection stays on the two profiles the administrator compared. Each side is read as the master profile it now belongs to, so a master profile is checked against the rejections of all its child profiles. Deleting a child profile whose master profile stays moves its rejections onto the master profile. Deleting a master profile together with its child profiles removes their rejections.
 
 ## Keeping the queue short
 
@@ -68,7 +76,7 @@ If the queue grows faster than it can be worked through, the matching is too loo
 
 - Raise the review threshold so that weaker matches are left alone.
 - Switch a rule from **Tolerant** to **Exact** where the attribute is an identifier rather than something a person types differently each time.
-- Check that the rule's **What this attribute holds** is right. A name matched as free text produces more candidates than a name matched as a name.
+- Check that the rule's **What this attribute holds** is right. The kind decides how two values are scored and how much an agreement counts. A name matched as **Name** finds at least the candidates that it would find as **Other**. The difference is in the scoring: for example, **Name** ignores word order.
 
 !!! warning
     Both of the first two changes can turn a pair that was sent for review into one that is unified automatically.
