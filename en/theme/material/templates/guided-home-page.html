@@ -19,22 +19,27 @@
 {#
   Guided home page.
 
-  The page content comes from the `home` front matter of the site's index.md,
-  so the home page does not depend on the nav titles in mkdocs.yml.
+  The content is the plain Markdown body of the site's index.md, so it survives
+  any Markdown converter. The en/home_page.py hook reads the body, merges in the
+  presentation hints from the `home` front matter, and stores the result in
+  page.meta.home, which this template renders. The body itself is not printed.
 
   home:
-    sections:           rendered top to bottom, in the order listed
-      - layout:         steps | tiles | stages | links
-        eyebrow, title, description
+    sections:           one per `##` section of the body, in order
+      - title, description          from the body
+        layout:         steps | tiles | stages | links
+        eyebrow
         featured        true to show the section as a highlighted panel
                         right under the search box (use it for Start here)
+        frameworks_label  picker button text (default "Choose your framework")
         items:
-          - title, text, icon, path (docs source file) or url (external)
-            cta               link text (steps)
-            frameworks        list of {title, path, logo} shown in a
-                              dropdown picker (steps); `logo` names a file
-                              in assets/libs/custom-icons without .svg
-            frameworks_label  picker button text (default "Choose your framework")
+          - title, text, path (docs source file) or url (external)
+            cta         link text (steps)
+            icon        from the section's `icons` hint
+            frameworks  nested list items, shown in a dropdown picker
+                        (steps); each `logo` comes from the section's
+                        `logos` hint and names a file in
+                        assets/libs/custom-icons without .svg
 #}
 
 {% extends "base.html" %}
@@ -178,8 +183,6 @@
         {% endfor %}
 
       </div>
-
-      {{ page.content }}
 
       <script>
         // Close an open framework picker on an outside click or Escape.

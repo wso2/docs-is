@@ -126,7 +126,7 @@ extra:
 hooks:
   - hooks.py
   - ../../flatten_markdown.py
-  - ../../home_page_links.py
+  - ../../home_page.py
 
 plugins:
   - search: 
@@ -783,6 +783,7 @@ nav:
       - Customer Data:
         - Customer Data: guides/customer-data/index.md
         - Enable Customer Data Directory: guides/customer-data/enable-customer-data-directory.md
+        - Debug Customer Data Directory: guides/customer-data/debug-customer-data-directory.md
         - Concepts:
           - Profiles: guides/customer-data/concepts/profiles.md
           - Profile attributes: guides/customer-data/concepts/profile-attributes.md
