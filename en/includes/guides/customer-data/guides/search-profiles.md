@@ -2,7 +2,7 @@
 
 # Search profiles
 
-Find profiles in the Customer Data Directory (CDD) by the exact values they hold, by values similar to the ones you give, or by both. All three use `GET /profiles`. A search never unifies profiles or raises review tasks.
+Find profiles in the Customer Data Directory (CDD) by the exact values they hold, by values close to the ones you give, or by both. All three use `GET /profiles`. A search never unifies profiles or raises review tasks.
 
 The request needs an access token with the `internal_cds_profile_view` scope, or `internal_org_cds_profile_view` in a [child organization]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations/#use-cdd-in-a-child-organization).
 
@@ -51,7 +51,7 @@ curl -G "{{content.cds.baseUrl}}/cds/api/v1/profiles" \
 
 ## Search by similarity
 
-Pass the values as `fuzzyFilter` to find profiles whose values are similar to them, such as `Jonathon Smyth` for `Jonathan Smith`:
+Pass the values as `fuzzyFilter` to find profiles whose values are close to them, such as `Jonathon Smyth` for `Jonathan Smith`:
 
 ```bash
 curl -G "{{content.cds.baseUrl}}/cds/api/v1/profiles" \
@@ -64,7 +64,7 @@ A similarity search compares values with the organization's own active [unificat
 
 - An attribute is searched only when an active rule uses it. The rule's kind, such as a name or an email address, decides how two values are compared.
 - Similar values are found only through rules set to **Tolerant**. A rule set to **Exact** finds values that are equal once the rule's kind normalizes them. For example, it matches email addresses that differ only in case, or phone numbers that differ only in formatting. A `filter` with `eq` compares the stored values as they are.
-- [Tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) must be on for the deployment. While it is off, a similarity search returns exact matches only.
+- [Tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) must be on for the deployment. While tolerant matching is off, a similarity search returns exact matches only.
 
 `fuzzyFilter` always uses `eq`. Repeat it to search on more than one attribute. `fuzzyFilter` searches `identity_attributes` and `traits` only. A `fuzzyFilter` condition on application data is ignored without an error, so a search with only such conditions returns no profiles.
 
@@ -72,7 +72,7 @@ Each profile returned carries:
 
 | Field | Description |
 |---|---|
-| `match_score` | How alike the profile and the values are, from 0 to 1. It is the score of the highest-priority rule that agreed. A rule that disagrees doesn't lower it. While [**Automatically unify exact-rule matches**]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#automatically-unify-exact-rule-matches) is selected, which is the default, a profile that satisfies a rule set to **Exact** scores 1, whatever that rule's priority. |
+| `match_score` | How alike the profile and the values are, from 0 to 1. This is the score of the highest-priority rule that agreed. A rule that disagrees doesn't lower it. While [**Automatically unify exact-rule matches**]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#automatically-unify-exact-rule-matches) is selected, which is the default, a profile that meets a rule set to **Exact** scores 1, whatever that rule's priority. |
 | `score_breakdown` | The score of each rule that had something to compare, keyed by the rule's attribute (its `property_name`), such as `identity_attributes.name`. |
 
 ```json
@@ -93,11 +93,11 @@ Each profile returned carries:
 }
 ```
 
-Profiles are returned highest score first. `threshold` is the lowest score returned. When it is left out, the organization's review threshold is used, 0.75 unless the organization [changed it]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#review-threshold). A `threshold` that isn't a number returns a `400` error. The automatic unification threshold plays no part in a search.
+Profiles are returned highest score first. `threshold` is the lowest score returned. When you leave it out, the organization's review threshold is used, 0.75 unless the organization [changed it]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#review-threshold). A `threshold` that isn't a number returns a `400` error. The automatic unification threshold plays no part in a search.
 
 ### Combine similarity and exact values
 
-Pass both `fuzzyFilter` and `filter` to return only the profiles that are similar on the `fuzzyFilter` values and satisfy every `filter` condition exactly:
+Pass both `fuzzyFilter` and `filter` to return only the profiles that are close on the `fuzzyFilter` values and meet every `filter` condition exactly:
 
 ```bash
 curl -G "{{content.cds.baseUrl}}/cds/api/v1/profiles" \
@@ -108,7 +108,7 @@ curl -G "{{content.cds.baseUrl}}/cds/api/v1/profiles" \
 
 ## Choose what is returned
 
-Each profile in a search result carries `profile_id`, `user_id`, `meta` and `merged_from`. Name the other fields you need in `attributes`, separated by commas. A scope returns all of its attributes, and `<scope>.<attribute>` returns one:
+Each profile in a search result carries `profile_id`, `user_id`, `meta` and `merged_from`. Name the other fields you need in `attributes`, separated by commas. A scope returns every attribute, and `<scope>.<attribute>` returns one:
 
 ```bash
 --data-urlencode "attributes=identity_attributes,traits.city"

@@ -46,7 +46,7 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 2. Fill in:
     - **Rule Name** — a name that describes the unification criteria, e.g. `Unify on email`. The name cannot be changed after the rule is created.
     - **Attribute** — the profile attribute to match on. Select the scope, **Identity Attributes** or **Trait**, and the attribute (e.g. `emailaddress`).
-    - **How it is matched** — **Exact** matches only the same value. Dates, phone numbers and unique identifiers are put in a standard form first, so `ABC123` and `abc123` match as unique identifiers; names, email addresses and locations must be identical character for character. Keep **Exact** for identifiers, where a difference means a different person. **Tolerant** also matches typos and spelling variations, so it finds duplicates exact matching misses, and sends more matches for an administrator to confirm.
+    - **How values are matched** — **Exact** matches only the same value. Dates, phone numbers and unique identifiers are put in a standard form first, so `ABC123` and `abc123` match as unique identifiers; names, email addresses and locations must be identical character for character. Keep **Exact** for identifiers, where a difference means a different person. **Tolerant** also matches typos and spelling variations, so it finds duplicates exact matching misses, and sends more matches for an administrator to confirm.
     - **What this attribute holds** — the kind of value the attribute carries: **Email address**, **Phone number**, **Name**, **Unique identifier**, **Date (e.g. date of birth)**, **Location / address** or **Other**. This decides how values are compared and how much a match counts. **Unique identifier** and **Date (e.g. date of birth)** are offered only with **Exact**. See [what the attribute holds]({{base_path}}/guides/customer-data/concepts/unification-rules#what-the-attribute-holds).
     - **Priority** — lower numbers mean higher priority. Rules with higher priority are evaluated first. Each rule needs a priority number that no other rule uses.
     - **Enable this rule immediately** — select this option to apply the rule when you create it.
@@ -79,7 +79,7 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
     | `rule_name` | **Rule Name**. It cannot be changed later. |
     | `property_name` | **Attribute**, written `<scope>.<attribute>`. |
     | `attribute_type` | **What this attribute holds**: `EMAIL`, `PHONE`, `NAME`, `UNIQUE_ID`, `DATE`, `LOCATION`, or for **Other**, `PRIMITIVE_EXACT` with `deterministic` and `FUZZY_STRING` with `fuzzy`. |
-    | `unification_method` | **How it is matched**: `deterministic` for **Exact**, `fuzzy` for **Tolerant**. |
+    | `unification_method` | **How values are matched**: `deterministic` for **Exact**, `fuzzy` for **Tolerant**. |
     | `priority` | **Priority**. |
     | `is_active` | **Enable this rule immediately**. |
 

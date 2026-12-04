@@ -27,7 +27,7 @@ A child organization keeps its own profiles and review tasks. Everything else co
 |---|---|
 | Profiles | Its own. A child organization's profiles are unified only with each other, never with the profiles of the root organization or of another child organization. |
 | Review tasks | Its own. An administrator of the child organization reviews its matches. |
-| Enablement | Follows the root organization. CDD is on in a child organization when it is on in the root organization and the [organization access](#choose-the-child-organizations-that-use-cdd) includes the child organization. |
+| Enablement | Follows the root organization. CDD is on in a child organization when the root organization has it on and the [organization access](#choose-the-child-organizations-that-use-cdd) includes the child organization. |
 | Identity attributes | Inherited from the root organization, as child organizations inherit its attributes in {{ product_name }}. They stay in sync through the root organization. |
 | Traits and application data attributes | Only those the root organization [shares](#share-profile-attributes) with it. |
 | Unification rules | Only those the root organization [shares](#share-unification-rules) with it. |
@@ -204,7 +204,7 @@ Share each rule that child organizations should unify their profiles with.
 {{ steps }}
 {% endif %}
 
-A shared rule runs in a child organization only when the child organization sees its attribute. A rule on an identity attribute always does. A rule on a trait or on application data needs that attribute shared with the same child organizations; until it is, the rule is listed in the child organization as inactive because its attribute is missing.
+A shared rule runs in a child organization only when the child organization sees its attribute. A rule on an identity attribute always does. A rule on a trait or on application data needs that attribute shared with the same child organizations; until then, the rule is listed in the child organization as inactive because its attribute is missing.
 
 In a child organization, shared rules keep the order the root organization gave them.
 

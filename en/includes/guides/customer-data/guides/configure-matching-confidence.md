@@ -80,7 +80,7 @@ Profiles scoring from this value up to 1.00 are sent for review unless they qual
 
 The review threshold has to sit at least 0.01 below the automatic unification threshold, even while **Always require administrator approval** is selected. A match held back from automatic unification is scored just below that threshold, and it still has to be high enough to be sent for review.
 
-The review threshold also cannot be set too low. It is the bar a rule has to clear to count as agreeing. A low value lets barely related values decide whether profiles are unified.
+The review threshold also cannot be set too low. This is the bar a rule has to clear to count as agreeing. A low value lets barely related values decide whether profiles are unified.
 
 ### Why a match above the threshold can go to review
 

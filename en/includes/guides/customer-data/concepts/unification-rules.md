@@ -12,7 +12,7 @@
 | `rule_name` | Human-readable name. Also recorded as the reason on a merge. |
 | `property_name` | The attribute to compare (e.g. `identity_attributes.emailaddress`) |
 | **What this attribute holds** | The kind of value the attribute carries. This decides how values are compared and how much a result counts. |
-| **How it is matched** | **Exact** — only the same value matches, once dates, phone numbers and identifiers are put in a standard form. **Tolerant** — typos and spelling variations also match. For phone numbers, only different ways of writing the same number match, not typos. |
+| **How values are matched** | **Exact** — only the same value matches, once dates, phone numbers and identifiers are put in a standard form. **Tolerant** — typos and spelling variations also match. For phone numbers, only different ways of writing the same number match, not typos. |
 | `priority` | Lower number = evaluated first. Rules are sorted ascending by priority. |
 | `is_active` | Only active rules are evaluated during unification |
 
@@ -72,7 +72,7 @@ Rules are evaluated **after** the system level `userId` match. If two profiles s
 - Assign **lower** priority numbers to high-confidence identifiers (e.g. `identity_attributes.emailaddress` at priority 1).
 - Assign **higher** priority numbers to weaker signals (e.g. `traits.phone` at priority 10).
 - Leave gaps between priorities (e.g. 10, 20, 30) so new rules can be inserted without reordering.
-- Priority decides which signal is preferred among several. It does not make a weak signal strong: an organization whose only rule is a tolerant name match still sends those pairs for review.
+- Priority decides which signal is preferred when more than one rule agrees. It does not make a weak signal strong: an organization whose only rule is a tolerant name match still sends those pairs for review.
 
 ## Related
 

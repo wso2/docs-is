@@ -25,7 +25,7 @@ The activity captured is stored in [profile attributes]({{base_path}}/guides/cus
 
 For the full field reference, see [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes).
 
-No unification rule is needed as the temporary and permanent profiles are matched by the `user_id` that the temporary profile gets when it is linked to the user.
+No unification rule is needed as the temporary and permanent profiles are matched by the `user_id` that the temporary profile gets when the profile is linked to the user.
 
 ## Implement
 

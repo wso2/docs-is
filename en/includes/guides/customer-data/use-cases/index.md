@@ -25,7 +25,7 @@ These guides show common patterns for integrating with the {{ cd_name }} from yo
 
 ## Link profiles to users
 
-A temporary profile has no `user_id`. When the visitor registers or signs in, the temporary profile must be linked to the user. After the link, profiles that share the `user_id` merge into one permanent profile. There are two methods to link a profile:
+A temporary profile has no `user_id`. When the visitor registers or signs in, the temporary profile must be linked to the user. After the link, profiles that share the `user_id` merge into one permanent profile. You can link a profile in two ways:
 
 | Method | How it works | Requirement |
 |---|---|---|
