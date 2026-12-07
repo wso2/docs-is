@@ -1,6 +1,6 @@
-# Require MFA before SMS OTP and TOTP enrollment
+# Require MFA before progressive enrollment
 
-With progressive enrollment, a user who hasn't set up SMS OTP or TOTP can set it up during login: they add a mobile number, or scan a QR code with an authenticator app. By default, {{ product_name }} allows this once any earlier step in the login has authenticated the user, so a password alone is enough.
+With progressive enrollment, a user who hasn't set up an authenticator can set it up during login: they add a mobile number, scan a QR code with an authenticator app, or register a new device. By default, {{ product_name }} allows this once any earlier step in the login has authenticated the user, so a password alone is enough.
 
 If a password is stolen, an attacker can then enroll their own phone or authenticator app and keep access to the account even after the password is reset. To prevent this, use conditional authentication to require the user to pass a factor they already have, such as Email OTP, in the same login before they can enroll a new one.
 
@@ -9,9 +9,12 @@ If a password is stolen, an attacker can then enroll their own phone or authenti
     This feature is available for **WSO2 Identity Server 7.3.0** from update level **7.3.0.TBD** onwards. See the instructions on [updating WSO2 products](https://updates.docs.wso2.com/en/latest/){:target="_blank"}.
 {% endif %}
 
+!!! note "Supported authenticators"
+    Currently, **SMS OTP** and **TOTP** are the only authenticators that enforce the `requiredAmrForEnrollment` parameter. Support for more authenticators is planned. An authenticator that doesn't support the parameter ignores it, and its progressive enrollment behaves as before.
+
 ## Scenario
 
-Consider a login flow with the following requirements:
+The examples in this guide use Email OTP as the required factor, and SMS OTP and TOTP as the authenticators that users can enroll during login. Consider a login flow with the following requirements:
 
 - Users first sign in with their username and password.
 - Users then choose Email OTP, SMS OTP, or TOTP as the second factor.
@@ -27,16 +30,16 @@ The following table shows what users experience.
 | TOTP | Yes | TOTP → application |
 | TOTP | No | **Email OTP → scan the QR code → TOTP** → application |
 
-Users who have already set up SMS OTP or TOTP log in as before. The rule applies only to enrollment.
+Users who have already set up the authenticator log in as before. The rule applies only to enrollment.
 
 ## How it works
 
-You set the `requiredAmrForEnrollment` parameter on the step that offers SMS OTP and TOTP. It lists the authentication methods, as AMR values, that the user must have passed in the current login before enrollment is allowed.
+You set the `requiredAmrForEnrollment` parameter on the step that offers the authenticators users can enroll. It lists the authentication methods, as AMR values, that the user must have passed in the current login before enrollment is allowed.
 
-When a user selects SMS OTP or TOTP and hasn't set it up yet, the authenticator checks the rule before it shows any enrollment page.
+When a user selects an authenticator they haven't set up yet, the authenticator checks the rule before it shows any enrollment page.
 
 - **If the rule is satisfied**, the authenticator shows the enrollment page as usual.
-- **If the rule is not satisfied**, the authenticator doesn't ask for a mobile number, doesn't generate a TOTP secret, and doesn't save anything. Instead, it fails the step and sets `context.endpointParams.enrollmentPendingAuthenticator` to its own name.
+- **If the rule is not satisfied**, the authenticator doesn't collect or generate any enrollment data and doesn't save anything. Instead, it fails the step and sets `context.endpointParams.enrollmentPendingAuthenticator` to its own name.
 
 The script handles the failure in `onFail`. It prompts the user for a required factor, and then runs the pending authenticator again so that the user can enroll.
 
@@ -45,20 +48,20 @@ The authenticator, not the script, enforces the rule. The script can't mark the 
 ## Prerequisites
 
 - [Register an application in {{ product_name }}]({{base_path}}/guides/applications/).
-- [Set up Email OTP]({{base_path}}/guides/authentication/mfa/add-emailotp-login/), [SMS OTP]({{base_path}}/guides/authentication/mfa/add-smsotp-login/), and [TOTP]({{base_path}}/guides/authentication/mfa/add-totp-login/) in {{ product_name }}.
+- Set up the authenticators you want to offer in the login flow. The examples here use [Email OTP]({{base_path}}/guides/authentication/mfa/add-emailotp-login/), [SMS OTP]({{base_path}}/guides/authentication/mfa/add-smsotp-login/), and [TOTP]({{base_path}}/guides/authentication/mfa/add-totp-login/).
 - Make sure users have an email address in their profile, so that they can pass Email OTP.
 
 ## Turn on progressive enrollment
 
-Turn on progressive enrollment for SMS OTP and TOTP in your organization.
+Turn on progressive enrollment in your organization for the authenticators that users can enroll during login. The following steps turn it on for SMS OTP and TOTP.
 
 1. On the {{ product_name }} Console, go to **Connections** and select **SMS OTP**.
 2. In the **Settings** tab, select **Allow mobile number enrollment during login**, and click **Update**.
 3. Go back to **Connections** and select **TOTP**.
 4. In the **Settings** tab, turn on **Enable TOTP progressive enrollment**, and click **Update**.
 
-!!! warning "Set the rule in every application that uses SMS OTP or TOTP"
-    These settings apply to all applications in the organization. An application that doesn't set `requiredAmrForEnrollment` still lets users enroll after a password alone. Set the rule in each application that offers SMS OTP or TOTP, or turn off enrollment for that application in its script. See [Disable enrolling in TOTP during first login]({{base_path}}/guides/authentication/mfa/add-totp-login/#disable-enrolling-in-totp-during-first-login).
+!!! warning "Set the rule in every application that allows enrollment during login"
+    These settings apply to all applications in the organization. An application that doesn't set `requiredAmrForEnrollment` still lets users enroll after a password alone. Set the rule in each application that offers an authenticator users can enroll, or turn off enrollment for that application in its script. See [Disable enrolling in TOTP during first login]({{base_path}}/guides/authentication/mfa/add-totp-login/#disable-enrolling-in-totp-during-first-login).
 
 ## Configure the login flow
 
@@ -80,7 +83,7 @@ Turn on progressive enrollment for SMS OTP and TOTP in your organization.
 
     var STEP_PARAMS = {
         common: {
-            // The user must pass Email OTP in this login before enrolling SMS OTP or TOTP.
+            // The user must pass Email OTP in this login before enrolling a new authenticator.
             'requiredAmrForEnrollment': EMAIL_OTP,
             // Let users retry a wrong code on the same page.
             'enableRetryFromAuthenticator': 'true'
@@ -118,7 +121,7 @@ Turn on progressive enrollment for SMS OTP and TOTP in your organization.
 4. Click **Update** to save the login flow.
 
 !!! note "Always handle `onFail`"
-    If the step that sets `requiredAmrForEnrollment` has no `onFail` handler, a user who selects SMS OTP or TOTP without having set it up is sent back to the application with `error=login_required`, and the login ends.
+    If the step that sets `requiredAmrForEnrollment` has no `onFail` handler, a user who selects an authenticator they haven't set up is sent back to the application with `error=login_required`, and the login ends.
 
 ## Parameters
 
@@ -135,7 +138,7 @@ Turn on progressive enrollment for SMS OTP and TOTP in your organization.
             <td><code>requiredAmrForEnrollment</code></td>
             <td>Script, in <code>authenticatorParams</code></td>
             <td>
-                One or more AMR values, separated by commas. The user must have passed at least one of them in the current login before they can enroll SMS OTP or TOTP.<br><br>
+                One or more AMR values, separated by commas. The user must have passed at least one of them in the current login before they can enroll a new authenticator.<br><br>
                 If you don't set this parameter, enrollment works as before.
             </td>
         </tr>
@@ -188,11 +191,12 @@ executeStep(2, {
 
 - **The login fails after the user passes the required factor.** Check the AMR values in `requiredAmrForEnrollment`. If a value is mistyped, or the authenticator is mapped to a different AMR value, the rule can't be satisfied. {{ product_name }} fails the login once instead of looping, and writes a log entry that names the value and the application.
 - **The step failure doesn't appear in the audit log.** When the rule isn't satisfied, the authenticator fails the step on purpose, so {{ product_name }} doesn't record it as a failed authentication step. Only the overall login result is recorded.
+- **Users can still enroll after a password alone.** The authenticator they selected may not enforce `requiredAmrForEnrollment`. Only the authenticators listed in the note at the top of this page enforce the rule.
 
 ## Limitations
 
 - The user must pass **one** of the listed factors. You can't require a combination of factors, such as both Email OTP and a passkey.
 - A user who can't pass any of the required factors can't enroll during login.
-- The rule applies only to enrollment during login. It doesn't apply when users set up SMS OTP or TOTP from My Account or through the user APIs.
+- The rule applies only to enrollment during login. It doesn't apply when users set up an authenticator from My Account or through the user APIs.
 - AMR values from federated identity providers don't count.
 - Passkey progressive enrollment doesn't use this parameter. See [Add passkey progressive enrollment]({{base_path}}/guides/authentication/conditional-auth/passkey-progressive-enrollment-based-template/).

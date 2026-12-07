@@ -114,7 +114,7 @@ When a user without a mobile number reaches the SMS OTP step, {{ product_name }}
 
 {% if is_version == "7.3.0" %}
 !!! tip "Require MFA before enrollment"
-    By default, a user can add a mobile number after passing only a password. To require a factor the user already has, such as Email OTP, before they add one, see [Require MFA before SMS OTP and TOTP enrollment]({{base_path}}/guides/authentication/conditional-auth/require-mfa-before-enrollment/).
+    By default, a user can add a mobile number after passing only a password. To require a factor the user already has, such as Email OTP, before they add one, see [Require MFA before progressive enrollment]({{base_path}}/guides/authentication/conditional-auth/require-mfa-before-enrollment/).
 {% endif %}
 
 {% endif %}
