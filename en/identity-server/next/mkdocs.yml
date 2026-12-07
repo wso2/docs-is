@@ -796,6 +796,7 @@ nav:
           - Configure tolerant matching: guides/customer-data/guides/configure-tolerant-matching.md
           - Search profiles: guides/customer-data/guides/search-profiles.md
           - Customer data in organizations: guides/customer-data/guides/customer-data-in-organizations.md
+          - Best practices: guides/customer-data/guides/best-practices.md
         - Use cases:
           - Use cases: guides/customer-data/use-cases/index.md
           - Unify anonymous and registered profiles: guides/customer-data/use-cases/self-registration.md
@@ -1105,6 +1106,9 @@ nav:
         - Maintenance and troubleshooting in Production:
           - Backup and Recovery Recommendations: deploy/backup-and-recovery-recommendations.md
           - Troubleshoot in Production Environments: deploy/monitor/troubleshoot-in-production-environments.md
+        - Customer Data Directory:
+          - Deployment guide: deploy/customer-data-directory/deployment-guide.md
+          - Security guide: deploy/customer-data-directory/security-guide.md
       - Compliance:
           - Compliance: deploy/compliance/index.md
           - GDPR: deploy/compliance/gdpr.md

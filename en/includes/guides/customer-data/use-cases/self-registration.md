@@ -10,7 +10,7 @@ A visitor interacts with your application anonymously, so their activity is coll
 1. The visitor interacts anonymously. A temporary profile is created and collects that activity.
 2. The visitor self registers and signs in. The temporary profile gets the new user's `user_id`. The link comes from the profile cookie that {{ product_name }} reads, or from your backend through the link API.
 3. The temporary profile becomes the user's permanent profile and holds the activity from before registration. If the user already has a permanent profile, the profiles that share the `user_id` merge automatically.
-4. If the browser keeps the profile cookie, later activity on that browser maps to the same user until the user signs out or the session expires. After that, the cookie is no longer active, and the next request to [create a profile](#implement) with it creates a new temporary profile.
+4. If the browser keeps the profile cookie, later activity on that browser maps to the same user until the user signs out or the session expires. After that, the cookie is no longer active, and the next request to [create a profile](#implement) with it creates a new temporary profile. Your application removes the cookie from the browser when the user signs out. See [Remove the cookie when the user signs out](#remove-the-cookie-when-the-user-signs-out).
 
 Registration is the deterministic signal that ties the activity to the user, so **no unification rule is required** for this scenario.
 
@@ -29,7 +29,7 @@ No unification rule is needed as the temporary and permanent profiles are matche
 
 ## Implement
 
-**1. Get an access token.** Exchange your M2M application's credentials for a token. The token carries the `iam-cds` audience that the {{ cd_name }} APIs require.
+**1. Get an access token.** Exchange your M2M application's credentials for a token. The token must be a JWT with the `iam-cds` audience. To set up the application, see [Get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token).
 
 === "Sample request"
 
@@ -142,6 +142,9 @@ A browser sends a cookie only to the domain for which the cookie is set. Thus, t
     Serve {{ product_name }} on a host name under the parent domain of your application. For example, if your application runs on `www.example.com`, use `login.example.com` for {{ product_name }}. If this is not possible, [link from your backend](#link-from-your-backend).
 {% endif %}
 
+!!! warning "Trust every host under the cookie domain"
+    The browser sends the `cds_profile` cookie to every host under the domain of the cookie. Any of those hosts can also set its own `cds_profile` cookie for that domain. Use the profile cookie only when you operate and trust every host under that parent domain. Set the cookie on the narrowest parent domain that covers both your application and {{ product_name }}. If other teams or third parties run sites under that domain, [link from your backend](#link-from-your-backend) instead.
+
 1. Set the `cds_profile` cookie in the visitor's browser. Do this in your backend, in the response to the visitor, after you create the temporary profile in step 2. Use the `anonymous_profile_tracker` as the value of the cookie.
 
     ```http
@@ -160,6 +163,21 @@ A browser sends a cookie only to the domain for which the cookie is set. Thus, t
 2. When the visitor self registers, the {{ product_name }} registration page reads the `cds_profile` cookie and sends its value with the registration. When {{ product_name }} creates the user, the {{ cd_name }} gives the temporary profile the `user_id` of the new user.
 
 3. When the user signs in, {{ product_name }} reads the `cds_profile` cookie again. If the profile of the cookie does not have a user yet, it gets the `user_id` of the user who signed in. If that user already has a permanent profile, the two profiles merge.
+
+4. When the user signs out, remove the cookie. See [Remove the cookie when the user signs out](#remove-the-cookie-when-the-user-signs-out).
+
+### Remove the cookie when the user signs out
+
+Your application owns the `cds_profile` cookie in the browser. When the user signs out or the session expires, {{ product_name }} stops linking the cookie to the user's profile. It does not remove the cookie from the browser. Remove the cookie in your backend's response to the sign-out request, with the same `Domain` and `Path` that you set it with:
+
+```http
+Set-Cookie: cds_profile=; Domain=example.com; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax
+```
+
+Removing the cookie keeps the activity of the next person who uses the browser apart from the profile of the user who signed out. This matters most on shared devices.
+
+!!! note
+    When an application forces the user to sign in again, for example with OIDC `prompt=login` or `max_age=0`, or with SAML `ForceAuthn`, {{ product_name }} does not detect that the previous session expired. The cookie then stays linked to the profile of the previous user. Remove the cookie at sign-out so that a new sign-in on the browser starts from a new temporary profile.
 
 ## Link from your backend
 

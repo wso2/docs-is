@@ -65,6 +65,8 @@ The match score is then compared against the thresholds described in [Configure 
 
 Rules are evaluated **after** the system level `userId` match. If two profiles share the same `userId`, they are always merged regardless of any rules. Profiles linked to different users are never merged, whatever the rules say.
 
+The service compares a profile only with the profiles that share a value an active rule compares. A value that more than 100 profiles in the organization share is not used to find such profiles, for any rule. A value that common does not identify one person, so the service neither merges nor sends for review the profiles that share only that value. The `userId` match does not depend on rule values, so profiles that share a `userId` still merge.
+
 ---
 
 ## Priority guidance
@@ -80,4 +82,5 @@ Rules are evaluated **after** the system level `userId` match. If two profiles s
 - [Configure matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence)
 - [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches)
 - [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes)
+- [Customer data best practices]({{base_path}}/guides/customer-data/guides/best-practices)
 {% endif %}

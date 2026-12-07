@@ -61,7 +61,7 @@ CDD doesn't compare a profile with every other profile. It indexes the values ea
 - Names, email addresses, locations, and other text: fragments of how the value is spelled, for values of at least four characters.
 - Phone numbers: the last seven digits.
 
-A value shared by more than 100 profiles in an organization is not used to find candidates. A value that common identifies nobody.
+A value shared by more than 100 profiles in an organization is not used to find candidates, for **Exact** and **Tolerant** rules alike. A value that common identifies nobody. See [How rules are evaluated]({{base_path}}/guides/customer-data/concepts/unification-rules#how-rules-are-evaluated).
 
 ## Turn tolerant matching off
 

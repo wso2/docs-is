@@ -40,7 +40,7 @@ Manage these settings from the **Customer Data** page in the Console, under **Se
 {{ steps }}
 {% endif %}
 
-By default, **Automatically unify high-confidence matches** and **Automatically unify exact-rule matches** are selected. The default automatic unification threshold is 1.00, and the default review threshold is 0.75.
+By default, **Automatically unify high-confidence matches** and **Automatically unify exact-rule matches** are selected. The default automatic unification threshold is 1.00, and the default review threshold is 0.75. These defaults apply until you change the settings. They also apply when the settings of the organization can't be read.
 
 A child organization uses its root organization's settings and can't change them.
 
@@ -125,4 +125,5 @@ Through the API, these settings are the `cors_allowed_origins`, `system_applicat
 
 - [Unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules) — how a match score is arrived at.
 - [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches) — decide on the pairs these settings hold back.
+- [Customer data best practices]({{base_path}}/guides/customer-data/guides/best-practices) — choose settings that keep values you don't trust from unifying profiles.
 {% endif %}

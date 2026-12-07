@@ -37,7 +37,7 @@ For the full field reference, see [Manage profile attributes]({{base_path}}/guid
 
 This is the mechanism from the overview applied **once per device**. Get an access token once, then repeat steps 2–4 on each device the user uses. Every device builds its own temporary profile, and they are reconciled when the user signs in.
 
-**1. Get an access token.** Exchange your M2M application's credentials for a token. The token carries the `iam-cds` audience that the {{ cd_name }} APIs require.
+**1. Get an access token.** Exchange your M2M application's credentials for a token. The token must be a JWT with the `iam-cds` audience. To set up the application, see [Get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token).
 
 === "Sample request"
 
@@ -120,7 +120,7 @@ Where you write the value depends on the attribute's **scope**, and you must tar
 
 **4. Link each device's profile to the user.** When the user signs in on a device, link the temporary profile of **that device** to the user. Use one of these methods:
 
-- **Profile cookie.** On each device, your backend sets the `cds_profile` cookie with the `anonymous_profile_tracker` of that device. When the user signs in on the device, {{ product_name }} reads the cookie and links the profile of that device to the user. This method needs the same parent domain for your application and {{ product_name }}. For the cookie attributes and the domain setup, see [Link with the profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie).
+- **Profile cookie.** On each device, your backend sets the `cds_profile` cookie with the `anonymous_profile_tracker` of that device. When the user signs in on the device, {{ product_name }} reads the cookie and links the profile of that device to the user. This method needs the same parent domain for your application and {{ product_name }}, and every host under that domain must be one that you trust. Your application also removes the cookie when the user signs out on the device. For the cookie attributes, the domain setup, and sign-out, see [Link with the profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie).
 - **Link API.** Your backend links the profile after the user signs in on the device. This method has no domain requirement. Send the `profile_id` of that device and the user ID. For the scope and the user ID, see [Link from your backend]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-from-your-backend).
 
 === "Sample request (link API)"

@@ -204,7 +204,7 @@ Share each rule that child organizations should unify their profiles with.
 {{ steps }}
 {% endif %}
 
-A shared rule runs in a child organization only when the child organization sees its attribute. A rule on an identity attribute always does. A rule on a trait or on application data needs that attribute shared with the same child organizations. Until then, the child organization lists the rule as inactive because its attribute is missing.
+A shared rule becomes active in a child organization only when the child organization sees its attribute. A rule on an identity attribute is always active, because child organizations inherit identity attributes. A rule on a trait or on application data stays inactive until you share that attribute with the same child organizations. Until then, the rule does not run in the child organization and does not appear in its list of unification rules. After you share the attribute, the rule appears there labelled **Shared**.
 
 In a child organization, shared rules keep the order the root organization gave them.
 
@@ -224,7 +224,7 @@ Applications and administrators of a child organization call CDD under the path 
 {{content.cds.baseUrl}}/o/<organization_id>/cds/api/v1
 ```
 
-They use an access token issued for the child organization, carrying the `iam-cds` audience. See [Access organization APIs]({{base_path}}/apis/organization-apis/authentication/).
+They use an access token issued for the child organization. See [Get an access token for a child organization](#get-an-access-token-for-a-child-organization). Each operation needs the `internal_org_cds_*` scope that matches it:
 
 | Scope | Allows |
 |---|---|
@@ -238,6 +238,47 @@ They use an access token issued for the child organization, carrying the `iam-cd
 | `internal_org_cds_consent_category_view` | Reading consent categories. |
 
 A child organization cannot change settings, create or change profile attributes and unification rules, or share anything.
+
+### Get an access token for a child organization
+
+A token for a child organization has the same requirements as a token for the root organization: it must be a JWT, and its audience must include `iam-cds`. See [Get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token). The backend gets the token through the M2M application of the root organization, and exchanges it for a token of the child organization with the [organization switch grant]({{base_path}}/references/grant-types/#organization-switch-grant).
+
+1. In the root organization, [set up the M2M application]({{base_path}}/guides/customer-data/use-cases/#set-up-the-application) to issue JWT access tokens with the `iam-cds` audience.
+2. In the **Protocol** tab of the application, add **Organization Switch** to **Allowed grant types**, and click **Update**.
+3. In the **API Authorization** tab, authorize the Customer Data Service API resources of organizations, whose names end with **(organization)**, for the `internal_org_cds_*` scopes that your backend needs. For example, authorize the **Customer Data Service profile management API (organization)** for `internal_org_cds_profile_view`.
+4. [Share the application]({{base_path}}/guides/organization-management/share-applications/) with the child organizations.
+5. Get a token of the root organization with the client credentials grant. Request the `internal_org_cds_*` scopes that your backend needs.
+
+    ```bash
+    curl -X POST '{{content.sdkconfig.baseUrl}}/oauth2/token' \
+    -H 'Authorization: Basic <base64(client_id:client_secret)>' \
+    -H 'Content-Type: application/x-www-form-urlencoded' \
+    -d 'grant_type=client_credentials' \
+    -d 'scope=internal_org_cds_profile_view internal_org_cds_profile_create'
+    ```
+
+6. Exchange the token for a token of the child organization. Send the ID of the child organization in `switching_organization`, and the same scopes.
+
+    ```bash
+    curl -X POST '{{content.sdkconfig.baseUrl}}/oauth2/token' \
+    -H 'Authorization: Basic <base64(client_id:client_secret)>' \
+    -H 'Content-Type: application/x-www-form-urlencoded' \
+    -d 'grant_type=organization_switch' \
+    -d 'token=<access_token_of_the_root_organization>' \
+    -d 'switching_organization=<organization_id>' \
+    -d 'scope=internal_org_cds_profile_view internal_org_cds_profile_create'
+    ```
+
+    The new token is a JWT with the `iam-cds` audience, and its `org_id` claim holds the ID of the child organization.
+
+7. Call the {{ cd_name }} under the path of the child organization with the new token.
+
+    ```bash
+    curl '{{content.cds.baseUrl}}/o/<organization_id>/cds/api/v1/profiles/<profile_id>' \
+      -H 'Authorization: Bearer <access_token_of_the_child_organization>'
+    ```
+
+A token works only under the path of the organization that {{ product_name }} issued it for. A token of the root organization gets `401` with the `CDS-10002` error code under the path of a child organization. A token of a child organization gets the same response under the path of the root organization.
 
 ## Related
 
