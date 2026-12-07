@@ -7,6 +7,10 @@ Unification rules tell the {{ cd_name }} when two profiles should be recognized 
 
 For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules).
 
+{% if product_name == "WSO2 Identity Server" %}
+To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application that is authorized for the **Customer Data Service profile unification rule management API**. Each request on this page names the scope that it needs.
+{% endif %}
+
 ---
 
 ## View unification rules
@@ -24,12 +28,146 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 
 === "API"
 
-    ```bash
-    curl '{{content.cds.baseUrl}}/cds/api/v1/unification-rules' \
-      -H 'Authorization: Bearer <access_token>'
-    ```
+    **List the rules**
 
-    The response is an array of the rules. In a child organization, it holds the rules that the root organization shares. The request needs the `internal_cds_unification_rule_view` scope.
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample response"
+
+            ```json
+            [
+              {
+                "rule_id": "45d7538b-655e-446e-9f08-8091c4beee77",
+                "rule_name": "Email exact",
+                "property_name": "identity_attributes.emailaddress",
+                "priority": 1,
+                "is_active": true,
+                "attribute_type": "EMAIL",
+                "unification_method": "deterministic",
+                "origin": "OWNED"
+              },
+              {
+                "rule_id": "e0b2c8f3-a873-4a6e-a6d6-d9428902a39c",
+                "rule_name": "Name tolerant",
+                "property_name": "identity_attributes.displayName",
+                "priority": 2,
+                "is_active": true,
+                "attribute_type": "NAME",
+                "unification_method": "fuzzy",
+                "origin": "OWNED"
+              },
+              {
+                "rule_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+                "rule_name": "Mobile number",
+                "property_name": "identity_attributes.mobile",
+                "priority": 6,
+                "is_active": true,
+                "attribute_type": "PHONE",
+                "unification_method": "deterministic",
+                "origin": "OWNED"
+              }
+            ]
+            ```
+
+    The response is an array of the rules, lowest priority number first. The sample response is shortened to three rules. In a child organization, it holds the rules that the root organization shares, with `origin` set to `SHARED`.
+
+    **Get a rule**
+
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "rule_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+              "rule_name": "Mobile number",
+              "property_name": "identity_attributes.mobile",
+              "priority": 6,
+              "is_active": true,
+              "attribute_type": "PHONE",
+              "unification_method": "deterministic"
+            }
+            ```
+
+    **List the attribute kinds and match methods**
+
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/options' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/options' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "attribute_types": [
+                {
+                  "value": "PHONE",
+                  "label": "Phone Number",
+                  "allowed_methods": [
+                    { "value": "deterministic", "label": "Deterministic (Exact)" },
+                    { "value": "fuzzy", "label": "Fuzzy (Format tolerant)" }
+                  ]
+                },
+                {
+                  "value": "UNIQUE_ID",
+                  "label": "Unique Identifier",
+                  "allowed_methods": [
+                    { "value": "deterministic", "label": "Deterministic (Exact)" }
+                  ]
+                }
+              ]
+            }
+            ```
+
+    The options response lists each `attribute_type` with the `unification_method` values it allows. The sample response is shortened to two of the eight types: `PRIMITIVE_EXACT`, `FUZZY_STRING`, `NAME`, `EMAIL`, `PHONE`, `LOCATION`, `DATE`, and `UNIQUE_ID`.
+
+    Each of these requests needs the `internal_cds_unification_rule_view` scope.
 {% else %}
 {{ steps }}
 {% endif %}
@@ -60,19 +198,57 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 
 === "API"
 
-    ```bash
-    curl -X POST '{{content.cds.baseUrl}}/cds/api/v1/unification-rules' \
-      -H 'Authorization: Bearer <access_token>' \
-      -H 'Content-Type: application/json' \
-      -d '{
-        "rule_name": "Email",
-        "property_name": "identity_attributes.emailaddress",
-        "attribute_type": "EMAIL",
-        "unification_method": "deterministic",
-        "priority": 1,
-        "is_active": true
-      }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X POST \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "rule_name": "<rule_name>",
+              "property_name": "<scope>.<attribute_name>",
+              "attribute_type": "<attribute_type>",
+              "unification_method": "<deterministic|fuzzy>",
+              "priority": <priority>,
+              "is_active": <true|false>
+            }'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X POST \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "rule_name": "Mobile number",
+              "property_name": "identity_attributes.mobile",
+              "attribute_type": "PHONE",
+              "unification_method": "deterministic",
+              "priority": 5,
+              "is_active": true
+            }'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "rule_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+              "rule_name": "Mobile number",
+              "property_name": "identity_attributes.mobile",
+              "priority": 5,
+              "is_active": true,
+              "attribute_type": "PHONE",
+              "unification_method": "deterministic"
+            }
+            ```
+
+    A successful request returns `201` with the rule.
 
     | Field | Console |
     |---|---|
@@ -131,17 +307,49 @@ The rule name and the attribute can't change after you create the rule.
 
 === "API"
 
-    For example, to match a rule on a name attribute as **Tolerant**:
+    For example, to match the mobile number rule as **Tolerant**:
 
-    ```bash
-    curl -X PATCH '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
-      -H 'Authorization: Bearer <access_token>' \
-      -H 'Content-Type: application/json' \
-      -d '{
-        "unification_method": "fuzzy",
-        "attribute_type": "NAME"
-      }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "unification_method": "<deterministic|fuzzy>",
+              "attribute_type": "<attribute_type>"
+            }'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "unification_method": "fuzzy",
+              "attribute_type": "PHONE"
+            }'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "rule_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+              "rule_name": "Mobile number",
+              "property_name": "identity_attributes.mobile",
+              "priority": 5,
+              "is_active": true,
+              "attribute_type": "PHONE",
+              "unification_method": "fuzzy"
+            }
+            ```
 
     You can change `priority`, `is_active`, `attribute_type`, and `unification_method`. Only the fields in the body change. A request that sends `rule_name` or `property_name` returns a `400`. A new `attribute_type` or `unification_method` must still be a valid pair: `fuzzy` works only with the attribute types that offer **Tolerant**. When either field changes, the {{ cd_name }} indexes the rule's attribute again for your organization. The request needs the `internal_cds_unification_rule_update` scope.
 {% else %}
@@ -164,12 +372,41 @@ Use the up and down arrows in the **Priority** column to change the order in whi
 
 === "API"
 
-    ```bash
-    curl -X PATCH '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
-      -H 'Authorization: Bearer <access_token>' \
-      -H 'Content-Type: application/json' \
-      -d '{ "priority": 2 }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{ "priority": <priority> }'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{ "priority": 6 }'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "rule_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+              "rule_name": "Mobile number",
+              "property_name": "identity_attributes.mobile",
+              "priority": 6,
+              "is_active": true,
+              "attribute_type": "PHONE",
+              "unification_method": "fuzzy"
+            }
+            ```
 
     Pick a priority number that no other rule uses. A number that another rule already uses returns a `400` with the `CDS-12004` error code. The request needs the `internal_cds_unification_rule_update` scope.
 {% else %}
@@ -194,12 +431,41 @@ Turn off the toggle of the rule in the list and confirm. The rule is skipped dur
 
 === "API"
 
-    ```bash
-    curl -X PATCH '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
-      -H 'Authorization: Bearer <access_token>' \
-      -H 'Content-Type: application/json' \
-      -d '{ "is_active": false }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{ "is_active": <true|false> }'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{ "is_active": false }'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "rule_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+              "rule_name": "Mobile number",
+              "property_name": "identity_attributes.mobile",
+              "priority": 6,
+              "is_active": false,
+              "attribute_type": "PHONE",
+              "unification_method": "fuzzy"
+            }
+            ```
 
     The rule is skipped during evaluation but stays in the list and keeps its priority. Send `true` to turn it on again. The request needs the `internal_cds_unification_rule_update` scope.
 {% else %}
@@ -223,12 +489,25 @@ Turn off the toggle of the rule in the list and confirm. The rule is skipped dur
 
 === "API"
 
-    ```bash
-    curl -X DELETE '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
-      -H 'Authorization: Bearer <access_token>'
-    ```
+    !!! abstract ""
 
-    The request needs the `internal_cds_unification_rule_delete` scope.
+        === "Request format"
+
+            ```curl
+            curl -X DELETE \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/<rule_id>' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X DELETE \
+            '{{content.cds.baseUrl}}/cds/api/v1/unification-rules/ae1ae75d-627f-4e5c-8c16-72822894a6fb' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+    A successful request returns `204` with no body. The request needs the `internal_cds_unification_rule_delete` scope.
 {% else %}
 {{ steps }}
 {% endif %}

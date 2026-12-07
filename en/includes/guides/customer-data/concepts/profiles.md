@@ -49,7 +49,7 @@ Profiles are either **temporary** (anonymous) or **permanent** (identified).
 {% if product_name == "WSO2 Identity Server" %}
 !!! note "Application data"
     - `application_data` uses the application ID as its key, or the OAuth client ID when `application_identifier_type` in `<CDD_HOME>/repository/conf/deployment.yaml` is `client_id`.
-    - `GET /profiles/{profileId}` returns `application_data` only when you pass `includeApplicationData=true`, and then returns only the entry of the calling application. An application that the organization lists in its `system_applications` setting reads the data of every application.
+    - `GET /profiles/{profileId}` returns `application_data` only when you pass `includeApplicationData=true`, and then returns only the entry of the calling application, filtered by [consent]({{base_path}}/guides/customer-data/concepts/consent#how-consent-filters-a-profile): the response holds the application data that a category in `consentCategoryId` covers, when the profile consented to that category. An application that the organization lists in its `system_applications` setting reads the data of every application, without consent filtering.
 {% endif %}
 
 ![Profile Structure]({{base_path}}/assets/img/guides/customer-data/profile-structure.png){: width="auto" style="display: block; margin: 0;"}

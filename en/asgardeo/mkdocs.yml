@@ -632,6 +632,7 @@ nav:
           - Manage unification rules: guides/customer-data/guides/manage-unification-rules.md
           - Configure matching confidence: guides/customer-data/guides/configure-matching-confidence.md
           - Review profile matches: guides/customer-data/guides/review-profile-matches.md
+          - Manage consent: guides/customer-data/guides/manage-consent.md
           - Customer data in organizations: guides/customer-data/guides/customer-data-in-organizations.md
           - Best practices: guides/customer-data/guides/best-practices.md
         - Use cases:

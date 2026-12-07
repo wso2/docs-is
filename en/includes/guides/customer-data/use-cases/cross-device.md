@@ -12,7 +12,7 @@ A user interacts with the application anonymously on one device, and later does 
 3. The user signs in on each device. The temporary profile of that device is linked to the user, through the profile cookie of that device or through the link API. Each temporary profile gains the same `user_id`.
 4. Profiles that share a `user_id` are merged automatically, and the permanent profile holds the activity from both devices.
 
-Signing in is the deterministic signal that the devices belong to the same person, so **no unification rule is required** for this scenario. Only the optional [check for an existing profile](#optional-check-for-an-existing-profile) uses unification rules.
+Signing in is the deterministic signal that the devices belong to the same person, so **no unification rule is required** for this scenario.
 
 ## Configure
 
@@ -39,42 +39,80 @@ This is the mechanism from the overview applied **once per device**. Get an acce
 
 **1. Get an access token.** Exchange your M2M application's credentials for a token. The token must be a JWT with the `iam-cds` audience. To set up the application, see [Get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token).
 
-=== "Sample request"
+!!! abstract ""
 
-    ```bash
-    curl -X POST '{{content.sdkconfig.baseUrl}}/oauth2/token' \
-    -H 'Authorization: Basic <base64(client_id:client_secret)>' \
-    -H 'Content-Type: application/x-www-form-urlencoded' \
-    -d 'grant_type=client_credentials' \
-    -d 'scope=internal_cds_profile_create internal_cds_profile_update internal_cds_profile_view'
-    ```
+    === "Request format"
+
+        ```curl
+        curl -X POST \
+        '{{content.sdkconfig.baseUrl}}/oauth2/token' \
+        -H 'Authorization: Basic <base64(client_id:client_secret)>' \
+        -H 'Content-Type: application/x-www-form-urlencoded' \
+        -d 'grant_type=client_credentials' \
+        -d 'scope=<space_separated_scopes>'
+        ```
+
+    === "Sample request"
+
+        ```curl
+        curl -X POST \
+        '{{content.sdkconfig.baseUrl}}/oauth2/token' \
+        -H 'Authorization: Basic S3A3d3EyWG5GMHZSWnM5YVliTGRUNGNNMWVHYTpZaDNuVjhzUTJwTGQ2UndUejBhQ3hFNWZVazlNYQ==' \
+        -H 'Content-Type: application/x-www-form-urlencoded' \
+        -d 'grant_type=client_credentials' \
+        -d 'scope=internal_cds_profile_create internal_cds_profile_update internal_cds_profile_view'
+        ```
+
+    === "Sample response"
+
+        ```json
+        {
+          "access_token": "<JWT access token>",
+          "scope": "internal_cds_profile_create internal_cds_profile_update internal_cds_profile_view",
+          "token_type": "Bearer",
+          "expires_in": 3600
+        }
+        ```
 
 If your backend links profiles through the link API, also request the `internal_cds_profile_link` scope.
 
 **2. Create a temporary profile on each device.** When an anonymous visitor arrives on a device, create a profile for them. The response returns the `profile_id` and the `anonymous_profile_tracker`. Store both values in the session of that device on your server. If you use the [profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie), your backend also sets the `cds_profile` cookie in that browser. Each device creates its **own** temporary profile, so `device A` and `device B` end up with separate `profile_id` and `anonymous_profile_tracker` values.
 
-=== "Sample request"
+!!! abstract ""
 
-    ```bash
-    curl -X POST '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
-    -H 'Authorization: Bearer <access_token>' \
-    -H 'Content-Type: application/json' \
-    -d '{}'
-    ```
+    === "Request format"
 
-=== "Example response"
+        ```curl
+        curl -X POST \
+        '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
+        -H 'Authorization: Bearer <access_token>' \
+        -H 'Content-Type: application/json' \
+        -d '{}'
+        ```
 
-    ```json
-    {
-    "profile_id": "a551bebd-2d2e-4e57-9f45-b02d7505670d",
-    "anonymous_profile_tracker": "526d5ef6-2648-48c4-b64d-82d3e0c271bf",
-    "meta": {
-        "created_at": "2026-06-05T03:38:04.834627Z",
-        "updated_at": "2026-06-05T03:38:04.834627Z",
-        "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/a551bebd-2d2e-4e57-9f45-b02d7505670d"
+    === "Sample request"
+
+        ```curl
+        curl -X POST \
+        '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
+        -H 'Authorization: Bearer <access_token>' \
+        -H 'Content-Type: application/json' \
+        -d '{}'
+        ```
+
+    === "Sample response (device B)"
+
+        ```json
+        {
+          "profile_id": "364f7813-6a45-4044-8082-96dfa76aad13",
+          "anonymous_profile_tracker": "f675d027-203a-4977-b838-59ee219621aa",
+          "meta": {
+            "created_at": "2026-12-07T17:29:29.662988Z",
+            "updated_at": "2026-12-07T17:29:29.662988Z",
+            "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/364f7813-6a45-4044-8082-96dfa76aad13"
+          }
         }
-    }
-    ```
+        ```
 
 ![Two temporary profiles in the profile list]({{base_path}}/assets/img/guides/customer-data/temporary-profiles-list.png){: width="auto" style="display: block; margin: 0;"}
 
@@ -87,31 +125,99 @@ Where you write the value depends on the attribute's **scope**, and you must tar
 
 === "Trait (shared across apps)"
 
-    ```bash
-    curl -X PATCH '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
-    -H 'Authorization: Bearer <access_token>' \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "traits": {
-        "<attribute>": ["<value>"]
-      }
-    }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "traits": {
+                "<attribute>": "<value>"
+              }
+            }'
+            ```
+
+        === "Sample request (device B)"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/364f7813-6a45-4044-8082-96dfa76aad13' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "traits": {
+                "interests": ["trail running"]
+              }
+            }'
+            ```
+
+        === "Sample response (device B)"
+
+            ```json
+            {
+              "profile_id": "364f7813-6a45-4044-8082-96dfa76aad13",
+              "meta": {
+                "created_at": "2026-12-07T17:29:29.662988Z",
+                "updated_at": "2026-12-07T17:29:29.786534Z",
+                "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/364f7813-6a45-4044-8082-96dfa76aad13"
+              }
+            }
+            ```
 
 === "Application data (per application)"
 
-    ```bash
-    curl -X PATCH '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
-    -H 'Authorization: Bearer <access_token>' \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "application_data": {
-        "<application_id>": {
-          "<attribute>": ["<value>"]
-        }
-      }
-    }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "application_data": {
+                "<application_id>": {
+                  "<attribute>": "<value>"
+                }
+              }
+            }'
+            ```
+
+        === "Sample request (device A)"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/4e7e3f3e-0d21-4724-9127-258bbd93883b' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "application_data": {
+                "e7eec862-7d14-4f08-9e3c-3567fc723f90": {
+                  "preferred_store": "Austin - Domain Northside"
+                }
+              }
+            }'
+            ```
+
+        === "Sample response (device A)"
+
+            ```json
+            {
+              "profile_id": "4e7e3f3e-0d21-4724-9127-258bbd93883b",
+              "meta": {
+                "created_at": "2026-12-07T17:29:17.060214Z",
+                "updated_at": "2026-12-07T17:29:17.250677Z",
+                "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/4e7e3f3e-0d21-4724-9127-258bbd93883b"
+              }
+            }
+            ```
+
+The response of an update is filtered by [consent]({{base_path}}/guides/customer-data/concepts/consent) as a read is. In the samples, the visitor hasn't consented to any category, so the response holds only `profile_id` and `meta`.
 
 !!! note
     Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`. Your application can write its own application data only after an application data attribute is defined for it; until then, that request also returns `403`.
@@ -123,92 +229,51 @@ Where you write the value depends on the attribute's **scope**, and you must tar
 - **Profile cookie.** On each device, your backend sets the `cds_profile` cookie with the `anonymous_profile_tracker` of that device. When the user signs in on the device, {{ product_name }} reads the cookie and links the profile of that device to the user. This method needs the same parent domain for your application and {{ product_name }}, and every host under that domain must be one that you trust. Your application also removes the cookie when the user signs out on the device. For the cookie attributes, the domain setup, and sign-out, see [Link with the profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie).
 - **Link API.** Your backend links the profile after the user signs in on the device. This method has no domain requirement. Send the `profile_id` of that device and the user ID. For the scope and the user ID, see [Link from your backend]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-from-your-backend).
 
-=== "Sample request (link API)"
+!!! abstract ""
 
-    ```bash
-    curl -X POST '{{content.cds.baseUrl}}/cds/api/v1/profiles/link' \
-    -H 'Authorization: Bearer <access_token>' \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "profile_id": "<profile_id_of_this_device>",
-      "user_id": "<user_id>"
-    }'
-    ```
+    === "Request format (link API)"
 
-As the user signs in on each device, every one of their temporary profiles gains the same `user_id`.
+        ```curl
+        curl -X POST \
+        '{{content.cds.baseUrl}}/cds/api/v1/profiles/link' \
+        -H 'Authorization: Bearer <access_token>' \
+        -H 'Content-Type: application/json' \
+        -d '{
+          "profile_id": "<profile_id_of_this_device>",
+          "user_id": "<user_id>"
+        }'
+        ```
+
+    === "Sample request (device B)"
+
+        ```curl
+        curl -X POST \
+        '{{content.cds.baseUrl}}/cds/api/v1/profiles/link' \
+        -H 'Authorization: Bearer <access_token>' \
+        -H 'Content-Type: application/json' \
+        -d '{
+          "profile_id": "364f7813-6a45-4044-8082-96dfa76aad13",
+          "user_id": "1c50ef2e-1df3-439c-a63d-756fe37e9141"
+        }'
+        ```
+
+    === "Sample response (device B)"
+
+        ```json
+        {
+          "profile_id": "364f7813-6a45-4044-8082-96dfa76aad13",
+          "user_id": "1c50ef2e-1df3-439c-a63d-756fe37e9141"
+        }
+        ```
+
+As the user signs in on each device, every one of their temporary profiles gains the same `user_id`. In the samples, John Smith's permanent profile then lists both temporary profiles in `merged_from`, and its `interests` hold the values from both devices. See the sample in [Read and delete a profile]({{base_path}}/guides/customer-data/use-cases/#read-and-delete-a-profile).
 
 **5. Profiles merge automatically.** The temporary profiles that now share the same `user_id` — one from each device — are all merged into the single permanent profile. Because multiple profiles merge into one, attributes defined with the `combine` merge strategy keep the activity from **every** device; with `overwrite`, only the last-merged device's value would survive (see [Configure](#configure)).
 
 ![The permanent profile holding activity merged from both devices]({{base_path}}/assets/img/guides/customer-data/permanent-profile-view.png){: width="auto" style="display: block; margin: 0;"}
 
-## Optional: check for an existing profile
-
-A visitor on a new device sometimes gives a name or an email address before signing in, for example in a contact form. Your backend can then search for a profile that already holds similar values, and decide how to create the temporary profile for this device.
-
-Before you begin:
-
-- Turn on [tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching).
-- Create an active unification rule set to **Tolerant** for each attribute that you search, such as a **Name** rule on the display name. A search compares only the attributes that active rules use. See [Manage unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules).
-- Request the `internal_cds_profile_view` scope in the access token.
-
-**1. Search for similar profiles.** Pass the values that the visitor gave as `fuzzyFilter`.
-
-=== "Sample request"
-
-    ```bash
-    curl -G '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
-    -H 'Authorization: Bearer <access_token>' \
-    --data-urlencode 'fuzzyFilter=identity_attributes.displayName eq Jonathon Smyth'
-    ```
-
-=== "Example response"
-
-    ```json
-    {
-      "pagination": { "count": 1, "page_size": 5 },
-      "profiles": [
-        {
-          "profile_id": "ce82ab3a-c685-4d61-b9d0-5daa9f5e82ab",
-          "meta": {
-            "created_at": "2026-12-07T09:01:03.387052Z",
-            "updated_at": "2026-12-07T09:01:03.387052Z",
-            "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/ce82ab3a-c685-4d61-b9d0-5daa9f5e82ab"
-          },
-          "match_score": 0.9,
-          "score_breakdown": { "identity_attributes.displayName": 0.9 }
-        }
-      ]
-    }
-    ```
-
-Profiles come back highest score first, down to the review threshold of the organization, 0.75 by default. Pass `threshold` to change the lowest score returned. For the request parameters, see [Search by similarity]({{base_path}}/guides/customer-data/guides/search-profiles/#search-by-similarity).
-
-**2. Create the temporary profile for this device.** Choose one of the following:
-
-- **Create the profile with the values that the visitor gave.** Send the values in the body of the create request. The {{ cd_name }} then evaluates the new profile against your unification rules, as it does for any profile:
-    - When an **Exact** rule agrees, such as on the same email address, the profiles merge automatically with the default settings. When the match is a user's permanent profile, the new profile merges into it, although the visitor hasn't signed in on this device.
-    - When only a **Tolerant** rule agrees, such as on a similar name, the {{ cd_name }} adds the pair to the review queue, and an administrator decides. See [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches).
-- **Create the profile without those values.** The profile stays separate until the visitor signs in on this device, and then merges as in step 4 of [Implement](#implement).
-
-=== "Sample request (with the values)"
-
-    ```bash
-    curl -X POST '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
-    -H 'Authorization: Bearer <access_token>' \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "identity_attributes": {
-        "displayName": "<name_the_visitor_gave>",
-        "emailaddress": "<email_the_visitor_gave>"
-      }
-    }'
-    ```
-
-The {{ cd_name }} has no request that merges two profiles directly. Profiles merge only through your unification rules, or when they share a user ID.
-
-!!! warning
-    - A search result isn't proof of identity. Don't link this device's profile to the user ID of a profile that the search returned. Link it only after the visitor signs in on this device.
-    - Keep search results on your server. When you request attributes, a result can hold another person's details, such as the user ID, email address, and username of a user's permanent profile. Don't show results to the visitor.
-    - Send identity attributes on a temporary profile only when you trust where the values came from. If an **Exact** rule compares the email address, a matching email address merges the profile into that user's permanent profile with the default settings. See [Customer data best practices]({{base_path}}/guides/customer-data/guides/best-practices).
+{% if product_name == "WSO2 Identity Server" %}
+To recognize a returning person who gives their details before signing in, search for profiles with similar values. See [Detect returning patients at intake]({{base_path}}/guides/customer-data/use-cases/returning-patients).
+{% endif %}
 
 {% endif %}

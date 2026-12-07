@@ -4,6 +4,10 @@
 
 Configure when matching profiles require administrator review or can be unified automatically. Match scores range from 0 to 1, with higher scores indicating greater similarity.
 
+{% if product_name == "WSO2 Identity Server" %}
+To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application that is authorized for the **Customer Data Service config management API**. Each request on this page names the scope that it needs.
+{% endif %}
+
 {% set steps %}
 
 Manage these settings from the **Customer Data** page in the Console, under **Settings** → **Profile unification**. Select **Update** to save your changes.
@@ -16,17 +20,95 @@ Manage these settings from the **Customer Data** page in the Console, under **Se
 
 === "API"
 
-    ```bash
-    curl -X PATCH '{{content.cds.baseUrl}}/cds/api/v1/config' \
-      -H 'Authorization: Bearer <access_token>' \
-      -H 'Content-Type: application/json' \
-      -d '{
-        "auto_merge_enabled": true,
-        "auto_merge_threshold": 0.95,
-        "deterministic_match_decisive": true,
-        "manual_review_threshold": 0.75
-      }'
-    ```
+    **Read the settings**
+
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/config' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/config' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "cds_enabled": true,
+              "system_applications": [
+                "ab48a9c3-e4e2-49e4-96bd-0c1f56b8e4c5"
+              ],
+              "auto_merge_enabled": true,
+              "auto_merge_threshold": 0,
+              "manual_review_threshold": 0,
+              "deterministic_match_decisive": true,
+              "temporary_profile_retention_days": 90,
+              "temporary_profile_cleanup_interval_days": 30
+            }
+            ```
+
+    **Change the settings**
+
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/config' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "auto_merge_enabled": <true|false>,
+              "auto_merge_threshold": <score>,
+              "deterministic_match_decisive": <true|false>,
+              "manual_review_threshold": <score>
+            }'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/config' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "auto_merge_enabled": true,
+              "auto_merge_threshold": 0.95,
+              "deterministic_match_decisive": true,
+              "manual_review_threshold": 0.8
+            }'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "cds_enabled": true,
+              "system_applications": [
+                "ab48a9c3-e4e2-49e4-96bd-0c1f56b8e4c5"
+              ],
+              "auto_merge_enabled": true,
+              "auto_merge_threshold": 0.95,
+              "manual_review_threshold": 0.8,
+              "deterministic_match_decisive": true,
+              "temporary_profile_retention_days": 90,
+              "temporary_profile_cleanup_interval_days": 30
+            }
+            ```
+
+    The response holds every setting of the organization, after the change. In the sample response of `GET /config`, both thresholds are `0`, so the defaults of 1.00 and 0.75 apply.
 
     | Setting | Field |
     |---|---|
@@ -119,6 +201,59 @@ The **Settings** page also has these sections:
 
 {% if product_name == "WSO2 Identity Server" %}
 Through the API, these settings are the `cors_allowed_origins`, `system_applications`, `temporary_profile_retention_days`, and `temporary_profile_cleanup_interval_days` fields of `/config`. Each retention setting is a whole number of days, at least 1.
+
+!!! abstract ""
+
+    === "Request format"
+
+        ```curl
+        curl -X PATCH \
+        '{{content.cds.baseUrl}}/cds/api/v1/config' \
+        -H 'Authorization: Bearer <access_token>' \
+        -H 'Content-Type: application/json' \
+        -d '{
+          "cors_allowed_origins": ["<scheme>://<host>[:<port>]"],
+          "system_applications": ["<application_id>"],
+          "temporary_profile_retention_days": <days>,
+          "temporary_profile_cleanup_interval_days": <days>
+        }'
+        ```
+
+    === "Sample request"
+
+        ```curl
+        curl -X PATCH \
+        '{{content.cds.baseUrl}}/cds/api/v1/config' \
+        -H 'Authorization: Bearer <access_token>' \
+        -H 'Content-Type: application/json' \
+        -d '{
+          "cors_allowed_origins": ["https://shop.example.com"],
+          "temporary_profile_retention_days": 60,
+          "temporary_profile_cleanup_interval_days": 7
+        }'
+        ```
+
+    === "Sample response"
+
+        ```json
+        {
+          "cds_enabled": true,
+          "system_applications": [
+            "ab48a9c3-e4e2-49e4-96bd-0c1f56b8e4c5"
+          ],
+          "auto_merge_enabled": true,
+          "auto_merge_threshold": 0.95,
+          "manual_review_threshold": 0.8,
+          "deterministic_match_decisive": true,
+          "cors_allowed_origins": [
+            "https://shop.example.com"
+          ],
+          "temporary_profile_retention_days": 60,
+          "temporary_profile_cleanup_interval_days": 7
+        }
+        ```
+
+Only the fields in the body change. `system_applications` replaces the whole list, so include every application that keeps full profile access, such as the Console. Changing these settings needs the `internal_cds_admin_config_update` scope.
 {% endif %}
 
 ## Related

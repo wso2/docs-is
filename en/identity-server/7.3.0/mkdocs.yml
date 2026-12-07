@@ -786,6 +786,7 @@ nav:
           - Review profile matches: guides/customer-data/guides/review-profile-matches.md
           - Configure tolerant matching: guides/customer-data/guides/configure-tolerant-matching.md
           - Search profiles: guides/customer-data/guides/search-profiles.md
+          - Manage consent: guides/customer-data/guides/manage-consent.md
           - Customer data in organizations: guides/customer-data/guides/customer-data-in-organizations.md
           - Best practices: guides/customer-data/guides/best-practices.md
         - Use cases:
@@ -793,6 +794,7 @@ nav:
           - Unify anonymous and registered profiles: guides/customer-data/use-cases/self-registration.md
           - Accumulate data across multiple devices: guides/customer-data/use-cases/cross-device.md
           - Stitch user profiles across websites: guides/customer-data/use-cases/lead-stitching.md
+          - Detect returning patients at intake: guides/customer-data/use-cases/returning-patients.md
       - Account configurations:
         - Account configurations: guides/account-configurations/index.md
         - Login security:

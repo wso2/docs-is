@@ -7,6 +7,10 @@ When the {{ cd_name }} finds two profiles that are close but not close enough to
 
 Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 
+{% if product_name == "WSO2 Identity Server" %}
+To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application that is authorized for the **Customer Data Service identity resolution API**. Each request on this page names the scope that it needs.
+{% endif %}
+
 ## Review a pair
 
 {% set steps %}
@@ -24,25 +28,157 @@ Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 
 === "API"
 
-    List the pending tasks:
+    **List the pending tasks**
 
-    ```bash
-    curl '{{content.cds.baseUrl}}/cds/api/v1/identity-resolution/review-tasks' \
-      -H 'Authorization: Bearer <access_token>'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -G \
+            '{{content.cds.baseUrl}}/cds/api/v1/identity-resolution/review-tasks' \
+            -H 'Authorization: Bearer <access_token>' \
+            --data-urlencode 'page_size=<number>' \
+            --data-urlencode 'profile_id=<profile_id>'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -G \
+            '{{content.cds.baseUrl}}/cds/api/v1/identity-resolution/review-tasks' \
+            -H 'Authorization: Bearer <access_token>' \
+            --data-urlencode 'profile_id=fc6319fd-b679-4a98-be8d-cc453d346c04'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "pagination": {
+                "count": 1,
+                "page_size": 5
+              },
+              "tasks": [
+                {
+                  "id": "2d8c8273-fc57-4e7e-b968-48416fe224c6",
+                  "incoming_profile_id": "fc6319fd-b679-4a98-be8d-cc453d346c04",
+                  "candidate_profile_id": "5fb13cbb-1c62-4a54-9e47-7b2de00c3f9a",
+                  "status": "PENDING",
+                  "score_breakdown": {
+                    "identity_attributes.displayName": 0.9
+                  },
+                  "explanation": {
+                    "rules": [
+                      {
+                        "rule_id": "45d7538b-655e-446e-9f08-8091c4beee77",
+                        "rule_name": "Email exact",
+                        "property_name": "identity_attributes.emailaddress",
+                        "attribute_type": "EMAIL",
+                        "unification_method": "deterministic",
+                        "priority": 1,
+                        "match_strength": "HIGH",
+                        "mismatch_strength": "LOW",
+                        "verdict": "UNKNOWN"
+                      },
+                      {
+                        "rule_id": "e0b2c8f3-a873-4a6e-a6d6-d9428902a39c",
+                        "rule_name": "Name tolerant",
+                        "property_name": "identity_attributes.displayName",
+                        "attribute_type": "NAME",
+                        "unification_method": "fuzzy",
+                        "priority": 2,
+                        "match_strength": "LOW",
+                        "mismatch_strength": "MEDIUM",
+                        "score": 0.9,
+                        "verdict": "AGREE",
+                        "primary": true
+                      }
+                    ],
+                    "reasons": [
+                      {
+                        "code": "BELOW_AUTO_MERGE_THRESHOLD",
+                        "rule_ids": ["e0b2c8f3-a873-4a6e-a6d6-d9428902a39c"],
+                        "threshold": 1
+                      },
+                      {
+                        "code": "WEAK_SOLE_EVIDENCE",
+                        "rule_ids": ["e0b2c8f3-a873-4a6e-a6d6-d9428902a39c"]
+                      }
+                    ]
+                  },
+                  "created_at": "2026-12-07T17:18:29Z"
+                }
+              ]
+            }
+            ```
+
+    In the sample, a profile with the display name `Emely Jonson` was held for review against a profile named `Emily Johnson`. The sample response is shortened to two of the rules that were compared.
 
     The response lists the pending tasks, newest first, 5 at a time by default. Add `page_size=<number>` to the query to list up to 200. Each task names the two profiles, `incoming_profile_id` and `candidate_profile_id`, with the score of each rule in `score_breakdown`. The task's `explanation` lists the rules compared, with each rule's score and verdict, and `reasons` gives codes for why the pair was held for review, such as `DISCRIMINATING_MISMATCH` or `WEAK_SOLE_EVIDENCE`. A task doesn't return a single match score for the pair.
 
     Add `profile_id=<profile_id>` to the query to list only the tasks raised for that profile, where the profile is the `incoming_profile_id`. These tasks are listed highest score first.
 
-    Decide on a task:
+    **Decide on a task**
 
-    ```bash
-    curl -X POST '{{content.cds.baseUrl}}/cds/api/v1/identity-resolution/review-tasks/<task_id>/resolve' \
-      -H 'Authorization: Bearer <access_token>' \
-      -H 'Content-Type: application/json' \
-      -d '{ "decision": "APPROVED", "notes": "Same customer" }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X POST \
+            '{{content.cds.baseUrl}}/cds/api/v1/identity-resolution/review-tasks/<task_id>/resolve' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "decision": "<APPROVED|REJECTED>",
+              "notes": "<notes>"
+            }'
+            ```
+
+        === "Sample request (merge)"
+
+            ```curl
+            curl -X POST \
+            '{{content.cds.baseUrl}}/cds/api/v1/identity-resolution/review-tasks/2d8c8273-fc57-4e7e-b968-48416fe224c6/resolve' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "decision": "APPROVED",
+              "notes": "Same customer, verified by Seattle store"
+            }'
+            ```
+
+        === "Sample response (merge)"
+
+            ```json
+            {
+              "message": "Review task 2d8c8273-fc57-4e7e-b968-48416fe224c6 approved",
+              "status": "success"
+            }
+            ```
+
+        === "Sample request (reject)"
+
+            ```curl
+            curl -X POST \
+            '{{content.cds.baseUrl}}/cds/api/v1/identity-resolution/review-tasks/2edb372c-6ae5-4d4d-a6a8-2d7c7e8ea476/resolve' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "decision": "REJECTED",
+              "notes": "Different customers: Dallas and Chicago accounts"
+            }'
+            ```
+
+        === "Sample response (reject)"
+
+            ```json
+            {
+              "message": "Review task 2edb372c-6ae5-4d4d-a6a8-2d7c7e8ea476 rejected",
+              "status": "success"
+            }
+            ```
 
     `APPROVED` is **Merge** and `REJECTED` is **Reject**. `notes` is optional. Any other `decision` returns a `400`. The request returns a `409` when:
 

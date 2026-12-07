@@ -31,42 +31,82 @@ No unification rule is needed as the temporary and permanent profiles are matche
 
 **1. Get an access token.** Exchange your M2M application's credentials for a token. The token must be a JWT with the `iam-cds` audience. To set up the application, see [Get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token).
 
-=== "Sample request"
+!!! abstract ""
 
-    ```bash
-    curl -X POST '{{content.sdkconfig.baseUrl}}/oauth2/token' \
-    -H 'Authorization: Basic <base64(client_id:client_secret)>' \
-    -H 'Content-Type: application/x-www-form-urlencoded' \
-    -d 'grant_type=client_credentials' \
-    -d 'scope=internal_cds_profile_create internal_cds_profile_update internal_cds_profile_view'
-    ```
+    === "Request format"
+
+        ```curl
+        curl -X POST \
+        '{{content.sdkconfig.baseUrl}}/oauth2/token' \
+        -H 'Authorization: Basic <base64(client_id:client_secret)>' \
+        -H 'Content-Type: application/x-www-form-urlencoded' \
+        -d 'grant_type=client_credentials' \
+        -d 'scope=<space_separated_scopes>'
+        ```
+
+    === "Sample request"
+
+        ```curl
+        curl -X POST \
+        '{{content.sdkconfig.baseUrl}}/oauth2/token' \
+        -H 'Authorization: Basic S3A3d3EyWG5GMHZSWnM5YVliTGRUNGNNMWVHYTpZaDNuVjhzUTJwTGQ2UndUejBhQ3hFNWZVazlNYQ==' \
+        -H 'Content-Type: application/x-www-form-urlencoded' \
+        -d 'grant_type=client_credentials' \
+        -d 'scope=internal_cds_profile_create internal_cds_profile_update internal_cds_profile_view'
+        ```
+
+    === "Sample response"
+
+        ```json
+        {
+          "access_token": "<JWT access token>",
+          "scope": "internal_cds_profile_create internal_cds_profile_update internal_cds_profile_view",
+          "token_type": "Bearer",
+          "expires_in": 3600
+        }
+        ```
 
 If your backend links profiles through the link API, also request the `internal_cds_profile_link` scope. See [Link from your backend](#link-from-your-backend).
 
 **2. Create a temporary profile.** When an anonymous visitor arrives, create a profile for them. The response returns the `profile_id` and the `anonymous_profile_tracker`. Store both values in the visitor's session on your server.
 
-=== "Sample request"
+!!! abstract ""
 
-    ```bash
-    curl -X POST '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
-    -H 'Authorization: Bearer <access_token>' \
-    -H 'Content-Type: application/json' \
-    -d '{}'
-    ```
+    === "Request format"
 
-=== "Example response"
+        ```curl
+        curl -X POST \
+        '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
+        -H 'Authorization: Bearer <access_token>' \
+        -H 'Content-Type: application/json' \
+        -d '{}'
+        ```
 
-    ```json
-    {
-    "profile_id": "a551bebd-2d2e-4e57-9f45-b02d7505670d",
-    "anonymous_profile_tracker": "526d5ef6-2648-48c4-b64d-82d3e0c271bf",
-    "meta": {
-        "created_at": "2026-06-05T03:38:04.834627Z",
-        "updated_at": "2026-06-05T03:38:04.834627Z",
-        "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/a551bebd-2d2e-4e57-9f45-b02d7505670d"
+    === "Sample request"
+
+        ```curl
+        curl -X POST \
+        '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
+        -H 'Authorization: Bearer <access_token>' \
+        -H 'Content-Type: application/json' \
+        -d '{}'
+        ```
+
+    === "Sample response"
+
+        ```json
+        {
+          "profile_id": "4e7e3f3e-0d21-4724-9127-258bbd93883b",
+          "anonymous_profile_tracker": "6d7a9e88-c4d5-4607-8ee3-d3627cb192cc",
+          "meta": {
+            "created_at": "2026-12-07T17:29:17.060214Z",
+            "updated_at": "2026-12-07T17:29:17.060214Z",
+            "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/4e7e3f3e-0d21-4724-9127-258bbd93883b"
+          }
         }
-    }
-    ```
+        ```
+
+A new profile returns `201`.
 
 !!! note
     The response also has a `Set-Cookie` header for the `cds_profile` cookie. This header goes to your backend, not to the visitor's browser. If you use the [profile cookie](#link-with-the-profile-cookie), your backend must set the cookie in the browser.
@@ -84,31 +124,99 @@ Where you write the value depends on the attribute's **scope**, and you must tar
 
 === "Trait (shared across apps)"
 
-    ```bash
-    curl -X PATCH '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
-    -H 'Authorization: Bearer <access_token>' \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "traits": {
-        "<attribute>": ["<value>"]
-      }
-    }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "traits": {
+                "<attribute>": "<value>"
+              }
+            }'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/4e7e3f3e-0d21-4724-9127-258bbd93883b' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "traits": {
+                "interests": ["running shoes", "outdoor gear"]
+              }
+            }'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "profile_id": "4e7e3f3e-0d21-4724-9127-258bbd93883b",
+              "meta": {
+                "created_at": "2026-12-07T17:29:17.060214Z",
+                "updated_at": "2026-12-07T17:29:17.178096Z",
+                "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/4e7e3f3e-0d21-4724-9127-258bbd93883b"
+              }
+            }
+            ```
 
 === "Application data (per application)"
 
-    ```bash
-    curl -X PATCH '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
-    -H 'Authorization: Bearer <access_token>' \
-    -H 'Content-Type: application/json' \
-    -d '{
-      "application_data": {
-        "<application_id>": {
-          "<attribute>": ["<value>"]
-        }
-      }
-    }'
-    ```
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "application_data": {
+                "<application_id>": {
+                  "<attribute>": "<value>"
+                }
+              }
+            }'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X PATCH \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/4e7e3f3e-0d21-4724-9127-258bbd93883b' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "application_data": {
+                "e7eec862-7d14-4f08-9e3c-3567fc723f90": {
+                  "preferred_store": "Austin - Domain Northside"
+                }
+              }
+            }'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "profile_id": "4e7e3f3e-0d21-4724-9127-258bbd93883b",
+              "meta": {
+                "created_at": "2026-12-07T17:29:17.060214Z",
+                "updated_at": "2026-12-07T17:29:17.250677Z",
+                "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/4e7e3f3e-0d21-4724-9127-258bbd93883b"
+              }
+            }
+            ```
+
+The response of an update is filtered by [consent]({{base_path}}/guides/customer-data/concepts/consent) as a read is, so it holds the values that you wrote only when your application can read them. In the samples, the visitor hasn't consented to any category, so the response holds only `profile_id` and `meta`.
 
 !!! note
     Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`. Your application can write its own application data only after an application data attribute is defined for it; until then, that request also returns `403`.
@@ -192,27 +300,90 @@ With the link API, your backend links the temporary profile to the user after th
 
 3. Call the link API. Send the `profile_id` from the visitor's session and the user ID.
 
-    === "Sample request"
+    !!! abstract ""
 
-        ```bash
-        curl -X POST '{{content.cds.baseUrl}}/cds/api/v1/profiles/link' \
-        -H 'Authorization: Bearer <access_token>' \
-        -H 'Content-Type: application/json' \
-        -d '{
-          "profile_id": "<profile_id>",
-          "user_id": "<user_id>"
-        }'
-        ```
+        === "Request format"
 
-    === "Example response"
+            ```curl
+            curl -X POST \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/link' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "profile_id": "<profile_id>",
+              "user_id": "<user_id>"
+            }'
+            ```
 
-        ```json
-        {
-          "profile_id": "a551bebd-2d2e-4e57-9f45-b02d7505670d",
-          "user_id": "8b5f3c2e-6d1a-4f7b-9c3e-2a1d4e5f6a7b"
-        }
-        ```
+        === "Sample request"
+
+            ```curl
+            curl -X POST \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/link' \
+            -H 'Authorization: Bearer <access_token>' \
+            -H 'Content-Type: application/json' \
+            -d '{
+              "profile_id": "4e7e3f3e-0d21-4724-9127-258bbd93883b",
+              "user_id": "1c50ef2e-1df3-439c-a63d-756fe37e9141"
+            }'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "profile_id": "4e7e3f3e-0d21-4724-9127-258bbd93883b",
+              "user_id": "1c50ef2e-1df3-439c-a63d-756fe37e9141"
+            }
+            ```
 
     {{ product_name }} creates a permanent profile for the user at registration. The linked temporary profile then merges into it. The link response returns the ID of the temporary profile. To find the permanent profile, get the temporary profile: its `merged_to` field gives the `profile_id` of the permanent profile. Use that ID for the user from then on. A user created before the {{ cd_name }} was enabled can have no profile yet. In that case, the temporary profile becomes the user's profile and takes the user's attributes from {{ product_name }}. The link API rejects the call if {{ product_name }} has no user with the user ID, or if the profile is already linked to a different user.
+
+4. Get the temporary profile to find the permanent profile of the user.
+
+    !!! abstract ""
+
+        === "Request format"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/<profile_id>' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample request"
+
+            ```curl
+            curl -X GET \
+            '{{content.cds.baseUrl}}/cds/api/v1/profiles/4e7e3f3e-0d21-4724-9127-258bbd93883b' \
+            -H 'Authorization: Bearer <access_token>'
+            ```
+
+        === "Sample response"
+
+            ```json
+            {
+              "profile_id": "4e7e3f3e-0d21-4724-9127-258bbd93883b",
+              "user_id": "1c50ef2e-1df3-439c-a63d-756fe37e9141",
+              "meta": {
+                "created_at": "2026-12-07T17:29:17.343195Z",
+                "updated_at": "2026-12-07T17:29:17.343195Z",
+                "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/c37b0eb2-d182-4547-97aa-79f8306d93a2"
+              },
+              "identity_attributes": {
+                "emailaddress": "john.smith@gmail.com",
+                "givenname": "John",
+                "lastname": "Smith",
+                "mobile": "+15125550142",
+                "username": "john.smith"
+              },
+              "merged_to": {
+                "profile_id": "c37b0eb2-d182-4547-97aa-79f8306d93a2",
+                "reason": "system:user_id_match"
+              }
+            }
+            ```
+
+    The response holds the data of the permanent profile, and `meta.location` points to it. `merged_to.profile_id` is the ID to use for the user from then on.
 
 {% endif %}

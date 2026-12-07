@@ -1,4 +1,5 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Consent
 
@@ -39,7 +40,7 @@ For example, a category for product engagement:
 }
 ```
 
-You manage consent categories through the [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/). The Console doesn't list them.
+You manage consent categories through the [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/). The Console doesn't list them. See [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent).
 
 ### Attributes of a category
 
@@ -80,23 +81,9 @@ Each profile has one consent record for each category that it consented to or wi
 | `is_consented` | `true` if the profile consented, `false` if it withdrew its consent. |
 | `consented_at` | When the record was last set. The {{ cd_name }} sets it to the current time when you leave it out. |
 
-You read and set them with `GET` and `PUT` on `/profiles/{profileId}/consents`. A new profile has no records, and `GET` returns `[]`. A category without a record counts as not consented.
+A new profile has no records. A category without a record counts as not consented. Setting the consent of a profile replaces all its records with the ones that you send. To record and read consent, see [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent#record-the-consent-of-a-profile).
 
-`PUT` replaces all the consent records of the profile with the ones that you send:
-
-```json
-[
-  { "category_identifier": "<marketing_category_id>", "is_consented": true },
-  { "category_identifier": "<analytics_category_id>", "is_consented": false }
-]
-```
-
-The {{ cd_name }} rejects the request if it names:
-
-- a category that your organization doesn't define, with a `400` and the `CDS-14001` error code.
-- the Identity Data category, with a `403` and the `CDS-14006` error code.
-
-These calls need their own scopes, `internal_cds_profile_consent_view` and `internal_cds_profile_consent_update`. The profile scopes don't allow them. A consent opens profile data to every application that asks for the category. Give the update scope only to the application that records the user's choice, not to every application that updates profiles.
+Reading and setting consent records need their own scopes, `internal_cds_profile_consent_view` and `internal_cds_profile_consent_update`. The profile scopes don't allow them. A consent opens profile data to every application that asks for the category. Give the update scope only to the application that records the user's choice, not to every application that updates profiles.
 
 When a profile is deleted, its consent records are deleted with it. When you delete a consent category, the {{ cd_name }} deletes the consent records of every profile for it.
 
@@ -115,7 +102,7 @@ The response holds:
 - `profile_id`, `user_id`, `meta`, `merged_to`, and `merged_from`, always.
 - the attributes of the Identity Data category, always.
 - the attributes of each requested category that the profile consented to.
-- only the application data of the calling application. An application never reads another application's data.
+- the application data of the calling application that a requested category covers, when the profile consented to that category. An application never reads another application's data.
 
 A requested category that the profile hasn't consented to, or withdrew, adds nothing. The {{ cd_name }} ignores a category ID that your organization doesn't define.
 
@@ -143,7 +130,7 @@ A profile consented to Marketing and withdrew from Analytics. The CRM applicatio
 
 ### Searches
 
-[Searching profiles]({{base_path}}/guides/customer-data/guides/search-profiles) follows the same rules. Each profile in the results is filtered by its own consent records, so two profiles on the same page can show different attributes. A search finds a profile only by a value that the application could read on it.
+{% if product_name == "WSO2 Identity Server" %}[Searching profiles]({{base_path}}/guides/customer-data/guides/search-profiles){% endif %}{% if product_name != "WSO2 Identity Server" %}Searching profiles{% endif %} follows the same rules. Each profile in the results is filtered by its own consent records, so two profiles on the same page can show different attributes. A search finds a profile only by a value that the application could read on it.
 
 ---
 
@@ -165,6 +152,9 @@ Child organizations use the consent categories of the root organization, and can
 
 - [Profiles]({{base_path}}/guides/customer-data/concepts/profiles)
 - [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes)
+- [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent)
+{% if product_name == "WSO2 Identity Server" %}
 - [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles)
+{% endif %}
 - [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/)
 {% endif %}
