@@ -2,32 +2,34 @@
 
 By default, WSO2 Identity Server uses the embedded H2 database as the database
 for storing user management and registry data. Given below are the steps
-you need to follow in order to use MySQL for this purpose. 
+you need to follow in order to use MySQL for this purpose.
 
 ---
 
 ## Datasource configurations
 
 {% include "../../../../includes/datasource-config.md" %}
-                       
-After setting up the MySQL database. You can point the `WSO2_IDENTITY_DB` or 
+
+After setting up the MySQL database. You can point the `WSO2_IDENTITY_DB` or
 `WSO2_SHARED_DB` or both to that MySQL database by following the instructions given below.
 
 ---
 
 ## Change the default datasource
 
-### Minimum configurations for changing default datasource to MySQL
- 
-You can configure the datasource by editing the default configurations in `<IS_HOME>/repository/conf/deployment.toml`. 
+Follow the steps below to change the default datasource of {{product_name}} to MySQL.
 
-Following are the basic configurations and their descriptions. 
+### Minimum configurations for changing default datasource to MySQL
+
+You can configure the datasource by editing the default configurations in `<IS_HOME>/repository/conf/deployment.toml`.
+
+Following are the basic configurations and their descriptions.
 
 {% include "../../../../includes/db-basic-config.md" %}
- 
+
 A sample configuration is given below.
 
-1. `WSO2_IDENTITY_DB` 
+1. `WSO2_IDENTITY_DB`
 
     1. Configure the`deployment.toml` file.
 
@@ -40,17 +42,17 @@ A sample configuration is given below.
         password = "regadmin"
         port = "3306"
         ```
-    
+
     1. Execute database scripts.
-    
+
         Navigate to `<IS_HOME>/dbscripts`. Execute the scripts in the following files, against the database created.
-        
+
         - `<IS_HOME>/dbscripts/identity/mysql.sql`
         - `<IS_HOME>/dbscripts/consent/mysql.sql`
-        
+
 2. `WSO2_SHARED_DB`
-    
-    1.  Configure the `deployment.toml` file. 
+
+    1. Configure the `deployment.toml` file.
 
         ``` toml
         [database.shared_db]
@@ -61,15 +63,15 @@ A sample configuration is given below.
         password = "regadmin"
         port = "3306"
         ```
-        
-    2.  Execute database scripts.
-    
+
+    2. Execute database scripts.
+
         Execute the scripts in the `<IS_HOME>/dbscripts/mysql.sql` file against the database created.
-                         
-    !!! note     
+
+    !!! note
         Instead of defining `hostname`, `port`, and `name` separately, you can define the `url`
         of the database in the following format.
-                    
+
         ``` toml
         type = "mysql"
         url = "jdbc:mysql://localhost:3306/regdb"
@@ -87,16 +89,17 @@ A sample configuration is given below.
         [user_store.properties]
         CaseInsensitiveUsername = false
         UseCaseSensitiveUsernameForCacheKeys = false
-        ```  
-    
+        ```
+
         For secondary user stores, add the following configurations to the `<userstore>.xml` file found in the `<IS_HOME>/repository/deployment/server/userstores` directory.
 
         ``` xml
         <Property name="CaseInsensitiveUsername">false</Property>
         <Property name="UseCaseSensitiveUsernameForCacheKeys">false</Property>
         ```
-    
-    3.  Download the [MySQL JDBC driver](https://mvnrepository.com/artifact/com.mysql/mysql-connector-j) and copy the JAR (mysql-connector-j-x.x.x.jar) to the `<IS_HOME>/repository/components/lib` folder.
+
+3. Download the [MySQL JDBC driver](https://mvnrepository.com/artifact/com.mysql/mysql-connector-j) and copy the JAR (mysql-connector-j-x.x.x.jar) to the `<IS_HOME>/repository/components/lib` folder.
+
 ---
 
 ### Advanced database configurations
@@ -106,13 +109,13 @@ A sample configuration is given below.
 {% include "../../../../includes/db-config-table.md" %}
 
 ---
-  
-## Configure the connection pool behavior on return 
+
+## Configure the connection pool behavior on return
 
 {% include "../../../../includes/connection-pool-behavior.md" %}
 
 ### Configure the connection pool to commit pending transactions on connection return
-        
+
 {% include "../../../../includes/commit-pending.md" %}
 
 ### Configure the connection pool to rollback pending transactions on connection return
