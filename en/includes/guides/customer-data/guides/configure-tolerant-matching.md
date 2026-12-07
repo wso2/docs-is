@@ -8,7 +8,7 @@ Tolerant matching also powers [similarity search]({{base_path}}/guides/customer-
 
 ## Turn tolerant matching on
 
-Tolerant matching is turned on or off for the whole Customer Data Directory (CDD) deployment. The `deployment.yaml` shipped with CDD turns it on. A `deployment.yaml` without the setting keeps it off, so an upgrade that keeps its own configuration unifies profiles exactly as before. While tolerant matching is off, **Tolerant** is not offered when creating a rule, and rules already set to **Tolerant** are evaluated as **Exact**.
+Tolerant matching is turned on or off for the whole Customer Data Directory (CDD) deployment. The `deployment.yaml` shipped with CDD turns it on. A `deployment.yaml` without the setting keeps it off. While tolerant matching is off, **Tolerant** is not offered when creating a rule, and rules already set to **Tolerant** are evaluated as **Exact**.
 
 1. Set the following in `<CDD_HOME>/repository/conf/deployment.yaml` on every instance:
 

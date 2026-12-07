@@ -179,7 +179,7 @@ Apply these with the [security guidelines]({{base_path}}/deploy/security/securit
 - Keep the sync port private, use a generated sync password, and require a client certificate on the sync port.
 - Keep every credential out of `deployment.yaml`, and set the encryption key.
 - Use an external database, not the inbuilt database.
-- Allow only the origins that need CDD in `auth.cors_allowed_origins`.
+- Keep `auth.cors_allowed_origins` to the origins that every organization needs, such as the Console. Add the origins of an organization's own apps in the **Allowed origins** setting of that organization.
 - Give each application only the CDD scopes it uses.
 - Avoid `DEBUG` logging in production.
 

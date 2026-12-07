@@ -77,7 +77,7 @@ CDD listens on two ports:
 
 ## Configure the database
 
-CDD starts on an inbuilt SQLite database, so you can try it with nothing else installed. The inbuilt database isn't recommended for production: it's a single file written by a single process, and more than one CDD instance can't share it.
+CDD starts on an inbuilt SQLite database, so you can try it with nothing else installed. The inbuilt database isn't recommended for production.
 
 For production, use an external database:
 
@@ -151,7 +151,7 @@ For production, use an external database:
     | `addr.host`, `addr.port` | The address of the public port. `127.0.0.1:8900` in the pack. |
     | `sync.addr.host`, `sync.addr.port` | The address of the sync port. `127.0.0.1:8901` in the pack. Bind it to a private interface only. |
     | `server_url` | The public base URL of CDD, the same as `server_url` above. |
-    | `auth.cors_allowed_origins` | The origin of {{ product_name }}, for the Console. |
+    | `auth.cors_allowed_origins` | The browser origins allowed on every request, for the apps that every organization uses, such as the Console. Include the origin of {{ product_name }}. Don't add the origins of an organization's own apps here: add them in the [**Allowed origins**]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#other-settings-on-this-page) setting of that organization, where they apply only to its requests. |
     | `auth_server.cookieDomain` | A domain that covers the hosts of both CDD and {{ product_name }}, for anonymous profiles at sign-in. |
 
     {% if is_version == "7.3.0" %}The defaults of the pack match a default {{ product_name }} on the same host, except for the secrets.{% endif %}
@@ -215,7 +215,7 @@ CDD suits a container as it ships: one process in the foreground, logs on standa
 - Expose port 8900 to the public route. Expose port 8901 only on the internal network that {{ product_name }} uses, for example as a separate cluster-internal service.
 - Mount `deployment.yaml` and the TLS material, and pass secrets as environment variables. A variable set in the environment takes precedence over `secrets.env`.
 - Probe `/cds/api/v1/health` for liveness and `/cds/api/v1/ready` for readiness.
-- On Kubernetes, use a rolling update with `maxUnavailable: 0`, and set `terminationGracePeriodSeconds` above `shutdown.grace_period_seconds`.
+- On Kubernetes, set `terminationGracePeriodSeconds` above `shutdown.grace_period_seconds`.
 
 ## Monitor
 

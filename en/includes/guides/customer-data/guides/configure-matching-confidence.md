@@ -113,7 +113,7 @@ When **Automatically unify exact-rule matches** is selected, exact-rule matches 
 
 The **Settings** page also has these sections:
 
-- **Allowed origins** — the browser origins of your organization's apps that call the Customer Data Directory, such as a web app that uses the SDK.
+- **Allowed origins** — the browser origins of your organization's apps that call the Customer Data Directory, such as a web app that uses the SDK. These origins apply only to requests for your organization, and add to the origins allowed for every organization, such as the Console. Your sub-organizations use the same origins. Enter each origin as `scheme://host[:port]`, without a path, a trailing slash, or a wildcard.
 - **Applications with full profile access** — the applications allowed to access all the customer data on a profile. The list shows **Console** by default.
 - **Temporary profile retention** — temporary profiles that haven't been updated for the **Retention period** are deleted automatically. The **Cleanup interval** sets how often the cleanup runs. The defaults are 90 days and 30 days. The cleanup never deletes profiles that belong to a user or that are merged with another profile.
 
