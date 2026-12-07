@@ -5,11 +5,11 @@
 
 This use case keeps a visitor's activity attached to them as they go from an anonymous visitor to a registered user.
 
-A visitor interacts with your application anonymously, so their activity is collected against a **temporary profile**. Later they self register and sign in. The {{ cd_name }} links that temporary profile to the new user, and the temporary profile becomes the user's **permanent profile**. If the user already has a permanent profile, the two profiles merge. Either way, the activity captured before registration stays attached to the account.
+A visitor interacts with your application anonymously, so their activity is collected against a **temporary profile**. Later they self register and sign in. The {{ cd_name }} links that temporary profile to the new user. With the profile cookie, the temporary profile becomes the user's **permanent profile**. If the user already has a permanent profile, the two profiles merge. Either way, the activity captured before registration stays attached to the account.
 
 1. The visitor interacts anonymously. A temporary profile is created and collects that activity.
 2. The visitor self registers and signs in. The temporary profile gets the new user's `user_id`. The link comes from the profile cookie that {{ product_name }} reads, or from your backend through the link API.
-3. The temporary profile becomes the user's permanent profile and holds the activity from before registration. If the user already has a permanent profile, the profiles that share the `user_id` merge automatically.
+3. The user's permanent profile holds the activity from before registration. With the profile cookie, the temporary profile becomes that permanent profile. If the user already has a permanent profile, the profiles that share the `user_id` merge automatically.
 4. If the browser keeps the profile cookie, later activity on that browser maps to the same user until the user signs out or the session expires. After that, the cookie is no longer active, and the next request to [create a profile](#implement) with it creates a new temporary profile. Your application removes the cookie from the browser when the user signs out. See [Remove the cookie when the user signs out](#remove-the-cookie-when-the-user-signs-out).
 
 Registration is the deterministic signal that ties the activity to the user, so **no unification rule is required** for this scenario.
@@ -111,7 +111,7 @@ Where you write the value depends on the attribute's **scope**, and you must tar
     ```
 
 !!! note
-    Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`.
+    Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`. Your application can write its own application data only after an application data attribute is defined for it; until then, that request also returns `403`.
 
 ![Activity captured in the profile attributes section]({{base_path}}/assets/img/guides/customer-data/profile-attributes-captured.png){: width="auto" style="display: block; margin: 0;"}
 
@@ -124,7 +124,7 @@ Where you write the value depends on the attribute's **scope**, and you must tar
 
 Choose the method that fits your setup. You can also use the two methods together. If the profile is already linked to the same user, the link API makes no change.
 
-**5. The temporary profile becomes permanent.** The linked temporary profile becomes the user's permanent profile, which now holds the pre-registration activity. If the user already has a permanent profile, the two profiles share the `user_id` and merge automatically.
+**5. The permanent profile holds the activity.** With the profile cookie, the linked temporary profile becomes the user's permanent profile, which now holds the pre-registration activity. If the user already has a permanent profile, the two profiles share the `user_id` and merge automatically. This is usually the case with the link API, as {{ product_name }} creates a permanent profile for the user at registration.
 
 ![The permanent profile holding the pre-registration activity]({{base_path}}/assets/img/guides/customer-data/permanent-profile-view.png){: width="auto" style="display: block; margin: 0;"}
 
@@ -213,6 +213,6 @@ With the link API, your backend links the temporary profile to the user after th
         }
         ```
 
-    If the user has no profile yet, the temporary profile becomes the user's profile and takes the user's attributes from {{ product_name }}. The link API rejects the call if {{ product_name }} has no user with the user ID, or if the profile is already linked to a different user.
+    {{ product_name }} creates a permanent profile for the user at registration. The linked temporary profile then merges into it. The link response returns the ID of the temporary profile. To find the permanent profile, get the temporary profile: its `merged_to` field gives the `profile_id` of the permanent profile. Use that ID for the user from then on. A user created before the {{ cd_name }} was enabled can have no profile yet. In that case, the temporary profile becomes the user's profile and takes the user's attributes from {{ product_name }}. The link API rejects the call if {{ product_name }} has no user with the user ID, or if the profile is already linked to a different user.
 
 {% endif %}

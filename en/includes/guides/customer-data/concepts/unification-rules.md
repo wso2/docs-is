@@ -11,8 +11,8 @@
 |---|---|
 | `rule_name` | Human-readable name. Also recorded as the reason on a merge. |
 | `property_name` | The attribute to compare (e.g. `identity_attributes.emailaddress`) |
-| **What this attribute holds** | The kind of value the attribute carries. This decides how values are compared and how much a result counts. |
-| **How it is matched** | **Exact** — only the same value matches, once dates, phone numbers and identifiers are put in a standard form. **Tolerant** — typos and spelling variations also match. For phone numbers, only different ways of writing the same number match, not typos. |
+| **What this attribute holds** (`attribute_type`) | The kind of value the attribute carries. This decides how values are compared and how much a result counts. |
+| **How it is matched** (`unification_method`: `deterministic` or `fuzzy`) | **Exact** — only the same value matches, once dates, phone numbers and identifiers are put in a standard form. **Tolerant** — typos and spelling variations also match. For phone numbers, only different ways of writing the same number match, not typos. |
 | `priority` | Lower number = evaluated first. Rules are sorted ascending by priority. |
 | `is_active` | Only active rules are evaluated during unification |
 

@@ -33,7 +33,7 @@ Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 
     The response lists the pending tasks, newest first, 5 at a time by default. Add `page_size=<number>` to the query to list up to 200. Each task names the two profiles, `incoming_profile_id` and `candidate_profile_id`, with the score of each rule in `score_breakdown`. The task's `explanation` lists the rules compared, with each rule's score and verdict, and `reasons` gives codes for why the pair was held for review, such as `DISCRIMINATING_MISMATCH` or `WEAK_SOLE_EVIDENCE`. A task doesn't return a single match score for the pair.
 
-    Add `profile_id=<profile_id>` to the query to list only the tasks raised for that profile, where the profile is the `incoming_profile_id`.
+    Add `profile_id=<profile_id>` to the query to list only the tasks raised for that profile, where the profile is the `incoming_profile_id`. These tasks are listed highest score first.
 
     Decide on a task:
 

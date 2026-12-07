@@ -15,7 +15,7 @@ The TLS material is in `<CDD_HOME>/repository/resources/security/`:
 | `client_trust_store.pem` | The client certificates the sync port accepts, when it [requires one](#require-a-client-certificate-on-the-sync-port). Never the CA certificates of the operating system. |
 
 !!! warning "Replace the default key pair"
-    A pack carries the default key pair of WSO2 Identity Server 7.3.0 as its `server.crt` and `server.key`, and trusts that certificate.{% if is_version == "7.3.0" %} A default {{ product_name }} trusts the same certificate, so the two servers work together on one host with no setup.{% endif %} The certificate covers `localhost` only, and its private key ships with every WSO2 Identity Server 7.3.0 download: anyone can present it. Replace the key pair before the deployment carries real traffic. CDD logs a warning at start while it uses the default.
+    A pack carries the default key pair of WSO2 Identity Server 7.3.0 as its `server.crt` and `server.key`, and trusts that certificate.{% if is_version == "7.3.0" %} A default {{ product_name }} trusts the same certificate, so the two servers work together on one host with no setup.{% endif %} The certificate covers `localhost` only, and its private key ships with every WSO2 Identity Server 7.3.0 download: anyone can present it. Replace the key pair before the deployment carries real traffic. While CDD uses the default, `cdd start` prints a warning on standard error at start.
 
 ### Replace the CDD certificate
 
@@ -101,7 +101,7 @@ A client certificate needs the extended key usage `clientAuth`, or no extended k
 
     Without this block, {{ product_name }} presents the key pair of its primary keystore. It does so only when that certificate allows TLS client authentication.
 
-3. Put the certificate of that key pair in `<CDD_HOME>/repository/resources/security/client_trust_store.pem`. Replace the content of the file rather than adding to it. CDD refuses to start while the file trusts the default certificate of the pack beside the certificates of the deployment.
+3. Put the certificate of that key pair in `<CDD_HOME>/repository/resources/security/client_trust_store.pem`. Replace the content of the file rather than adding to it. CDD refuses to start while the file trusts the default certificate of the pack beside the certificates of the deployment. It also refuses when the file trusts only the default certificate while CDD presents a certificate of its own.
 
     ```bash
     keytool -exportcert -rfc -alias cdd-client \

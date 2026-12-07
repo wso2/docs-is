@@ -53,8 +53,9 @@ paths:
         the `fuzzyFilter` values **and** exactly satisfies every `filter` condition.
 
         Unless the calling application is listed in `system_applications`, each profile is
-        filtered as it is when retrieved by id: only the attributes covered by a consent that profile has given are
-        returned, and `application_data` only for the caller's own application. A profile is
+        filtered as it is when retrieved by id: only the identity attributes, and the attributes of the
+        categories passed in `consentCategoryId` that the profile has consented to, are returned, and
+        `application_data` only for the caller's own application. A profile is
         left out when a `filter` or `fuzzyFilter` condition tests a value the caller could not
         read on it. With `filter` alone, pages and their cursors cover only the profiles left
         in; a `fuzzyFilter` search can return fewer profiles than `page_size`. A `filter`
@@ -308,9 +309,8 @@ paths:
       summary: Retrieve profile by Id
       description: |
         Unless the calling application is listed in `system_applications`, the profile is filtered by
-        consent: only
-        the attributes covered by a consent the profile has given are returned. Use
-        `consentCategoryId` to limit this to specific consent categories.
+        consent: only the identity attributes (the mandatory categories) are returned, plus the
+        attributes of the categories passed in `consentCategoryId` that the profile has consented to.
 
         <br><b>Scope required:</b> `internal_cds_profile_view`
       operationId: getProfile
@@ -477,7 +477,8 @@ paths:
         '400':
           description: |
             Bad Request. The body is not a valid array of consent records (this response can have
-            a plain text body), or CDD is not enabled for the organization.
+            a plain text body), a `category_identifier` names no consent category (`CDS-14001`), or
+            CDD is not enabled for the organization.
           content:
             application/json:
               schema:
@@ -1392,15 +1393,13 @@ paths:
       operationId: deleteConsentCategory
       responses:
         '204':
-          description: Consent category deleted
+          description: Consent category deleted, or it did not exist
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
         '500':
           $ref: '#/components/responses/InternalServerError'
   /config:
@@ -2715,6 +2714,11 @@ components:
                 type: array
                 items:
                   type: string
+              threshold:
+                type: number
+                description: |
+                  The automatic unification threshold the pair fell below. Only on
+                  `BELOW_AUTO_MERGE_THRESHOLD`.
     ReviewTaskList:
       type: object
       required:

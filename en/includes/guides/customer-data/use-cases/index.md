@@ -30,9 +30,10 @@ Your backend calls the {{ cd_name }} APIs with an access token of its M2M applic
 - The token is a JWT. The {{ cd_name }} rejects opaque access tokens from your applications. Only the {{ product_name }} Console calls the {{ cd_name }} with an opaque token.
 - The audience (`aud`) of the token includes `iam-cds`.
 - {{ product_name }} issued the token for the organization in the request path.
-- The token carries the scope that the operation requires.
 
 Otherwise, the {{ cd_name }} returns `401` with the `CDS-10002` error code.
+
+The token must also carry the scope that the operation requires. A valid token without that scope gets `403` with the `CDS-10003` error code.
 
 ### Set up the application
 

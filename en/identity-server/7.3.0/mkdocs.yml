@@ -778,6 +778,7 @@ nav:
           - Profiles: guides/customer-data/concepts/profiles.md
           - Profile attributes: guides/customer-data/concepts/profile-attributes.md
           - Unification rules: guides/customer-data/concepts/unification-rules.md
+          - Consent: guides/customer-data/concepts/consent.md
         - Manage:
           - Manage profile attributes: guides/customer-data/guides/manage-profile-attributes.md
           - Manage unification rules: guides/customer-data/guides/manage-unification-rules.md

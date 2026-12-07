@@ -76,7 +76,7 @@ CDD then logs at `DEBUG` level, and Delve listens on `127.0.0.1:2345`. CDD start
     - **No access to the Go module proxy:** set `GOPROXY` to a Go module proxy that your network allows, such as your organization's, and start CDD again.
     - **No Go:** install Delve from a package manager, for example `brew install delve` on macOS, and start CDD again.
 
-    CDD uses a Delve that is on the `PATH`, or in Go's bin directory (`~/go/bin` by default), where `go install` puts it.
+    CDD looks for Delve on the `PATH` first, then in `<CDD_HOME>/tools`. When Go is installed, it also looks in Go's bin directory (`~/go/bin` by default), where `go install` puts it.
 
 ### Attach a debugger
 

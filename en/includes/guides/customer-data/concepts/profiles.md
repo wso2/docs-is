@@ -18,7 +18,7 @@ Profiles are either **temporary** (anonymous) or **permanent** (identified).
 - Created when an anonymous user first interacts (e.g. visits a website)
 - Has no `user_id`
 - Accumulates behavioral data during the anonymous session
-- Merges with a matching temporary profile into a new temporary profile, which gets a new `profile_id`. The `merged_to` field of both original profiles points to the new profile.
+- Merges with a matching temporary profile into a new temporary profile, which gets a new `profile_id`. The `merged_to` field of both original profiles points to the new profile. If one of the two was already merged, the other joins that merged profile instead, and no new profile is created.
 - Expires after a period without updates, and the {{ cd_name }} then deletes it. See [Temporary profile retention](#temporary-profile-retention).
 
 ### Permanent profile
@@ -35,7 +35,8 @@ Profiles are either **temporary** (anonymous) or **permanent** (identified).
 | Field | Description |
 |---|---|
 | `profile_id` | System generated UUID. Immutable. |
-| `user_id` | The user's ID from {{ product_name }}. Empty on anonymous profiles. |
+| `user_id` | The user's ID from {{ product_name }}. Absent on anonymous profiles. |
+| `anonymous_profile_tracker` | The ID that the profile cookie carries. Returned when the profile is created. |
 | `identity_attributes` | Attributes sourced from the identity system (e.g. email, phone, name). Keyed by attribute name. |
 | `traits` | Behavioral or preference data (e.g. download count, segment tags). |
 | `application_data` | Per-application data, keyed by the application's ID. |
@@ -62,7 +63,7 @@ The {{ cd_name }} deletes a temporary profile that has not been updated for the 
 Set the period from the **Customer Data** page in the Console, under **Settings** → **Temporary profile retention**:
 
 - **Retention period**: The number of days without an update before a temporary profile is deleted. The default is 90 days.
-- **Cleanup interval**: The number of days between two cleanups. The default is 30 days.
+- **Cleanup interval**: The number of days between two cleanups. The default is 30 days. The interval counts from when the {{ cd_name }} starts, so the first cleanup after a restart runs one interval later.
 
 A child organization follows the settings of its root organization.
 

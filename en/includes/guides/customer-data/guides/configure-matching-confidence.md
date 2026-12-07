@@ -35,7 +35,7 @@ Manage these settings from the **Customer Data** page in the Console, under **Se
     | [Automatically unify exact-rule matches](#automatically-unify-exact-rule-matches) | `deterministic_match_decisive` |
     | [Review threshold](#review-threshold) | `manual_review_threshold` |
 
-    Only the fields in the body change. A threshold outside the limits described on this page returns a `400` with the `CDS-16002` error code. Read the current values with `GET /config`. Changing them needs the `internal_cds_admin_config_update` scope, and reading them `internal_cds_admin_config_view`.
+    Only the fields in the body change. A threshold outside the limits described on this page returns a `400` with the `CDS-16002` error code. Read the current values with `GET /config`. A threshold of `0` means that the default applies, and sending `0` sets a threshold back to its default. Changing them needs the `internal_cds_admin_config_update` scope, and reading them `internal_cds_admin_config_view`.
 {% else %}
 {{ steps }}
 {% endif %}
@@ -88,7 +88,7 @@ A match that reaches the automatic unification threshold is still sent for revie
 
 - A rule on an attribute that blocks a merge disagrees, such as a different date of birth.
 - Most of the other rules that can compare the two profiles disagree.
-- Only one rule agrees, and its attribute doesn't identify a person on its own, such as a name.
+- Only one rule agrees, and its attribute doesn't identify a person on its own, such as a name. A rule on **Other** set to **Tolerant** counts as such a rule unless it's your highest-priority rule.
 - Only one rule agrees, and 50 or more profiles in the organization share the matched value.
 
 These checks don't apply when the highest-priority rule that agrees is a unique identifier that matches exactly. They also don't apply when an **Exact** rule agrees while **Automatically unify exact-rule matches** is selected. See [how rules are evaluated]({{base_path}}/guides/customer-data/concepts/unification-rules#how-rules-are-evaluated).

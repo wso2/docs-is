@@ -73,7 +73,7 @@ CDD listens on two ports:
     | `GET /cds/api/v1/health` | The process serves requests. |
     | `GET /cds/api/v1/ready` | The database answers as well. |
 
-    At start, CDD logs a warning when it still uses the default certificate of the pack, and when the sync password or the encryption key is empty. CDD also logs where it serves the sync endpoints, and the `server_url` and `sync_url` that {{ product_name }} needs.
+    At start, `cdd start` prints a warning on standard error when CDD still uses the default certificate of the pack. This warning is not written to the CDD logs. CDD logs a warning when the sync password or the encryption key is empty. CDD also logs the addresses of its public port and its sync port, which the `server_url` and `sync_url` of {{ product_name }} must reach.
 
 ## Configure the database
 
@@ -190,13 +190,13 @@ The instances share nothing else, so any instance can serve any request. Make th
 
 Put the sync ports of the instances behind an internal load balancer, separate from the public one, and set `sync_url` in {{ product_name }} to its address.
 
-Each instance keeps short-lived caches of the profile schema, the unification rules and the allowed CORS origins. A change can take up to the cache lifetime, 30 seconds by default, to reach every instance. Keep the lifetimes in `cache` short when you run more than one instance.
+Each instance keeps short-lived caches of the profile schema, the unification rules and the allowed CORS origins. A change can take up to the cache lifetime, 30 seconds by default, to reach every instance. The cache that maps organization handles to organization IDs keeps entries for 300 seconds by default. Keep the lifetimes in `cache` short when you run more than one instance.
 
 ## Network flows
 
 | From | To | Port | Route | Authentication | For |
 | --- | --- | --- | --- | --- | --- |
-| {{ product_name }} | CDD | 8901 | A private address | The sync credential and a client certificate | Events, enablement, per-organization credentials. |
+| {{ product_name }} | CDD | 8901 | A private address | The sync credential, and a client certificate when `sync.require_client_cert` is on | Events, enablement, per-organization credentials. |
 | CDD | {{ product_name }} | 9443 | Any | The client credentials of the organization | Tokens, introspection, user attributes, applications, users, organizations. |
 | Applications | CDD | 8900 | The public route | Access tokens with the `iam-cds` audience | The CDD APIs. |
 | Browsers | CDD | 8900 | The public route | Access tokens, or the profile cookie | The Console; anonymous profiles. |
@@ -223,7 +223,7 @@ CDD suits a container as it ships: one process in the foreground, logs on standa
 | --- | --- |
 | Liveness | `GET /cds/api/v1/health` |
 | Readiness, including the database | `GET /cds/api/v1/ready` |
-| Configuration problems | The warnings CDD logs at start. |
+| Configuration problems | The warnings that `cdd start` prints and CDD logs at start. |
 | Logs | The application, access and audit logs, on standard output or in `repository/logs/`. |
 
 ## Backup and recovery
@@ -248,7 +248,7 @@ To restore, restore the database with the same encryption key, then the configur
 | Hostnames | `addr`, `sync.addr` and `server_url` are set for the names of the deployment. |
 | Sync endpoints | On the sync port, reached by {{ product_name }} on a private address only, with a generated sync password and a client certificate. |
 | Public port | Behind a gateway or proxy that limits requests, body size and connections. |
-| Certificates | The default key pair is replaced on both sides, each side trusts the other, and CDD logs no certificate warning at start. |
+| Certificates | The default key pair is replaced on both sides, each side trusts the other, and `cdd start` prints no certificate warning. |
 | Secrets | Out of `deployment.yaml`; the encryption key is set, identical on every instance, and backed up. |
 | Hardening | The [security guidelines]({{base_path}}/deploy/customer-data-directory/security-guide/#security-guidelines) are applied. |
 | Operations | Health checks, log collection and backups are in place. |

@@ -14,7 +14,7 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
 {% set steps %}
 
 1. From the Console, go to **Customer Data** and select **Unification Rules**.
-2. The list shows every rule defined for your organization, ordered by priority. Rules that a parent organization shares with your organization are evaluated first. Your organization's own rules follow, lowest priority number first.
+2. The list shows every rule defined for your organization, ordered by priority, lowest number first. In a child organization, the list holds the rules that the root organization shares, in the root organization's order.
 
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
@@ -29,7 +29,7 @@ For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-
       -H 'Authorization: Bearer <access_token>'
     ```
 
-    The response is an array of the rules, including those a parent organization shares. The request needs the `internal_cds_unification_rule_view` scope.
+    The response is an array of the rules. In a child organization, it holds the rules that the root organization shares. The request needs the `internal_cds_unification_rule_view` scope.
 {% else %}
 {{ steps }}
 {% endif %}

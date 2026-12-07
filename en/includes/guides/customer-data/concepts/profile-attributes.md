@@ -30,7 +30,7 @@ Profile attributes are organized into three scopes:
 | `merge_strategy` | yes | How to resolve the value when two profiles are merged |
 | `mutability` | no (defaults to `readWrite`) | Read/write behavior (see below) |
 | `multi_valued` | no | If `true`, the attribute holds an array of the declared type |
-| `canonical_values` | no | Enumerated allowed values (for string attributes) |
+| `canonical_values` | no | The allowed values, each a `value` and a `label`. Use only with `string` attributes. |
 | `sub_attributes` | no | Child attributes when `value_type` is `complex` |
 | `application_identifier` | yes, for `application_data` | The ID of the application the attribute is scoped to |
 
@@ -46,7 +46,7 @@ Profile attributes are organized into three scopes:
 | `boolean` | `true` / `false` |
 | `date` | Calendar date |
 | `date_time` | Date and time |
-| `epoch` | Unix timestamp (milliseconds) |
+| `epoch` | Unix timestamp in milliseconds, sent as a string (for example `"1700000000000"`) |
 | `complex` | Nested object, define child fields in `sub_attributes` |
 
 ---
@@ -58,8 +58,8 @@ Mutability controls whether an attribute value can be changed once set.
 | Value | Meaning |
 |---|---|
 | `readWrite` | Can be freely read and updated |
-| `readOnly` | System-managed, cannot be updated by applications (e.g. `meta.created_at`) |
-| `writeOnly` | Can be written but not read back |
+| `readOnly` | System-managed, cannot be updated by applications (e.g. `meta.created_at`). An attribute that you define as `readOnly` can't be written at all, so it stays empty. |
+| `writeOnly` | Behaves like `readWrite`: values are returned on reads. Don't use it to hide a value. |
 | `immutable` | Must be set at creation, cannot be changed (e.g. `profile_id`) |
 | `writeOnce` | Can be empty initially; once set, cannot be updated (e.g. `user_id`) |
 

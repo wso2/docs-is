@@ -12,7 +12,7 @@ A user interacts with the application anonymously on one device, and later does 
 3. The user signs in on each device. The temporary profile of that device is linked to the user, through the profile cookie of that device or through the link API. Each temporary profile gains the same `user_id`.
 4. Profiles that share a `user_id` are merged automatically, and the permanent profile holds the activity from both devices.
 
-Signing in is the deterministic signal that the devices belong to the same person, so **no unification rule is required** for this scenario.
+Signing in is the deterministic signal that the devices belong to the same person, so **no unification rule is required** for this scenario. Only the optional [check for an existing profile](#optional-check-for-an-existing-profile) uses unification rules.
 
 ## Configure
 
@@ -114,7 +114,7 @@ Where you write the value depends on the attribute's **scope**, and you must tar
     ```
 
 !!! note
-    Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`.
+    Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`. Your application can write its own application data only after an application data attribute is defined for it; until then, that request also returns `403`.
 
 ![Activity captured in the profile attributes section]({{base_path}}/assets/img/guides/customer-data/profile-attributes-captured.png){: width="auto" style="display: block; margin: 0;"}
 
@@ -140,5 +140,75 @@ As the user signs in on each device, every one of their temporary profiles gains
 **5. Profiles merge automatically.** The temporary profiles that now share the same `user_id` — one from each device — are all merged into the single permanent profile. Because multiple profiles merge into one, attributes defined with the `combine` merge strategy keep the activity from **every** device; with `overwrite`, only the last-merged device's value would survive (see [Configure](#configure)).
 
 ![The permanent profile holding activity merged from both devices]({{base_path}}/assets/img/guides/customer-data/permanent-profile-view.png){: width="auto" style="display: block; margin: 0;"}
+
+## Optional: check for an existing profile
+
+A visitor on a new device sometimes gives a name or an email address before signing in, for example in a contact form. Your backend can then search for a profile that already holds similar values, and decide how to create the temporary profile for this device.
+
+Before you begin:
+
+- Turn on [tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching).
+- Create an active unification rule set to **Tolerant** for each attribute that you search, such as a **Name** rule on the display name. A search compares only the attributes that active rules use. See [Manage unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules).
+- Request the `internal_cds_profile_view` scope in the access token.
+
+**1. Search for similar profiles.** Pass the values that the visitor gave as `fuzzyFilter`.
+
+=== "Sample request"
+
+    ```bash
+    curl -G '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
+    -H 'Authorization: Bearer <access_token>' \
+    --data-urlencode 'fuzzyFilter=identity_attributes.displayName eq Jonathon Smyth'
+    ```
+
+=== "Example response"
+
+    ```json
+    {
+      "pagination": { "count": 1, "page_size": 5 },
+      "profiles": [
+        {
+          "profile_id": "ce82ab3a-c685-4d61-b9d0-5daa9f5e82ab",
+          "meta": {
+            "created_at": "2026-12-07T09:01:03.387052Z",
+            "updated_at": "2026-12-07T09:01:03.387052Z",
+            "location": "{{content.cds.baseUrl}}/cds/api/v1/profiles/ce82ab3a-c685-4d61-b9d0-5daa9f5e82ab"
+          },
+          "match_score": 0.9,
+          "score_breakdown": { "identity_attributes.displayName": 0.9 }
+        }
+      ]
+    }
+    ```
+
+Profiles come back highest score first, down to the review threshold of the organization, 0.75 by default. Pass `threshold` to change the lowest score returned. For the request parameters, see [Search by similarity]({{base_path}}/guides/customer-data/guides/search-profiles/#search-by-similarity).
+
+**2. Create the temporary profile for this device.** Choose one of the following:
+
+- **Create the profile with the values that the visitor gave.** Send the values in the body of the create request. The {{ cd_name }} then evaluates the new profile against your unification rules, as it does for any profile:
+    - When an **Exact** rule agrees, such as on the same email address, the profiles merge automatically with the default settings. When the match is a user's permanent profile, the new profile merges into it, although the visitor hasn't signed in on this device.
+    - When only a **Tolerant** rule agrees, such as on a similar name, the {{ cd_name }} adds the pair to the review queue, and an administrator decides. See [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches).
+- **Create the profile without those values.** The profile stays separate until the visitor signs in on this device, and then merges as in step 4 of [Implement](#implement).
+
+=== "Sample request (with the values)"
+
+    ```bash
+    curl -X POST '{{content.cds.baseUrl}}/cds/api/v1/profiles' \
+    -H 'Authorization: Bearer <access_token>' \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "identity_attributes": {
+        "displayName": "<name_the_visitor_gave>",
+        "emailaddress": "<email_the_visitor_gave>"
+      }
+    }'
+    ```
+
+The {{ cd_name }} has no request that merges two profiles directly. Profiles merge only through your unification rules, or when they share a user ID.
+
+!!! warning
+    - A search result isn't proof of identity. Don't link this device's profile to the user ID of a profile that the search returned. Link it only after the visitor signs in on this device.
+    - Keep search results on your server. When you request attributes, a result can hold another person's details, such as the user ID, email address, and username of a user's permanent profile. Don't show results to the visitor.
+    - Send identity attributes on a temporary profile only when you trust where the values came from. If an **Exact** rule compares the email address, a matching email address merges the profile into that user's permanent profile with the default settings. See [Customer data best practices]({{base_path}}/guides/customer-data/guides/best-practices).
 
 {% endif %}

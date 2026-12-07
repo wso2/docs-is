@@ -63,7 +63,7 @@ curl -G "{{content.cds.baseUrl}}/cds/api/v1/profiles" \
 A similarity search compares values with the organization's own active [unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules), the same way unification does:
 
 - An attribute is searched only when an active rule uses it. The rule's kind, such as a name or an email address, decides how two values are compared.
-- Similar values are found only through rules set to **Tolerant**. A rule set to **Exact** finds values that are equal once the rule's kind normalizes them. For example, it matches email addresses that differ only in case, or phone numbers that differ only in formatting. A `filter` with `eq` compares the stored values as they are.
+- Similar values are found only through rules set to **Tolerant**. A rule set to **Exact** finds values that are equal once the rule's kind normalizes them. For example, it matches unique identifiers that differ only in case, or phone numbers that differ only in formatting. Email addresses, names, and other text must be identical. A `filter` with `eq` compares the stored values as they are.
 - [Tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) must be on for the deployment. While tolerant matching is off, a similarity search returns exact matches only.
 
 `fuzzyFilter` always uses `eq`. Repeat it to search on more than one attribute. `fuzzyFilter` searches `identity_attributes` and `traits` only. A `fuzzyFilter` condition on application data is ignored without an error, so a search with only such conditions returns no profiles.
