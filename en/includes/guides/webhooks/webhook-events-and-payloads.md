@@ -5013,3 +5013,322 @@ The table below explains how these properties differ based on each flow.
 </table>
 
 {% endif %}
+
+{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version >= "7.4.0") %}
+
+{% if product_name == "WSO2 Identity Platform" %}
+{% set user_sharing_sample_username = "alex@example.com" %}
+{% else %}
+{% set user_sharing_sample_username = "alex" %}
+{% endif %}
+
+## User sharing events
+
+{{product_name}} dispatches webhook events to the organization a user belongs to, when the user gets shared with, or unshared from, a child organization. These events help you keep external systems in sync with the organizations each of your users has access to.
+
+{{product_name}} dispatches these events once per user, per organization. For example, sharing a user with two organizations dispatches two <code>userShared</code> events.
+
+### User shared event
+
+{{product_name}} sends a <code>userShared</code> event to the organization a user belongs to, when the user gets shared with another organization.
+
+**Example payload:**
+
+```json
+{
+  "iss": "{{server_url}}",
+  "jti": "6834ae48-2606-4cc8-b557-09c6c7fe01b3",
+  "iat": 1796621065899,
+  "rci": "c878b5e1-27b5-4537-abb1-fce6d449be59",
+  "events": {
+    "https://schemas.identity.wso2.org/events/user-sharing/event-type/userShared": {
+      "initiatorType": "ADMIN",
+      "initiatorIpAddress": "127.0.0.1",
+      "user": {
+        "id": "fb448200-6474-44b1-9bb8-32526c822c0c",
+        "claims": [
+          {
+            "uri": "http://wso2.org/claims/username",
+            "value": "{{user_sharing_sample_username}}"
+          },
+          {
+            "uri": "http://wso2.org/claims/emailaddress",
+            "value": "alex@example.com"
+          }
+        ],
+        "organization": {
+          "id": "10084a8d-113f-4211-a0d5-efe36b082211",
+          "name": "myorg",
+          "orgHandle": "{{tenant_domain}}",
+          "depth": 0
+        },
+        "ref": "{{server_url}}/scim2/Users/fb448200-6474-44b1-9bb8-32526c822c0c",
+        "sharedUserProfile": {
+          "id": "2b1f7e37-3fe7-4b6e-9d8e-c5101df4fffd",
+          "organization": {
+            "id": "b537b54f-ec3d-452b-a20d-fc99f90a351a",
+            "name": "ABC Builders",
+            "orgHandle": "abcbuilders",
+            "depth": 1
+          },
+          "roles": [
+            {
+              "id": "929123df-050d-4b0e-85b8-039589eaa145",
+              "name": "Sample App Role"
+            }
+          ]
+        }
+      },
+      "tenant": {
+        "id": "12402",
+        "name": "{{tenant_domain}}"
+      },
+      "organization": {
+        "id": "10084a8d-113f-4211-a0d5-efe36b082211",
+        "name": "myorg",
+        "orgHandle": "{{tenant_domain}}",
+        "depth": 0
+      },
+      "action": "USER_SHARE"
+    }
+  }
+}
+```
+
+The <code>events</code> object contains the actual event data for a user being shared, identified by the URI <code>https://schemas.identity.wso2.org/events/user-sharing/event-type/userShared</code>. This URI signifies a successful user sharing event.
+
+The table below explains each property in the event data.
+
+<table>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>user</td>
+<td>
+<p>Contains details about the shared user, in the organization the user belongs to, including:</p>
+<ul>
+<li><strong>id</strong>: Unique identifier of the user</li>
+<li><strong>claims</strong>: Claims of the user, such as the username and the email address</li>
+<li><strong>organization</strong>: The organization the user belongs to</li>
+<li><strong>ref</strong>: SCIM2 API reference URL for the user</li>
+<li><strong>sharedUserProfile</strong>: The profile of the user in the organization the user gets shared with</li>
+</ul>
+</td>
+</tr>
+<tr class="even">
+<td>user.sharedUserProfile</td>
+<td>
+<p>Contains details about the profile of the user in the organization the user gets shared with, including:</p>
+<ul>
+<li><strong>id</strong>: Unique identifier of the user profile in that organization</li>
+<li><strong>organization</strong>: The organization the user gets shared with</li>
+<li><strong>roles</strong>: The roles assigned to the user as part of the sharing. Each entry contains the <code>id</code> and <code>name</code> of the role, as defined in the organization the user belongs to. Present only when the sharing assigned roles.</li>
+</ul>
+</td>
+</tr>
+<tr class="odd">
+<td>tenant</td>
+<td><p>Represents the root organization (tenant) under which the user gets shared.</p></td>
+</tr>
+<tr class="even">
+<td>organization</td>
+<td><p>Represents the organization the user belongs to, which receives the event.</p></td>
+</tr>
+<tr class="odd">
+<td>initiatorType</td>
+<td><p>Indicates whether an administrator or application initiated the user sharing.</p></td>
+</tr>
+<tr class="even">
+<td>initiatorIpAddress</td>
+<td><p>Indicates the IP address of the initiator that triggered the event.</p></td>
+</tr>
+<tr class="odd">
+<td>action</td>
+<td><p>Indicates the flow that triggered the event. See <a href="#initiatortype-and-action-properties-for-user-sharing-events">initiatorType and action properties for user sharing events</a> for the possible values.</p></td>
+</tr>
+</tbody>
+</table>
+
+### User unshared event
+
+{{product_name}} sends a <code>userUnshared</code> event to the organization a user belongs to, when the user gets unshared from another organization.
+
+**Example payload:**
+
+```json
+{
+  "iss": "{{server_url}}",
+  "jti": "d086cff4-c496-441a-87ab-7234bab3f573",
+  "iat": 1796621053197,
+  "rci": "2ee70e12-c105-4e1a-b591-7f592c08f05f",
+  "events": {
+    "https://schemas.identity.wso2.org/events/user-sharing/event-type/userUnshared": {
+      "initiatorType": "ADMIN",
+      "initiatorIpAddress": "127.0.0.1",
+      "user": {
+        "id": "fb448200-6474-44b1-9bb8-32526c822c0c",
+        "claims": [
+          {
+            "uri": "http://wso2.org/claims/username",
+            "value": "{{user_sharing_sample_username}}"
+          },
+          {
+            "uri": "http://wso2.org/claims/emailaddress",
+            "value": "alex@example.com"
+          }
+        ],
+        "organization": {
+          "id": "10084a8d-113f-4211-a0d5-efe36b082211",
+          "name": "myorg",
+          "orgHandle": "{{tenant_domain}}",
+          "depth": 0
+        },
+        "ref": "{{server_url}}/scim2/Users/fb448200-6474-44b1-9bb8-32526c822c0c",
+        "sharedUserProfile": {
+          "id": "2b1f7e37-3fe7-4b6e-9d8e-c5101df4fffd",
+          "organization": {
+            "id": "b537b54f-ec3d-452b-a20d-fc99f90a351a",
+            "name": "ABC Builders",
+            "orgHandle": "abcbuilders",
+            "depth": 1
+          }
+        }
+      },
+      "tenant": {
+        "id": "12402",
+        "name": "{{tenant_domain}}"
+      },
+      "organization": {
+        "id": "10084a8d-113f-4211-a0d5-efe36b082211",
+        "name": "myorg",
+        "orgHandle": "{{tenant_domain}}",
+        "depth": 0
+      },
+      "action": "USER_UNSHARE"
+    }
+  }
+}
+```
+
+The <code>events</code> object contains the actual event data for a user being unshared, identified by the URI <code>https://schemas.identity.wso2.org/events/user-sharing/event-type/userUnshared</code>. This URI signifies a successful user unsharing event.
+
+The table below explains each property in the event data.
+
+<table>
+<thead>
+<tr class="header">
+<th>Property</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>user</td>
+<td>
+<p>Contains details about the unshared user, in the organization the user belongs to, including:</p>
+<ul>
+<li><strong>id</strong>: Unique identifier of the user</li>
+<li><strong>claims</strong>: Claims of the user, such as the username and the email address</li>
+<li><strong>organization</strong>: The organization the user belongs to</li>
+<li><strong>ref</strong>: SCIM2 API reference URL for the user</li>
+<li><strong>sharedUserProfile</strong>: The profile of the user that got removed from the organization the user is unshared from</li>
+</ul>
+</td>
+</tr>
+<tr class="even">
+<td>user.sharedUserProfile</td>
+<td>
+<p>Contains details about the removed profile of the user, including:</p>
+<ul>
+<li><strong>id</strong>: Unique identifier the user profile held in that organization</li>
+<li><strong>organization</strong>: The organization the user gets unshared from</li>
+</ul>
+</td>
+</tr>
+<tr class="odd">
+<td>tenant</td>
+<td><p>Represents the root organization (tenant) under which the user gets unshared.</p></td>
+</tr>
+<tr class="even">
+<td>organization</td>
+<td><p>Represents the organization the user belongs to, which receives the event.</p></td>
+</tr>
+<tr class="odd">
+<td>initiatorType</td>
+<td><p>Indicates whether an administrator or application initiated the user unsharing.</p></td>
+</tr>
+<tr class="even">
+<td>initiatorIpAddress</td>
+<td><p>Indicates the IP address of the initiator that triggered the event.</p></td>
+</tr>
+<tr class="odd">
+<td>action</td>
+<td><p>Indicates the flow that triggered the event. See <a href="#initiatortype-and-action-properties-for-user-sharing-events">initiatorType and action properties for user sharing events</a> for the possible values.</p></td>
+</tr>
+</tbody>
+</table>
+
+### <code>initiatorType</code> and <code>action</code> properties for user sharing events
+
+The initiatorType and the action property together show which flow triggered a user sharing event.
+
+The table below explains how these properties differ based on each flow.
+
+<table>
+<thead>
+<tr class="header">
+<th>Webhook event</th>
+<th>Flow</th>
+<th>Value of <code>initiatorType</code></th>
+<th>Value of <code>action</code></th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td rowspan="3">User shared</td>
+<td>Admin initiated user sharing</td>
+<td>ADMIN</td>
+<td>USER_SHARE</td>
+<td><p>Occurs when an administrator shares a user with selected organizations or with all organizations via the console or the user sharing API.</p></td>
+</tr>
+<tr class="even">
+<td>Application initiated user sharing</td>
+<td>APPLICATION</td>
+<td>USER_SHARE</td>
+<td><p>Occurs when an application with appropriate permissions shares a user with selected organizations or with all organizations via the user sharing API.</p></td>
+</tr>
+<tr class="odd">
+<td>User sharing with a new organization</td>
+<td>ADMIN or APPLICATION</td>
+<td>ORGANIZATION_CREATE</td>
+<td><p>Occurs when an organization gets created, and a user is shared with it because the user's sharing policy includes future organizations. The <code>initiatorType</code> reflects who created the organization.</p></td>
+</tr>
+<tr class="even">
+<td rowspan="3">User unshared</td>
+<td>Admin initiated user unsharing</td>
+<td>ADMIN</td>
+<td>USER_UNSHARE</td>
+<td><p>Occurs when an administrator unshares a user from selected organizations or from all organizations via the console or the user sharing API.</p></td>
+</tr>
+<tr class="odd">
+<td>Application initiated user unsharing</td>
+<td>APPLICATION</td>
+<td>USER_UNSHARE</td>
+<td><p>Occurs when an application with appropriate permissions unshares a user from selected organizations or from all organizations via the user sharing API.</p></td>
+</tr>
+<tr class="even">
+<td>User deletion</td>
+<td>ADMIN or APPLICATION</td>
+<td>USER_ACCOUNT_DELETE</td>
+<td><p>Occurs when a user who is shared with other organizations gets deleted. Deleting the user unshares the user from every organization the user was shared with, so {{product_name}} dispatches the event once for each of those organizations.</p></td>
+</tr>
+</tbody>
+</table>
+
+{% endif %}
