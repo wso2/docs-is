@@ -20,6 +20,8 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 1. From the Console, go to **Customer Data** and select **Unification Rules**.
 2. The list shows every rule defined for your organization, ordered by priority, lowest number first. In a child organization, the list holds the rules that the root organization shares, in the root organization's order.
 
+![Unification rules list]({{base_path}}/assets/img/guides/customer-data/unification-rules-list.png){: width="auto" style="display: block; margin: 0;"}
+
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
 === "Console"
@@ -172,8 +174,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 {{ steps }}
 {% endif %}
 
-![Unification rules list]({{base_path}}/assets/img/guides/customer-data/unification-rules-list.png){: width="auto" style="display: block; margin: 0;"}
-
 ---
 
 ## Create a rule
@@ -181,16 +181,20 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 {% set steps %}
 
 <!-- vale WSO2-IAM.TooWordy = NO -->
+
 1. Click **Add Unification Rule**.
 2. Fill in:
     - **Rule Name** — a name that describes the unification criteria, e.g. `Unify on email`. The name cannot be changed after the rule is created.
     - **Attribute** — the profile attribute to match on. Select the scope, **Identity Attributes** or **Trait**, and the attribute (e.g. `emailaddress`).
-    - **How it is matched** — **Exact** matches only the same value. Dates, phone numbers and unique identifiers are put in a standard form first, so `ABC123` and `abc123` match as unique identifiers. Names, email addresses and locations must be identical character for character. Keep **Exact** for identifiers, where a difference means a different person. **Tolerant** also matches typos and spelling variations. It finds duplicates that exact matching misses, and sends more matches for an administrator to confirm.
-    - **What this attribute holds** — the kind of value the attribute carries: **Email address**, **Phone number**, **Name**, **Unique identifier**, **Date (e.g. date of birth)**, **Location / address** or **Other**. This decides how values are compared and how much a match counts. **Unique identifier** and **Date (e.g. date of birth)** are offered only with **Exact**. See [what the attribute holds]({{base_path}}/guides/customer-data/concepts/unification-rules#what-the-attribute-holds).
+    - **How it is matched** — **Exact** matches only the same value. **Tolerant** also matches typos and spelling variations, and sends more matches for review. Keep **Exact** for identifiers. See [Rule structure]({{base_path}}/guides/customer-data/concepts/unification-rules#rule-structure).
+    - **What this attribute holds** — the kind of value, such as **Email address** or **Name**. It decides how values are compared and how much a match counts. See [What the attribute holds]({{base_path}}/guides/customer-data/concepts/unification-rules#what-the-attribute-holds).
     - **Priority** — lower numbers mean higher priority. Rules with higher priority are evaluated first. Each rule needs a priority number that no other rule uses.
     - **Enable this rule immediately** — select this option to apply the rule when you create it.
 3. Click **Create Rule**.
+
 <!-- vale WSO2-IAM.TooWordy = YES -->
+
+![Unification Rules]({{base_path}}/assets/img/guides/customer-data/unification-rules.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
@@ -286,8 +290,6 @@ The rule name and the attribute can't change after you create the rule.
 !!! note
     In {{ product_name }}, **Tolerant** matching is available only when the {{ cd_name }} deployment turns it on. The `deployment.yaml` shipped with the {{ cd_name }} turns it on, and a `deployment.yaml` without the setting keeps it off. While tolerant matching is off, tolerant rules cannot be created and existing ones are evaluated as **Exact**. Any change to an existing **Tolerant** rule is also refused with a `400`, even turning the rule off or changing its priority, unless the same API request sets `"unification_method": "deterministic"`. See [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching).
 {% endif %}
-
-![Unification Rules]({{base_path}}/assets/img/guides/customer-data/unification-rules.png){: width="auto" style="display: block; margin: 0;"}
 
 ---
 

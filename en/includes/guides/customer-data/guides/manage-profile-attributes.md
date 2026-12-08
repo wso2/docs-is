@@ -19,6 +19,8 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 1. From the Console, go to **Customer Data** and select **Profile Attributes**.
 2. The list shows every attribute defined for your organization, each tagged with its scope.
 
+![Profile Attribute View]({{base_path}}/assets/img/guides/customer-data/profile-attribute-view.png){: width="auto" style="display: block; margin: 0;"}
+
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
 === "Console"
@@ -195,8 +197,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 
 Attributes sourced from {{ product_name }} claims appear in the **Identity Attributes** section and are managed by the system. They are read-only here, so you can't add, edit, or delete them from **Profile Attributes**.
 
-![Profile Attribute View]({{base_path}}/assets/img/guides/customer-data/profile-attribute-view.png){: width="auto" style="display: block; margin: 0;"}
-
 ---
 
 ## Add an attribute
@@ -213,6 +213,8 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
     - **Allow Multiple Values for this attribute** — select this option if the attribute can have multiple values. Select it with the **Combine** merge strategy to keep the values of both profiles.
     - **Merge Strategy** — **Overwrite** or **Combine**. Determines how the values of the attribute from different profiles are merged when the profiles are unified. Choose **Combine** for attributes where both pre- and post-merge values should be kept (e.g. interest tags).
 4. Click **Finish**.
+
+![Scopes]({{base_path}}/assets/img/guides/customer-data/scopes.gif){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
@@ -369,8 +371,6 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
 {% else %}
 {{ steps }}
 {% endif %}
-
-![Scopes]({{base_path}}/assets/img/guides/customer-data/scopes.gif){: width="auto" style="display: block; margin: 0;"}
 
 ---
 
