@@ -28,14 +28,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/get-sta
 
 For exact filtering, similarity search, returned attributes, and pagination, see [Search profiles]({{base_path}}/guides/customer-data/profiles/search-profiles/).
 
-- <span id="search-by-exact-values"></span>[Search by exact values]({{base_path}}/guides/customer-data/profiles/search-profiles/#search-by-exact-values)
-- <span id="filter-on-complex-attributes-and-application-data"></span>[Filter on complex attributes and application data]({{base_path}}/guides/customer-data/profiles/search-profiles/#filter-on-complex-attributes-and-application-data)
-- <span id="search-by-similarity"></span>[Search by similarity]({{base_path}}/guides/customer-data/profiles/search-profiles/#search-by-similarity)
-- <span id="combine-similarity-and-exact-values"></span>[Combine similarity and exact values]({{base_path}}/guides/customer-data/profiles/search-profiles/#combine-similarity-and-exact-values)
-- <span id="choose-what-is-returned"></span>[Choose what is returned]({{base_path}}/guides/customer-data/profiles/search-profiles/#choose-what-is-returned)
-- <span id="results-filtered-by-consent"></span>[Results filtered by consent]({{base_path}}/guides/customer-data/profiles/search-profiles/#results-filtered-by-consent)
-- <span id="page-through-results"></span>[Page through results]({{base_path}}/guides/customer-data/profiles/search-profiles/#page-through-results)
-
 ## View a profile
 
 {% set steps %}

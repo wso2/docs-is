@@ -23,15 +23,6 @@ These guides show common patterns for integrating with the {{ cd_name }} from yo
 
 ---
 
-## Related tasks
-
-- <span id="get-an-access-token"></span>[Get an access token]({{base_path}}/guides/customer-data/get-started/set-up-api-access/#get-an-access-token)
-- <span id="set-up-the-application"></span>[Set up the application]({{base_path}}/guides/customer-data/get-started/set-up-api-access/#set-up-the-application)
-- <span id="request-the-token"></span>[Request the token]({{base_path}}/guides/customer-data/get-started/set-up-api-access/#get-an-access-token)
-- <span id="api-resources-and-scopes"></span>[API resources and scopes]({{base_path}}/references/customer-data/api-resources-and-scopes/)
-- <span id="link-profiles-to-users"></span>[Link profiles to users]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/)
-- <span id="read-and-delete-a-profile"></span>[View a profile]({{base_path}}/guides/customer-data/profiles/manage-profiles/#view-a-profile) or [delete a profile]({{base_path}}/guides/customer-data/profiles/manage-profiles/#delete-a-profile)
-
 ## Use cases
 
 | Read | Use this when |

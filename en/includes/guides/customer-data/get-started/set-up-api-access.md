@@ -166,8 +166,6 @@ A token works only under the path of the organization that {{ product_name }} is
 
 Authorize only the resources and scopes that each task needs. See [API resources and scopes]({{base_path}}/references/customer-data/api-resources-and-scopes/).
 
-<span id="scopes-of-child-organizations"></span>
-
 For child-organization operations, see [Scopes of child organizations]({{base_path}}/references/customer-data/api-resources-and-scopes/#scopes-of-child-organizations).
 
 ## Related

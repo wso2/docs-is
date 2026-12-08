@@ -1,9 +1,6 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
 {% set cd_name = "Customer Data Directory" %}
 
-<span id="set-up-child-organizations"></span>
-<span id="customer-data-in-organizations"></span>
-
 # Configure CDD access for child organizations
 
 With [organizations]({{base_path}}/guides/organization-management/), a root organization serves business customers or partners through child organizations. The Customer Data Directory (CDD) gives each child organization its own profiles. The root organization decides which child organizations use CDD and which profile attributes and unification rules they work with. For what a child organization inherits and how its data is kept apart, see [Organizations]({{base_path}}/guides/customer-data/concepts/organizations).
@@ -346,10 +343,6 @@ The organization access lists the child organizations that can use CDD. Until yo
 
 Share attributes and rules after configuring organization access. See [Share profile attributes and unification rules]({{base_path}}/guides/customer-data/administration/share-profile-attributes-and-rules/).
 
-- <span id="share-profile-attributes"></span>[Share profile attributes]({{base_path}}/guides/customer-data/administration/share-profile-attributes-and-rules/#share-profile-attributes)
-- <span id="share-unification-rules"></span>[Share unification rules]({{base_path}}/guides/customer-data/administration/share-profile-attributes-and-rules/#share-unification-rules)
-- <span id="stop-sharing"></span>[Stop sharing]({{base_path}}/guides/customer-data/administration/share-profile-attributes-and-rules/#stop-sharing)
-
 ## Use CDD in a child organization
 
 Administrators of a child organization [switch to it]({{base_path}}/guides/organization-management/manage-organizations/#switch-to-an-organization) in the Console and go to **Customer Data**. They manage its profiles and review tasks there. Shared profile attributes and unification rules are labelled **Shared**, and identity attributes **Inherited**. They cannot change them.
@@ -363,9 +356,6 @@ Applications and administrators of a child organization call CDD under the path 
 They use an access token issued for the child organization, with the `internal_org_cds_*` scopes that their operations need. See [Get an access token for a child organization]({{base_path}}/guides/customer-data/get-started/set-up-api-access/#get-an-access-token-for-a-child-organization).
 
 ## Related
-
-- <span id="what-a-child-organization-inherits"></span>[What a child organization inherits]({{base_path}}/guides/customer-data/concepts/organizations/#what-a-child-organization-inherits)
-- <span id="get-an-access-token-for-a-child-organization"></span>[Get an access token for a child organization]({{base_path}}/guides/customer-data/get-started/set-up-api-access/#get-an-access-token-for-a-child-organization)
 
 - [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes)
 - [Profile unification]({{base_path}}/guides/customer-data/concepts/profile-unification)

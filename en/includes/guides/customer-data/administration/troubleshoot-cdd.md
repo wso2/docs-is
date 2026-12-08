@@ -1,9 +1,5 @@
 {% if product_name == "WSO2 Identity Server" %}
 
-<span id="debug-cdd"></span>
-<span id="debug-the-customer-data-directory"></span>
-<span id="debug-customer-data-directory"></span>
-
 # Troubleshoot CDD
 
 When the Customer Data Directory (CDD) does not behave as you expect, start with its logs. If the logs do not explain the behavior, run CDD under a debugger and step through its code.

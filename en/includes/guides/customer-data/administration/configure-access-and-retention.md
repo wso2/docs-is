@@ -1,8 +1,6 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
 {% set cd_name = "Customer Data Directory" %}
 
-<span id="configure-customer-data-directory-settings"></span>
-
 # Configure application access and profile retention
 
 Configure which browser origins can call the {{ cd_name }} (CDD), which applications read full profiles, and how long temporary profiles are kept. These settings are on the **Settings** page of **Customer Data** in the Console. The **Profile unification** section of the same page is described in [Configure matching confidence]({{base_path}}/guides/customer-data/profile-unification/configure-matching-confidence).

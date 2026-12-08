@@ -1,8 +1,6 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
 {% set cd_name = "Customer Data Directory" %}
 
-<span id="detect-returning-patients-at-intake"></span>
-
 # Match profiles with similar details
 
 This use case checks whether a patient already has a profile before a clinic creates a new one, when the patient books without signing in.

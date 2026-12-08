@@ -1,8 +1,6 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
 {% set cd_name = "Customer Data Directory" %}
 
-<span id="manage-consent"></span>
-
 # Manage consent categories
 
 Define consent categories for your organization, then [record profile consent and read permitted attributes]({{base_path}}/guides/customer-data/profiles/record-and-use-profile-consent/). Consent decides which profile attributes an application can read. For how consent works, see [Consent]({{base_path}}/guides/customer-data/concepts/consent).
@@ -242,14 +240,6 @@ To get one category, call `GET /consent-categories/<category_id>`. It returns th
         ```
 
 A successful request returns `204` with no body. The {{ cd_name }} also deletes the consent records of every profile for the category. The request needs the `internal_cds_consent_category_delete` scope. You can't delete the Identity Data category.
-
-## Record and use profile consent
-
-Profile consent operations are documented in [Record and use profile consent]({{base_path}}/guides/customer-data/profiles/record-and-use-profile-consent/).
-
-- <span id="record-the-consent-of-a-profile"></span>[Record the consent of a profile]({{base_path}}/guides/customer-data/profiles/record-and-use-profile-consent/#record-the-consent-of-a-profile)
-- <span id="view-the-consent-of-a-profile"></span>[View the consent of a profile]({{base_path}}/guides/customer-data/profiles/record-and-use-profile-consent/#view-the-consent-of-a-profile)
-- <span id="read-a-profile-through-a-consent-category"></span>[Read a profile through a consent category]({{base_path}}/guides/customer-data/profiles/record-and-use-profile-consent/#read-a-profile-through-a-consent-category)
 
 ## Related
 

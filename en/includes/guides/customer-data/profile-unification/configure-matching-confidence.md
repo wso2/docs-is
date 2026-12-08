@@ -192,10 +192,6 @@ When **Automatically unify exact-rule matches** is selected, exact-rule matches 
 
 The **Settings** page also holds the allowed origins, the applications with full profile access, and the temporary profile retention. See [Configure application access and profile retention]({{base_path}}/guides/customer-data/administration/configure-access-and-retention).
 
-<span id="why-a-match-above-the-threshold-can-go-to-review"></span>
-
-For the reasons a high-scoring match can require review, see [Why a high-scoring match can go to review]({{base_path}}/guides/customer-data/concepts/profile-unification/#why-a-high-scoring-match-can-go-to-review).
-
 ## Related
 
 - [Profile unification]({{base_path}}/guides/customer-data/concepts/profile-unification) — how a match score is arrived at.

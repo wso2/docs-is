@@ -75,8 +75,6 @@ When two profiles are unified, the merge strategy for each attribute decides whi
 | `overwrite` | The incoming profile's value replaces the existing one. An empty incoming value keeps the existing one. |
 | `combine` | For a multi-valued attribute, the values of both profiles are combined into one array. Duplicate values are dropped, except in `complex` attributes. Multi-valued `date` and `epoch` attributes are not combined. The incoming value replaces the existing one. For a single-valued `complex` attribute, the two objects are merged field by field. For any other single-valued attribute, the incoming value replaces the existing one. |
 
-<span id="what-happens-when-you-change-merge_strategy"></span>
-
 ### Change a merge strategy
 
 A new `merge_strategy` applies only to merges that happen after you change it. Profiles that were merged before keep their values, and are not merged again.

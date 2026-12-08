@@ -14,8 +14,6 @@ The {{ cd_name }} is disabled by default. Enable it for your organization from t
 !!! note
     Only a root organization can enable the {{ cd_name }}. A child organization uses the {{ cd_name }} when the root organization includes the child organization in **Organization Access Settings**. See [Configure CDD access for child organizations]({{base_path}}/guides/customer-data/administration/configure-child-organization-access/#choose-the-child-organizations-that-use-cdd).
 
-<span id="enable-customer-data-service"></span>
-
 ## Enable {{ cd_lower }}
 
 1. On the Console, go to **Customer Data** in the left navigation pane.
@@ -26,8 +24,6 @@ Once enabled, the page shows the profiles collected for your organization, along
 When you enable the {{ cd_name }} for the first time, the service imports the attributes of your organization from {{ product_name }} as [identity attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes), and creates the mandatory **Identity Data** consent category.
 
 ![Enable {{ cd_name }}]({{base_path}}/assets/img/guides/customer-data/enable-cdd-toggle.png){: width="auto" style="display: block; margin: 0;"}
-
-<span id="disable-customer-data-service"></span>
 
 ## Disable {{ cd_lower }}
 

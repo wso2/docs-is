@@ -480,10 +480,6 @@ The attribute leaves the profile schema right away. The values that profiles hol
 
 ---
 
-<span id="what-happens-when-you-change-merge_strategy"></span>
-
-For merge-strategy changes, see [Change a merge strategy]({{base_path}}/guides/customer-data/concepts/profile-attributes/#change-a-merge-strategy).
-
 ## Related
 
 - [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes) — concepts and field reference.

@@ -99,8 +99,6 @@ By default:
 
 To change these settings, see [Configure matching confidence]({{base_path}}/guides/customer-data/profile-unification/configure-matching-confidence). To decide on the pairs sent for review, see [Review profile matches]({{base_path}}/guides/customer-data/profile-unification/review-profile-matches).
 
-<span id="why-a-match-above-the-threshold-can-go-to-review"></span>
-
 ### Why a high-scoring match can go to review
 
 A match that reaches the automatic unification threshold is still sent for review when the other rules give a reason to doubt it:
