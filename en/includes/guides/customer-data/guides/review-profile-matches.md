@@ -20,6 +20,12 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 3. Expand a row to see the evidence — the attributes each rule compared, the values held by both profiles, and what each scored.
 4. Choose **Merge** or **Reject**.
 
+{% if product_name == "WSO2 Identity Server" %}
+![Review tasks with the attribute comparison expanded]({{base_path}}/assets/img/guides/customer-data/review-tasks.png){: width="auto" style="display: block; margin: 0;"}
+{% else %}
+<!-- Placeholder: add the Asgardeo screenshot assets/img/guides/customer-data/review-tasks.png -->
+{% endif %}
+
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
 === "Console"

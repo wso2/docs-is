@@ -14,6 +14,12 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 
 Manage these settings from the **Customer Data** page in the Console, under **Settings** → **Profile unification**. Select **Update** to save your changes.
 
+{% if product_name == "WSO2 Identity Server" %}
+![Profile unification settings]({{base_path}}/assets/img/guides/customer-data/matching-confidence.png){: width="auto" style="display: block; margin: 0;"}
+{% else %}
+<!-- Placeholder: add the Asgardeo screenshot assets/img/guides/customer-data/matching-confidence.png -->
+{% endif %}
+
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
 === "Console"
