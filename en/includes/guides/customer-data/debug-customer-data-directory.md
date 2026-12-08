@@ -1,8 +1,27 @@
 {% if product_name == "WSO2 Identity Server" %}
 
-# Debug the Customer Data Directory
+# Debug CDD
 
 When the Customer Data Directory (CDD) does not behave as you expect, start with its logs. If the logs do not explain the behavior, run CDD under a debugger and step through its code.
+
+## Find the logs
+
+The shipped configuration writes all logs to the console where you started CDD. To also write them to files, set `log.outputs.file.enabled` to `true` in `<CDD_HOME>/repository/conf/deployment.yaml`, and restart CDD:
+
+```yaml
+log:
+  outputs:
+    file:
+      enabled: true
+```
+
+CDD then writes these files. They are in `<CDD_HOME>/repository/logs`.
+
+| File | Content |
+| --- | --- |
+| `cdd.log` | The application log: what the server and its workers do. |
+| `http_access.log` | The access log: one record for each HTTP request. |
+| `audit.log` | The audit log: who changed which resource, and with what outcome. |
 
 ## Log at DEBUG level
 
@@ -12,11 +31,13 @@ Start CDD with `--debug` to log at `DEBUG` level until the next restart.
 bin/start.sh --debug        # bin\start.bat --debug on Windows
 ```
 
+To change the level for every start, set the `LOG_LEVEL` environment variable to `DEBUG`, `INFO`, `WARN`, or `ERROR` before you start CDD. Without it, CDD logs at `INFO` level. The level applies to the application log only. The shipped `deployment.yaml` reads the level from this variable with `log.app.level: "${LOG_LEVEL}"`. If you replace that value with a fixed level, `--debug` no longer changes the level.
+
 To follow one request through the logs, send it with an `X-Correlation-ID` header. CDD also accepts `X-Request-ID`. An ID can be up to 64 letters, digits, `.`, `_`, or `-`. For a request without a valid ID, CDD generates one.
 
-CDD returns the ID in the `X-Correlation-ID` response header, and writes it as `correlation_id` on the request's access log record and on the audit records of any changes the request makes.
+CDD returns the ID in the `X-Correlation-ID` response header. It also writes the ID as `correlation_id` on the request's access log record and on the audit records of any changes the request makes.
 
-For a call that the {{ product_name }} Console makes to CDD, open the browser's developer tools, find the call in the **Network** tab, and search the CDD logs for its `X-Correlation-ID` response header.
+For a call that the {{ product_name }} Console makes to CDD, find the call in the **Network** tab of the browser's developer tools. Then search the CDD logs for its `X-Correlation-ID` response header.
 
 ## Run CDD under a debugger
 
@@ -33,7 +54,7 @@ Start CDD with `--debug` and a port. CDD then also runs under [Delve](https://gi
     ```bash
     git clone https://github.com/wso2/identity-customer-data-service.git
     cd identity-customer-data-service
-    git checkout v<version>     # the version in the pack's version.txt
+    git checkout <version>      # the value in the pack's version.txt, for example v1.0.0-RC1
     ```
 
 - Install VS Code with the Go extension, or GoLand.
@@ -55,7 +76,7 @@ CDD then logs at `DEBUG` level, and Delve listens on `127.0.0.1:2345`. CDD start
     - **No access to the Go module proxy:** set `GOPROXY` to a Go module proxy that your network allows, such as your organization's, and start CDD again.
     - **No Go:** install Delve from a package manager, for example `brew install delve` on macOS, and start CDD again.
 
-    CDD uses a Delve that is on the `PATH`, or in Go's bin directory (`~/go/bin` by default), where `go install` puts it.
+    CDD looks for Delve on the `PATH` first, then in `<CDD_HOME>/tools`. When Go is installed, it also looks in Go's bin directory (`~/go/bin` by default), where `go install` puts it.
 
 ### Attach a debugger
 
