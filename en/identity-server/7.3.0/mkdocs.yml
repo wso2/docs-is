@@ -794,7 +794,6 @@ nav:
           - Unify anonymous and registered profiles: guides/customer-data/use-cases/self-registration.md
           - Accumulate data across multiple devices: guides/customer-data/use-cases/cross-device.md
           - Stitch user profiles across websites: guides/customer-data/use-cases/lead-stitching.md
-          - Detect returning patients at intake: guides/customer-data/use-cases/returning-patients.md
       - Account configurations:
         - Account configurations: guides/account-configurations/index.md
         - Login security:
@@ -1074,9 +1073,6 @@ nav:
         - Maintenance and troubleshooting in Production:
           - Backup and Recovery Recommendations: deploy/backup-and-recovery-recommendations.md
           - Troubleshoot in Production Environments: deploy/monitor/troubleshoot-in-production-environments.md
-        - Customer Data Directory:
-          - Deployment guide: deploy/customer-data-directory/deployment-guide.md
-          - Security guide: deploy/customer-data-directory/security-guide.md
       - Compliance:
           - Compliance: deploy/compliance/index.md
           - GDPR: deploy/compliance/gdpr.md

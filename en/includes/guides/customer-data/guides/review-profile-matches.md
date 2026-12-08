@@ -192,7 +192,7 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 {% endif %}
 
 | Action | Effect |
-|---|---|
+| --- | --- |
 | **Merge** | The two profiles are unified, exactly as an automatic unification would. Any other pending task naming either profile is cancelled, since one of them no longer exists on its own. |
 | **Reject** | The pair is recorded as two different people. |
 

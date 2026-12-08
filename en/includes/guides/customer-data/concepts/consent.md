@@ -14,7 +14,7 @@ Consent applies to reads only. It doesn't decide which applications can create o
 A **consent category** groups profile attributes that a user agrees to share for one purpose, such as marketing or analytics. Your organization defines its consent categories, and each profile records whether it consented to each of them.
 
 | Field | Required | Description |
-|---|---|---|
+| --- | --- | --- |
 | `category_name` | yes | A name for the category, unique in the organization. Up to 255 characters. |
 | `purpose` | yes | What the data is used for: `profiling`, `personalization`, or `destination`. |
 | `destinations` | no | The names of the places that the data goes to, for your own reference. |
@@ -57,7 +57,7 @@ A profile consents to a whole category or not at all. It can't consent to some a
 
 ---
 
-## The Identity Data category
+## The identity data category
 
 When you [enable the {{ cd_name }}]({{base_path}}/guides/customer-data/enable-customer-data-directory), it creates a mandatory consent category named **Identity Data**. It covers every identity attribute of your organization. When an identity attribute is added or removed in {{ product_name }}, the category follows, without any action from you.
 
@@ -76,7 +76,7 @@ The Identity Data category:
 Each profile has one consent record for each category that it consented to or withdrew from:
 
 | Field | Description |
-|---|---|
+| --- | --- |
 | `category_identifier` | The ID of the consent category. |
 | `is_consented` | `true` if the profile consented, `false` if it withdrew its consent. |
 | `consented_at` | When the record was last set. The {{ cd_name }} sets it to the current time when you leave it out. |
@@ -115,14 +115,14 @@ An application that your organization lists in its `system_applications` setting
 Your organization defines two categories besides Identity Data:
 
 | Category | Attributes |
-|---|---|
+| --- | --- |
 | Marketing | `traits.age`, and `application_data.purchases` of the CRM application |
 | Analytics | `traits.last_login` |
 
 A profile consented to Marketing and withdrew from Analytics. The CRM application reads the profile:
 
 | `consentCategoryId` | The response holds |
-|---|---|
+| --- | --- |
 | none | The identity attributes |
 | Marketing | The identity attributes, `traits.age`, and the CRM application's `purchases` |
 | Analytics | The identity attributes |

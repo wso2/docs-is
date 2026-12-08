@@ -273,7 +273,7 @@ As the user signs in on each device, every one of their temporary profiles gains
 ![The permanent profile holding activity merged from both devices]({{base_path}}/assets/img/guides/customer-data/permanent-profile-view.png){: width="auto" style="display: block; margin: 0;"}
 
 {% if product_name == "WSO2 Identity Server" %}
-To recognize a returning person who gives their details before signing in, search for profiles with similar values. See [Detect returning patients at intake]({{base_path}}/guides/customer-data/use-cases/returning-patients).
+To recognize a returning person who gives their details before signing in, search for profiles with similar values. See [Search by similarity]({{base_path}}/guides/customer-data/guides/search-profiles/#search-by-similarity).
 {% endif %}
 
 {% endif %}

@@ -226,13 +226,13 @@ The response of an update is filtered by [consent]({{base_path}}/guides/customer
 **4. Link the temporary profile to the new user.** The {{ cd_name }} must know which temporary profile belongs to the new user. Use one of these methods:
 
 | Method | Use it when | What links the profile |
-|---|---|---|
+| --- | --- | --- |
 | [Profile cookie](#link-with-the-profile-cookie) | Your application and the {{ product_name }} sign-in and registration pages use the same parent domain. | {{ product_name }} reads the `cds_profile` cookie when the visitor registers and when the user signs in. |
 | [Link API](#link-from-your-backend) | Your application uses a different domain, or the browser cannot send the cookie to {{ product_name }}. | Your backend calls the link API after the user signs in. |
 
 Choose the method that fits your setup. You can also use the two methods together. If the profile is already linked to the same user, the link API makes no change.
 
-**5. The permanent profile holds the activity.** With the profile cookie, the linked temporary profile becomes the user's permanent profile, which now holds the pre-registration activity. If the user already has a permanent profile, the two profiles share the `user_id` and merge automatically. This is usually the case with the link API, as {{ product_name }} creates a permanent profile for the user at registration.
+**5. The permanent profile holds the activity.** With the profile cookie, the linked temporary profile becomes the user's permanent profile, which now holds the pre-registration activity. If the user already has a permanent profile, the two profiles share the `user_id` and merge automatically. This is the case with the link API when {{ product_name }} has created a permanent profile for the user at registration.
 
 ![The permanent profile holding the pre-registration activity]({{base_path}}/assets/img/guides/customer-data/permanent-profile-view.png){: width="auto" style="display: block; margin: 0;"}
 
@@ -260,7 +260,7 @@ A browser sends a cookie only to the domain for which the cookie is set. Thus, t
     ```
 
     | Attribute | Value |
-    |---|---|
+    | --- | --- |
     | `Domain` | The parent domain of your application and {{ product_name }}, for example `example.com`. |
     | `Path` | `/` |
     | `Secure` | Set it. The browser then sends the cookie only over HTTPS. |

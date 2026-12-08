@@ -25,7 +25,7 @@ With [organizations]({{base_path}}/guides/organization-management/), a root orga
 A child organization keeps its own profiles and review tasks. Everything else comes from the root organization, and is read-only in the child organization.
 
 | | In a child organization |
-|---|---|
+| --- | --- |
 | Profiles | Its own. A child organization's profiles are unified only with each other, never with the profiles of the root organization or of another child organization. |
 | Review tasks | Its own. An administrator of the child organization reviews its matches. |
 | Enablement | Follows the root organization. CDD is on in a child organization when the root organization has it on and the [organization access](#choose-the-child-organizations-that-use-cdd) includes the child organization. |
@@ -41,7 +41,7 @@ A child organization that is disabled or deleted in {{ product_name }} can no lo
 
 ## Set up organizations
 
-The root organization sets up its child organizations in the {{ product_name }} Console{% if product_name == "WSO2 Identity Server" %}, or through the [CDD API]({{base_path}}/apis/customer-data-directory-rest-api/) with an [access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) of the root organization. The token's M2M application must be authorized for the **Customer Data Service organization management API**, and for the **Customer Data Service profile schema attribute management API** and the **Customer Data Service profile unification rule management API** to share attributes and rules. Each request names the scope that it needs{% endif %}.
+The root organization sets up its child organizations in the {{ product_name }} Console{% if product_name == "WSO2 Identity Server" %}, or through the [CDD API]({{base_path}}/apis/customer-data-directory-rest-api/) with an [access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) of the root organization. The token's M2M application must be authorized for the **Customer Data Service organization management API**. To share attributes and rules, it also needs the **Customer Data Service profile schema attribute management API** and the **Customer Data Service profile unification rule management API**. Each request names the scope that it needs{% endif %}.
 
 ### Sync the organization tree
 
@@ -224,7 +224,7 @@ The organization access lists the child organizations that can use CDD. Until yo
     `child_orgs` decides which child organizations a policy reaches. Organization access, attribute sharing and rule sharing all use it.
 
     | `mode` | `reach` | Reaches |
-    |---|---|---|
+    | --- | --- | --- |
     | `all` | | Every child organization, including those created later. Leave `orgs` out. |
     | `selected` | `org` | The listed organization only. |
     | `selected` | `subtree` | The listed organization and every organization below it, including those created later. |
@@ -737,7 +737,7 @@ Applications and administrators of a child organization call CDD under the path 
 They use an access token issued for the child organization. See [Get an access token for a child organization](#get-an-access-token-for-a-child-organization). Each operation needs the `internal_org_cds_*` scope that matches it:
 
 | Scope | Allows |
-|---|---|
+| --- | --- |
 | `internal_org_cds_profile_view`, `internal_org_cds_profile_create`, `internal_org_cds_profile_update`, `internal_org_cds_profile_delete` | Reading and managing the child organization's profiles. |
 | `internal_org_cds_profile_link` | Linking an anonymous profile to a user. |
 | `internal_org_cds_profile_consent_view`, `internal_org_cds_profile_consent_update` | Reading and updating the consents of the child organization's profiles. |

@@ -40,7 +40,7 @@ A value that more than 100 profiles in the organization share isn't used to find
 
 ## Use a production database
 
-The {{ cd_name }} starts on an inbuilt SQLite database, which isn't recommended for production. Configure a supported database before you go live. See the [deployment guide]({{base_path}}/deploy/customer-data-directory/deployment-guide/).
+The {{ cd_name }} starts on an inbuilt SQLite database, which isn't recommended for production. Configure a supported database before you go live.
 {% endif %}
 
 ## Related

@@ -13,7 +13,7 @@ Together, the set of profile attributes defined for your organization makes up t
 Profile attributes are organized into three scopes:
 
 | Scope | Description |
-|---|---|
+| --- | --- |
 | `identity_attributes` | Attributes sourced from the identity system (e.g. email, phone, name from {{ product_name }} claims) |
 | `traits` | Behavioral or preference data managed by the application (e.g. language, segments) |
 | `application_data` | Per-application attributes, scoped by the application's ID |
@@ -23,7 +23,7 @@ Profile attributes are organized into three scopes:
 ## Attribute fields
 
 | Field | Required | Description |
-|---|---|---|
+| --- | --- | --- |
 | `attribute_name` | yes | Dot-notation path including scope prefix. Up to 255 characters, with at most 4 levels below the scope. |
 | `display_name` | no | Human-readable label. Up to 50 characters: letters, digits, spaces, `.`, `-`, `_`, and `+`. Generated from the attribute name when omitted. |
 | `value_type` | yes | One of the supported data types (see below) |
@@ -39,7 +39,7 @@ Profile attributes are organized into three scopes:
 ## Supported value types
 
 | Type | Description |
-|---|---|
+| --- | --- |
 | `string` | Plain text |
 | `integer` | Whole number |
 | `decimal` | Floating-point number |
@@ -56,7 +56,7 @@ Profile attributes are organized into three scopes:
 Mutability controls whether an attribute value can be changed once set.
 
 | Value | Meaning |
-|---|---|
+| --- | --- |
 | `readWrite` | Can be freely read and updated |
 | `readOnly` | System-managed, cannot be updated by applications (e.g. `meta.created_at`). An attribute that you define as `readOnly` can't be written at all, so it stays empty. |
 | `writeOnly` | Behaves like `readWrite`: values are returned on reads. Don't use it to hide a value. |
@@ -70,7 +70,7 @@ Mutability controls whether an attribute value can be changed once set.
 When two profiles are unified, the merge strategy for each attribute decides which value wins.
 
 | Strategy | Behavior |
-|---|---|
+| --- | --- |
 | `overwrite` | The incoming profile's value replaces the existing one. An empty incoming value keeps the existing one. |
 | `combine` | For a multi-valued attribute, the values of both profiles are combined into one array. Duplicate values are dropped, except in `complex` attributes. Multi-valued `date` and `epoch` attributes are not combined. The incoming value replaces the existing one. For a single-valued `complex` attribute, the two objects are merged field by field. For any other single-valued attribute, the incoming value replaces the existing one. |
 
@@ -81,7 +81,7 @@ When two profiles are unified, the merge strategy for each attribute decides whi
 These attributes are built into every profile and cannot be modified:
 
 | Attribute | Type | Mutability |
-|---|---|---|
+| --- | --- | --- |
 | `profile_id` | `string` | `immutable` |
 | `user_id` | `string` | `writeOnce` |
 | `meta.created_at` | `date_time` | `readOnly` |

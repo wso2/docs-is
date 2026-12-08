@@ -28,7 +28,7 @@ Step 4 matters. While tolerant matching is off, CDD does not index profiles for 
 **Tolerant** is offered for the attribute kinds where a difference can still mean the same person. A rule's kind, set in **What this attribute holds**, decides the comparison.
 
 | Kind | Exact | Tolerant |
-|---|---|---|
+| --- | --- | --- |
 | Name | Identical, character for character. | Ignores case, punctuation and word order, so `Smith, John` matches `John Smith`. Similar spellings score high, and names that sound alike score at least 0.9. |
 | Email address | Identical, character for character. | Ignores case. Treats addresses that reach the same mailbox as identical: a `+tag` before `@`, a trailing dot on the domain, and dots before `@` in Gmail addresses are ignored. Allows typos in the part before `@` and similar domains. The weaker of the two parts decides the score, so the same name at a different company is not a near match. |
 | Phone number | The same number in a standard form. | Reads each number every way it can be written: with or without the country code, with a leading `0`, and with `00` for `+`. `+94 77 123 4567` matches `077 123 4567`. Two numbers either reach the same subscriber or don't, so a phone rule never gives a partial score. |

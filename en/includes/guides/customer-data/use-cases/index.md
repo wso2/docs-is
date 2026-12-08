@@ -50,8 +50,9 @@ The token must also carry the scope that the operation requires. A valid token w
 
 Each Customer Data Service API resource holds the scopes of one part of the {{ cd_name }} API. Each request in the {{ cd_name }} guides names the scope that it needs.
 
+<!-- vale WSO2-IAM.NoInformalAbbreviations = NO -->
 | API resource | Scopes | Used in |
-|---|---|---|
+| --- | --- | --- |
 | **Customer Data Service profile management API** | `internal_cds_profile_view`, `internal_cds_profile_create`, `internal_cds_profile_update`, `internal_cds_profile_delete`, `internal_cds_profile_link`, `internal_cds_profile_consent_view`, `internal_cds_profile_consent_update` | The use cases on this page{% if product_name == "WSO2 Identity Server" %}, [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles){% endif %}, and the consent records of profiles in [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent) |
 | **Customer Data Service profile schema attribute management API** | `internal_cds_profile_schema_view`, `internal_cds_profile_schema_create`, `internal_cds_profile_schema_update`, `internal_cds_profile_schema_delete`, `internal_cds_profile_schema_share_view`, `internal_cds_profile_schema_share_update` | [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes), and sharing attributes in [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations) |
 | **Customer Data Service profile unification rule management API** | `internal_cds_unification_rule_view`, `internal_cds_unification_rule_create`, `internal_cds_unification_rule_update`, `internal_cds_unification_rule_delete`, `internal_cds_unification_rule_share_view`, `internal_cds_unification_rule_share_update` | [Manage unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules), and sharing rules in [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations) |
@@ -59,6 +60,7 @@ Each Customer Data Service API resource holds the scopes of one part of the {{ c
 | **Customer Data Service identity resolution API** | `internal_cds_identity_resolution_view`, `internal_cds_identity_resolution_update` | [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches) |
 | **Customer Data Service consent category management API** | `internal_cds_consent_category_view`, `internal_cds_consent_category_create`, `internal_cds_consent_category_update`, `internal_cds_consent_category_delete` | [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent) |
 | **Customer Data Service organization management API** | `internal_cds_organization_view`, `internal_cds_organization_update` | [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations) |
+<!-- vale WSO2-IAM.NoInformalAbbreviations = YES -->
 
 Use a separate M2M application for administration tasks, such as managing profile attributes, unification rules, consent categories, or settings. Don't give these scopes to the application that your customer-facing backend uses. The API resources whose names end with **(organization)** hold the `internal_org_cds_*` scopes of child organizations. See [Get an access token for a child organization]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations/#get-an-access-token-for-a-child-organization).
 
@@ -112,7 +114,7 @@ To call the {{ cd_name }} for a child organization, get a token for the child or
 A temporary profile has no `user_id`. When the visitor registers or signs in, the temporary profile must be linked to the user. After the link, profiles that share the `user_id` merge into one permanent profile. You can link a profile in two ways:
 
 | Method | How it works | Requirement |
-|---|---|---|
+| --- | --- | --- |
 | **Profile cookie** | Your backend sets the `cds_profile` cookie in the visitor's browser. {{ product_name }} reads the cookie when the visitor registers or signs in, and links the profile. | The browser must send the cookie to {{ product_name }}. Thus, your application and {{ product_name }} must use the same parent domain. You must trust every host under that domain.{% if product == "asgardeo" %} In {{ product_name }}, this needs [custom domains]({{base_path}}/guides/branding/configure-custom-domains/).{% endif %} Your application removes the cookie when the user signs out. |
 | **Link API** | After the user signs in, your backend calls `POST /t/<organization-handle>/cds/api/v1/profiles/link` with the `profile_id` and the user ID. | The `internal_cds_profile_link` scope. No domain requirement. |
 
@@ -217,10 +219,9 @@ A successful request returns `204` with no body. A later request for the profile
 ## Use cases
 
 | Read | Use this when |
-|---|---|
+| --- | --- |
 | [Unify anonymous and registered profiles]({{base_path}}/guides/customer-data/use-cases/self-registration) | A visitor interacts anonymously, then signs up, and their activity is consolidated into the new profile. |
 | [Accumulate data across multiple devices]({{base_path}}/guides/customer-data/use-cases/cross-device) | A user interacts anonymously across multiple devices and then signs in, and their activity is consolidated into a single profile. |
 | [Stitch user profiles across websites]({{base_path}}/guides/customer-data/use-cases/lead-stitching) | A visitor interacts anonymously across multiple applications or domains, and their activity is consolidated into a single profile based on a shared identifier. |
-{% if product_name == "WSO2 Identity Server" %}| [Detect returning patients at intake]({{base_path}}/guides/customer-data/use-cases/returning-patients) | A returning person gives their details without signing in, and a similarity search and the review queue keep their record from being duplicated. |
-{% endif %}
+
 {% endif %}

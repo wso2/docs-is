@@ -23,7 +23,7 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 ## Where to start
 
 | Read | What it covers |
-|---|---|
+| --- | --- |
 | [Enable {{ cd_name }}]({{base_path}}/guides/customer-data/enable-customer-data-directory) | Turn the feature on from the **Customer Data** page. |
 | [Profiles]({{base_path}}/guides/customer-data/concepts/profiles) | The shape of a profile and how anonymous and permanent profiles relate. |
 | [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes) | Attribute types, mutability, and merge strategies. |
@@ -39,7 +39,7 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 {{ product_name }} also has:
 
 | Read | What it covers |
-|---|---|
+| --- | --- |
 | [Debug the {{ cd_name }}]({{base_path}}/guides/customer-data/debug-customer-data-directory) | Find the logs, and run the {{ cd_name }} under a debugger. |
 | [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) | Match profiles despite typos and spelling variations. |
 | [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles) | Find profiles by exact values or by similarity. |

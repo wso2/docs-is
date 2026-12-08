@@ -4,9 +4,11 @@
 
 Configure when matching profiles require administrator review or can be unified automatically. Match scores range from 0 to 1, with higher scores indicating greater similarity.
 
+<!-- vale WSO2-IAM.NoInformalAbbreviations = NO -->
 {% if product_name == "WSO2 Identity Server" %}
 To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application that is authorized for the **Customer Data Service config management API**. Each request on this page names the scope that it needs.
 {% endif %}
+<!-- vale WSO2-IAM.NoInformalAbbreviations = YES -->
 
 {% set steps %}
 
@@ -111,7 +113,7 @@ Manage these settings from the **Customer Data** page in the Console, under **Se
     The response holds every setting of the organization, after the change. In the sample response of `GET /config`, both thresholds are `0`, so the defaults of 1.00 and 0.75 apply.
 
     | Setting | Field |
-    |---|---|
+    | --- | --- |
     | **Always require administrator approval** or **Automatically unify high-confidence matches** | `auto_merge_enabled`: `false` or `true`. |
     | [Automatic unification threshold](#automatic-unification-threshold) | `auto_merge_threshold` |
     | [Automatically unify exact-rule matches](#automatically-unify-exact-rule-matches) | `deterministic_match_decisive` |
@@ -131,7 +133,7 @@ A child organization uses its root organization's settings and can't change them
 Choose one of the following:
 
 | Option | Effect |
-|---|---|
+| --- | --- |
 | **Always require administrator approval** | Matches at or above the review threshold are sent for administrator review instead of being unified. |
 | **Automatically unify high-confidence matches** | Profiles are unified automatically when their match score reaches the configured threshold. |
 
@@ -182,7 +184,7 @@ A bar shows how the score range from 0 to 1 is divided by the current settings, 
 For example, with a review threshold of 0.64 and an automatic unification threshold of 1.00:
 
 | Score | Outcome |
-|---|---|
+| --- | --- |
 | Below 0.64 | No action |
 | 0.64 to below 1.00 | Administrator review |
 | 1.00 | Automatic unification |

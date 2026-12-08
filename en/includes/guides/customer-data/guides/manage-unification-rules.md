@@ -180,6 +180,7 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 
 {% set steps %}
 
+<!-- vale WSO2-IAM.TooWordy = NO -->
 1. Click **Add Unification Rule**.
 2. Fill in:
     - **Rule Name** — a name that describes the unification criteria, e.g. `Unify on email`. The name cannot be changed after the rule is created.
@@ -189,6 +190,7 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
     - **Priority** — lower numbers mean higher priority. Rules with higher priority are evaluated first. Each rule needs a priority number that no other rule uses.
     - **Enable this rule immediately** — select this option to apply the rule when you create it.
 3. Click **Create Rule**.
+<!-- vale WSO2-IAM.TooWordy = YES -->
 
 {% endset %}
 {% if product_name == "WSO2 Identity Server" %}
@@ -251,7 +253,7 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
     A successful request returns `201` with the rule.
 
     | Field | Console |
-    |---|---|
+    | --- | --- |
     | `rule_name` | **Rule Name**. It cannot be changed later. |
     | `property_name` | **Attribute**, written `<scope>.<attribute>`. |
     | `attribute_type` | **What this attribute holds**: `EMAIL`, `PHONE`, `NAME`, `UNIQUE_ID`, `DATE`, `LOCATION`, or for **Other**, `PRIMITIVE_EXACT` with `deterministic` and `FUZZY_STRING` with `fuzzy`. |

@@ -63,7 +63,7 @@ Pass each condition as `filter`, written `<attribute> <operator> <value>`:
         ```
 
 | Operator | Matches |
-|---|---|
+| --- | --- |
 | `eq` | Values equal to the one given. |
 | `co` | Values that contain the one given. |
 | `sw` | Values that start with the one given. |
@@ -277,7 +277,7 @@ A similarity search compares values with the organization's own active [unificat
 Each profile returned carries:
 
 | Field | Description |
-|---|---|
+| --- | --- |
 | `match_score` | How alike the profile and the values are, from 0 to 1. This is the score of the highest-priority rule that agreed. A rule that disagrees doesn't lower it. While [**Automatically unify exact-rule matches**]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#automatically-unify-exact-rule-matches) is selected, which is the default, a profile that meets a rule set to **Exact** scores 1, whatever that rule's priority. |
 | `score_breakdown` | The score of each rule that had something to compare, keyed by the rule's attribute (its `property_name`), such as `identity_attributes.displayName`. |
 
@@ -418,14 +418,14 @@ Each profile in a search result carries `profile_id`, `user_id`, `meta` and `mer
 
 ### Results filtered by consent
 
-A search returns only what the calling application can read when it fetches a single profile. An application listed in the organization's `system_applications` setting gets full profiles. Any other application gets, for each profile, the attributes that the profile consented to share. Without `consentCategoryId`, those attributes are only the identity attributes, which the mandatory consent category covers. Pass the IDs of other consent categories in `consentCategoryId`, repeated or separated by commas. This also applies to the application's own application data: the application gets it only when a category that you pass covers it, and the profile consented to that category.
+A search returns only what the calling application can read when it fetches a single profile. An application listed in the organization's `system_applications` setting gets full profiles. Any other application gets, for each profile, the attributes that the profile consented to share. Without `consentCategoryId`, those attributes are only the identity attributes, which the mandatory consent category covers. Pass the IDs of other consent categories in `consentCategoryId`, repeated or separated by commas. This also applies to the application's own application data. The application gets it only when a category that you pass covers it, and the profile consented to that category.
 
 A condition selects a profile only by a value that the application can read on that profile. The search drops the other profiles from the page, so a page can hold fewer profiles than `page_size` even when `next_cursor` points to more.
 
 ## Page through results
 
 | Parameter | Description |
-|---|---|
+| --- | --- |
 | `page_size` | Profiles per page, 5 by default and 200 at most. A negative value or a value that isn't a number returns a `400` error. |
 | `cursor` | The `next_cursor` or `previous_cursor` of the previous page, to fetch the page after or before it. A cursor that isn't valid returns a `400` error. |
 
