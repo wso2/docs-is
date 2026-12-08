@@ -781,30 +781,42 @@ nav:
         - Approval workflow rules: guides/workflows/workflow-rules.md
         - Workflow requests: guides/workflows/workflow-requests.md
       - Customer Data:
-        - Customer Data: guides/customer-data/index.md
-        - Enable Customer Data Directory: guides/customer-data/enable-customer-data-directory.md
-        - Debug Customer Data Directory: guides/customer-data/debug-customer-data-directory.md
+        - Overview: guides/customer-data/index.md
+        - Get started:
+          - Enable Customer Data Directory: guides/customer-data/get-started/enable-customer-data-directory.md
+          - Set up API access: guides/customer-data/get-started/set-up-api-access.md
         - Concepts:
           - Profiles: guides/customer-data/concepts/profiles.md
           - Profile attributes: guides/customer-data/concepts/profile-attributes.md
-          - Unification rules: guides/customer-data/concepts/unification-rules.md
+          - Profile unification: guides/customer-data/concepts/profile-unification.md
           - Consent: guides/customer-data/concepts/consent.md
-        - Manage:
-          - Manage profile attributes: guides/customer-data/guides/manage-profile-attributes.md
-          - Manage unification rules: guides/customer-data/guides/manage-unification-rules.md
-          - Configure matching confidence: guides/customer-data/guides/configure-matching-confidence.md
-          - Review profile matches: guides/customer-data/guides/review-profile-matches.md
-          - Configure tolerant matching: guides/customer-data/guides/configure-tolerant-matching.md
-          - Search profiles: guides/customer-data/guides/search-profiles.md
-          - Manage consent: guides/customer-data/guides/manage-consent.md
-          - Customer data in organizations: guides/customer-data/guides/customer-data-in-organizations.md
-          - Best practices: guides/customer-data/guides/best-practices.md
+          - Organizations: guides/customer-data/concepts/organizations.md
+        - Define profile data:
+          - Manage profile attributes: guides/customer-data/profile-data/manage-profile-attributes.md
+          - Manage consent categories: guides/customer-data/profile-data/manage-consent-categories.md
+        - Work with profiles:
+          - Manage profiles: guides/customer-data/profiles/manage-profiles.md
+          - Search profiles: guides/customer-data/profiles/search-profiles.md
+          - Link anonymous profiles to users: guides/customer-data/profiles/link-anonymous-profiles-to-users.md
+          - Record and use profile consent: guides/customer-data/profiles/record-and-use-profile-consent.md
+        - Unify profiles:
+          - Manage unification rules: guides/customer-data/profile-unification/manage-unification-rules.md
+          - Configure matching confidence: guides/customer-data/profile-unification/configure-matching-confidence.md
+          - Review profile matches: guides/customer-data/profile-unification/review-profile-matches.md
+        - Manage CDD:
+          - Configure access and retention: guides/customer-data/administration/configure-access-and-retention.md
+          - Configure child organization access: guides/customer-data/administration/configure-child-organization-access.md
+          - Share attributes and unification rules: guides/customer-data/administration/share-profile-attributes-and-rules.md
+          - Troubleshoot CDD: guides/customer-data/administration/troubleshoot-cdd.md
+        - Best practices: guides/customer-data/best-practices.md
         - Use cases:
-          - Use cases: guides/customer-data/use-cases/index.md
-          - Unify anonymous and registered profiles: guides/customer-data/use-cases/self-registration.md
-          - Accumulate data across multiple devices: guides/customer-data/use-cases/cross-device.md
-          - Stitch user profiles across websites: guides/customer-data/use-cases/lead-stitching.md
-          - Match profiles with similar details: guides/customer-data/use-cases/similar-profiles.md
+          - Use-case overview: guides/customer-data/use-cases/index.md
+          - Unify anonymous and registered profiles: guides/customer-data/use-cases/unify-anonymous-and-registered-profiles.md
+          - Accumulate data across multiple devices: guides/customer-data/use-cases/accumulate-data-across-devices.md
+          - Stitch user profiles across websites: guides/customer-data/use-cases/stitch-profiles-across-websites.md
+          - Match profiles with similar details: guides/customer-data/use-cases/match-profiles-with-similar-details.md
+        - Reference:
+          - API resources and scopes: references/customer-data/api-resources-and-scopes.md
       - Account configurations:
         - Account configurations: guides/account-configurations/index.md
         - Login security:
