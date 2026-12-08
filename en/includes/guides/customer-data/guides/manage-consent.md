@@ -5,7 +5,7 @@
 
 Consent decides which profile attributes an application can read. To use it, you define consent categories for your organization, record which categories each profile consented to, and then read profiles through those categories. For how consent works, see [Consent]({{base_path}}/guides/customer-data/concepts/consent).
 
-You manage consent with the [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/). The Console doesn't list consent categories.
+You manage consent with the {% if product_name == "WSO2 Identity Server" %}[{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/){% else %}{{ cd_name }} API{% endif %}. The Console doesn't list consent categories.
 
 The requests need an [access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application. Authorize the **Customer Data Service consent category management API** for managing consent categories, and the **Customer Data Service profile management API** for the consent records and the profiles. Each request on this page names the scope that it needs.
 

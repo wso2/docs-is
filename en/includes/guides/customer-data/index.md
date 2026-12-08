@@ -28,10 +28,14 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 | [Profiles]({{base_path}}/guides/customer-data/concepts/profiles) | The shape of a profile and how anonymous and permanent profiles relate. |
 | [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes) | Attribute types, mutability, and merge strategies. |
 | [Unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules) | When two records get merged into one. |
+| [Consent]({{base_path}}/guides/customer-data/concepts/consent) | Consent categories, and how consent decides which attributes an application reads. |
 | [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes) | Add, edit, and delete the profile attributes of your organization. |
 | [Manage unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules) | Create, reorder, disable, and delete unification rules. |
 | [Configure matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence) | When matching profiles are unified automatically and when they wait for administrator review. |
 | [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches) | Merge or reject the profile pairs that wait for review. |
+| [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent) | Create consent categories, record the consent of a profile, and read profiles through consent. |
+| [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations) | What child organizations inherit, and how to share profile attributes and unification rules with them. |
+| [Best practices]({{base_path}}/guides/customer-data/guides/best-practices) | Which attributes to trust for unification, and how to keep unification safe. |
 | [Use cases]({{base_path}}/guides/customer-data/use-cases/) | Common integration patterns for unifying activity across sessions, devices, and applications. |
 
 {% if product_name == "WSO2 Identity Server" %}
@@ -43,7 +47,6 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 | [Debug the {{ cd_name }}]({{base_path}}/guides/customer-data/debug-customer-data-directory) | Find the logs, and run the {{ cd_name }} under a debugger. |
 | [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) | Match profiles despite typos and spelling variations. |
 | [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles) | Find profiles by exact values or by similarity. |
-| [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations) | What child organizations inherit, and how to share profile attributes and unification rules with them. |
 | [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/) | The API reference. |
 
 {% endif %}

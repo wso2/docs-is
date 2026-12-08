@@ -82,6 +82,10 @@ Make the {{ cd_name }} calls from each application's backend. Every touch point 
         }
         ```
 
+{% if product_name == "WSO2 Identity Server" %}
+To list and decide review tasks from your backend, as in steps 4 and 5, also authorize the **Customer Data Service identity resolution API**. Request its `internal_cds_identity_resolution_view` and `internal_cds_identity_resolution_update` scopes.
+{% endif %}
+
 **2. Create a temporary profile at each touch point.** When an anonymous lead interacts with an application, create a profile for them. The response returns the `profile_id` and the `anonymous_profile_tracker`. Store both values in the session on your server. If you use the [profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie), your backend also sets the `cds_profile` cookie in that browser.
 
 !!! abstract ""

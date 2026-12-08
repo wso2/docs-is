@@ -40,7 +40,7 @@ For example, a category for product engagement:
 }
 ```
 
-You manage consent categories through the [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/). The Console doesn't list them. See [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent).
+You manage consent categories through the {% if product_name == "WSO2 Identity Server" %}[{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/){% else %}{{ cd_name }} API{% endif %}. The Console doesn't list them. See [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent).
 
 ### Attributes of a category
 
@@ -155,6 +155,6 @@ Child organizations use the consent categories of the root organization, and can
 - [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent)
 {% if product_name == "WSO2 Identity Server" %}
 - [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles)
-{% endif %}
 - [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/)
+{% endif %}
 {% endif %}
