@@ -18,7 +18,7 @@ This guide covers installing CDD, connecting it to {{ product_name }}, and plann
 
 CDD listens on two ports:
 
-- **The public port** (`addr`, 8900) serves the CDD APIs that applications call, and the **Customer Data** pages of the Console.
+- **The public port** (`addr`, 8900) serves the CDD APIs that applications and the **Customer Data** pages of the Console call.
 - **The sync port** (`sync.addr`, 8901) serves the sync endpoints. Only {{ product_name }} calls them, to send CDD its users, profile schema, organizations and per-organization credentials. The public port doesn't serve these endpoints.
 
 | From | To | For |
