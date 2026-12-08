@@ -754,9 +754,9 @@ A child organization cannot change settings, create or change profile attributes
 A token for a child organization has the same requirements as a token for the root organization: it must be a JWT, and its audience must include `iam-cds`. See [Get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token). The backend gets the token through the M2M application of the root organization, and exchanges it for a token of the child organization with the [organization switch grant]({{base_path}}/references/grant-types/#organization-switch-grant).
 
 1. In the root organization, [set up the M2M application]({{base_path}}/guides/customer-data/use-cases/#set-up-the-application) to issue JWT access tokens with the `iam-cds` audience.
-2. In the **Protocol** tab of the application, add **Organization Switch** to **Allowed grant types**, and click **Update**.
-3. In the **API Authorization** tab, authorize the Customer Data Service API resources of organizations, whose names end with **(organization)**, for the `internal_org_cds_*` scopes that your backend needs. For example, authorize the **Customer Data Service profile management API (organization)** for `internal_org_cds_profile_view`.
-4. [Share the application]({{base_path}}/guides/organization-management/share-applications/) with the child organizations.
+2. [Share the application]({{base_path}}/guides/organization-management/share-applications/) with the child organizations. The **Organization Switch** grant type is shown only after you share the application.
+3. In the **Protocol** tab of the application, add **Organization Switch** to **Allowed grant types**, and click **Update**.
+4. In the **API Authorization** tab, authorize the Customer Data Service API resources of organizations, whose names end with **(organization)**, for the `internal_org_cds_*` scopes that your backend needs. For example, authorize the **Customer Data Service profile management API (organization)** for `internal_org_cds_profile_view`.
 5. Get a token of the root organization with the client credentials grant. Request the `internal_org_cds_*` scopes that your backend needs.
 
     !!! abstract ""

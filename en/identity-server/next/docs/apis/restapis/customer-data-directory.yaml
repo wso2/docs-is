@@ -10,9 +10,10 @@ info:
     and the scope each operation names. Opaque access tokens are accepted only from the Identity Server
     Console. In a child organization, use the path of the child organization and
     the `internal_org_cds_*` scope of the operation, for example `internal_org_cds_profile_view` for
-    `internal_cds_profile_view`. Only the profile, consent and review task operations and the view
-    operations of the other resources have such a scope. Any other operation returns a 403 in a child
-    organization, and the organization operations return a 400.
+    `internal_cds_profile_view`. Only the profile, consent and review task operations, and the view
+    operations of the other resources except organizations and sharing policies, have such a scope. Any other operation
+    returns a 403 in a child organization. The organization operations, including
+    `GET /organizations/sync-status`, return a 400.
   version: v1
   license:
     name: Apache 2.0
@@ -1710,6 +1711,8 @@ paths:
       summary: Replace the selected child organizations
       description: |
         An update cannot change child_orgs.mode. To change the mode, delete the policy and create a new one.
+        Between the two requests, no child organization can use CDD, and if the create fails, they stay
+        without access. Save the current policy before you delete it, so that you can create it again.
 
         <br><b>Scope required:</b> `internal_cds_organization_update`
       operationId: updateOrganizationAccessPolicy
@@ -2584,16 +2587,17 @@ components:
           format: double
           minimum: 0
           maximum: 1
-          description: Lowest match score that unifies two profiles automatically. The default is 1.0.
+          description: Lowest match score that unifies two profiles automatically. The default is 1.0. A
+            value of 0 sets the default.
         manual_review_threshold:
           type: number
           format: double
           minimum: 0
-          maximum: 1
+          maximum: 0.99
           description: |
             Lowest match score that raises a review task. Greater than 0.3, and at most
-            `auto_merge_threshold` minus 0.01. The default is 0.75. A value outside the limits gives
-            a 400 (`CDS-16002`).
+            `auto_merge_threshold` minus 0.01. The default is 0.75. A value of 0 sets the default. A
+            value outside the limits gives a 400 (`CDS-16002`).
         deterministic_match_decisive:
           type: boolean
         cors_allowed_origins:
@@ -3057,4 +3061,5 @@ components:
       description: |
         A JWT access token issued for the organization of the path, with `iam-cds` in its audience. It
         must carry the scope the operation names. Opaque access tokens are accepted only from the Identity
-        Server Console. Any other token gets a 401 with the CDS-10002 error code.
+        Server Console. A token that isn't such a JWT gets a 401 with the CDS-10002 error code. A valid
+        token without the scope that the operation names gets a 403 with the CDS-10003 error code.

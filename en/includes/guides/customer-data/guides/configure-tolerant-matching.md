@@ -19,7 +19,7 @@ Tolerant matching is turned on or off for the whole Customer Data Directory (CDD
 
 2. Restart the instances.
 3. In each organization, [create the tolerant rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules/#create-a-rule) it needs.
-4. For each rule that was already set to **Tolerant** before you turned tolerant matching on, turn the rule off in the **Unification Rules** list. Wait for CDD to finish removing the rule's index, then turn the rule on again.
+4. For each active rule that was already set to **Tolerant** before you turned tolerant matching on, turn the rule off in the **Unification Rules** list. Wait for CDD to finish removing the rule's index, then turn the rule on again. Leave inactive rules off. CDD indexes a rule's attribute when you turn the rule on.
 
 Step 4 matters. While tolerant matching is off, CDD does not index profiles for it, so a tolerant rule created earlier cannot find the profiles created or changed in the meantime. Turning the rule off and on again reindexes its attribute for the whole organization. CDD applies both changes in the background. If it picks up the two changes in the same run, the attribute keeps its old index and nothing is reindexed. In the CDD log, turning the rule off shows a `Reindexer:` line that contains `1 attributes to remove`. Turning the rule on shows a `Reindexer:` line that ends with `1 to add`, followed by a line that ends with `complete` and the number of profiles indexed.
 
