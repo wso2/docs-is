@@ -1,4 +1,5 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
+{% set cd_name = "Customer Data Directory" %}
 
 # Profile attributes
 
@@ -74,6 +75,14 @@ When two profiles are unified, the merge strategy for each attribute decides whi
 | `overwrite` | The incoming profile's value replaces the existing one. An empty incoming value keeps the existing one. |
 | `combine` | For a multi-valued attribute, the values of both profiles are combined into one array. Duplicate values are dropped, except in `complex` attributes. Multi-valued `date` and `epoch` attributes are not combined. The incoming value replaces the existing one. For a single-valued `complex` attribute, the two objects are merged field by field. For any other single-valued attribute, the incoming value replaces the existing one. |
 
+<span id="what-happens-when-you-change-merge_strategy"></span>
+
+### Change a merge strategy
+
+A new `merge_strategy` applies only to merges that happen after you change it. Profiles that were merged before keep their values, and are not merged again.
+
+If you switch a single-valued attribute to `combine`, also select **Allow Multiple Values for this attribute** to keep the values of both profiles. Without it, a single-valued **Object** attribute merges the sub-attribute values of both profiles into one object. Any other single-valued attribute takes the incoming value, as with `overwrite`.
+
 ---
 
 ## Core attributes
@@ -95,6 +104,8 @@ These attributes are built into every profile and cannot be modified:
 `identity_attributes` mirror the attributes of {{ product_name }}. When an attribute is added, updated, or deleted, the service automatically reconciles its local attribute set so the two stay aligned, no manual action is needed. You cannot add or update identity attributes yourself. The API returns a `400` with the `CDS-13006` error code.
 
 {% if product_name == "WSO2 Identity Server" %}
+If the {{ cd_name }} can't be reached when an attribute changes in {{ product_name }}, the change isn't synced. See [Data sync with {{ product_name }}]({{base_path}}/guides/customer-data/#data-sync-with-wso2-identity-server).
+
 Only local claims mapped to SCIM 2.0 attributes become identity attributes. The account-state claims under `http://wso2.org/claims/identity/`, such as `accountLocked`, are left out unless `idp.include_identity_claims` is `true` in `<CDD_HOME>/repository/conf/deployment.yaml`.
 {% endif %}
 
@@ -104,6 +115,6 @@ After you delete an attribute, the service removes its values from every profile
 
 ## Related
 
-- [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes)
-- [Unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules)
+- [Manage profile attributes]({{base_path}}/guides/customer-data/profile-data/manage-profile-attributes)
+- [Profile unification]({{base_path}}/guides/customer-data/concepts/profile-unification)
 {% endif %}
