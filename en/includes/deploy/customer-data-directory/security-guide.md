@@ -11,7 +11,7 @@ The TLS material is in `<CDD_HOME>/repository/resources/security/`:
 | File | Holds |
 | --- | --- |
 | `server.crt`, `server.key` | The certificate CDD presents, and its private key, in PEM. |
-| `trust_store.pem` | The certificates of {{ product_name }}, or its CA, that CDD trusts when it calls {{ product_name }}. CDD trusts the CA certificates of the operating system as well. |
+| `trust_store.pem` | The certificates of {{ product_name }}, or its CA, that CDD trusts when it calls {{ product_name }} or connects to the message broker. CDD trusts the CA certificates of the operating system as well. |
 | `client_trust_store.pem` | The client certificates the sync port accepts, when it [requires one](#require-a-client-certificate-on-the-sync-port). Never the CA certificates of the operating system. |
 
 !!! warning "Replace the default key pair"
@@ -26,11 +26,20 @@ The TLS material is in `<CDD_HOME>/repository/resources/security/`:
 
 ### Trust CDD in {{ product_name }}
 
-Import the CDD certificate, or the CA that issued it, into the client trust store of {{ product_name }}, and restart {{ product_name }}. If the sync port has a key pair of its own, import that certificate as well.
+Import the CDD certificate, or the CA that issued it, into the client trust store of {{ product_name }}, and restart {{ product_name }}.
 
 ```bash
 keytool -importcert -noprompt -alias cdd \
   -file <CDD_HOME>/repository/resources/security/server.crt \
+  -keystore <IS_HOME>/repository/resources/security/client-truststore.{{content.default_keystore_ext}} \
+  -storetype {{content.default_keystore_type}} -storepass <truststore-password>
+```
+
+If the sync port has a key pair of its own, import its certificate under a different alias:
+
+```bash
+keytool -importcert -noprompt -alias cdd-sync \
+  -file <CDD_HOME>/repository/resources/security/<sync-certificate>.crt \
   -keystore <IS_HOME>/repository/resources/security/client-truststore.{{content.default_keystore_ext}} \
   -storetype {{content.default_keystore_type}} -storepass <truststore-password>
 ```
@@ -87,7 +96,7 @@ A client certificate needs the extended key usage `clientAuth`, or no extended k
     [customer_data_service.client_certificate]
     file_name = "cdd-client.p12"
     type = "PKCS12"
-    password = "<keystore-password>"
+    password = "$env{CDD_CLIENT_KEYSTORE_PASSWORD}"
     alias = "cdd-client"
     ```
 
@@ -98,6 +107,8 @@ A client certificate needs the extended key usage `clientAuth`, or no extended k
     | `password` | The keystore password. |
     | `alias` | The alias of the key pair. |
     | `key_password` | The password of the key. The keystore password by default. |
+
+    Keep the password out of the file. See [Set passwords using environment variables]({{base_path}}/deploy/security/set-passwords-using-environment-variables-or-system-properties/) and [Encrypt passwords with Cipher Tool]({{base_path}}/deploy/security/encrypt-passwords-with-cipher-tool/).
 
     Without this block, {{ product_name }} presents the key pair of its primary keystore. It does so only when that certificate allows TLS client authentication.
 
@@ -133,7 +144,7 @@ When {{ product_name }} presents no accepted certificate, the TLS handshake fail
 
 ### Calls from CDD to {{ product_name }}
 
-CDD calls the APIs of {{ product_name }} with the client credentials of each organization, like any other client. With `tls.mtls_enabled`, which is off in the pack, CDD also presents `server.crt` as a client certificate, when that certificate allows TLS client authentication. {{ product_name }} doesn't require it. CDD logs a warning at start when `server.crt` doesn't allow TLS client authentication, and then calls {{ product_name }} without a client certificate.
+CDD calls the APIs of {{ product_name }} with the client credentials of each organization, like any other client. With `tls.mtls_enabled`, which is off in the pack, CDD also presents `server.crt` as a client certificate, when that certificate allows TLS client authentication. {{ product_name }} doesn't require it. CDD logs a warning on its first call to {{ product_name }} when `server.crt` doesn't allow TLS client authentication, and then calls {{ product_name }} without a client certificate.
 
 ## Secrets
 
@@ -162,7 +173,7 @@ openssl rand -base64 32
 
 ## Message broker
 
-The broker decides which profiles CDD unifies, so only CDD may read from or write to the CDD queues.
+Anything that can write to the CDD queues can make CDD unify profiles, so only CDD may read from or write to them.
 
 - Run the broker on a private network that only the CDD instances can reach.
 - Give CDD broker credentials of its own, limited to the CDD queues. Don't share them with other applications.
