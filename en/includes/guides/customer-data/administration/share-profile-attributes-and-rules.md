@@ -147,6 +147,8 @@ Share each trait or application data attribute that child organizations need. Id
 
     **Change how an attribute is shared**
 
+    For `selected` mode, include at least one organization in `orgs`. For `all` mode, omit `orgs` or send an empty list.
+
     !!! abstract ""
 
         === "Request format"
@@ -156,7 +158,14 @@ Share each trait or application data attribute that child organizations need. Id
             '{{content.cds.baseUrl}}/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies/<policy_id>' \
             -H 'Authorization: Bearer <access_token>' \
             -H 'Content-Type: application/json' \
-            -d '{ "child_orgs": { "mode": "<all|selected>" } }'
+            -d '{
+              "child_orgs": {
+                "mode": "selected",
+                "orgs": [
+                  { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+                ]
+              }
+            }'
             ```
 
         === "Sample request"

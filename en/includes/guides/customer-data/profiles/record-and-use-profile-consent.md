@@ -156,7 +156,7 @@ To read the attributes of a category, pass its ID in the `consentCategoryId` que
         }
         ```
 
-John Smith consented to **Personalized offers**, so the response holds its `traits.interests` and `traits.loyalty_tier`. Without `consentCategoryId`, the same request returns only the identity attributes.
+John Smith consented to **Personalized offers**, so the response holds its `traits.interests` and `traits.loyalty_tier`. For an application that isn't listed in `system_applications`, the same request without `consentCategoryId` returns only the identity attributes. Applications listed in `system_applications` bypass consent filtering.
 
 To read the application data that a category covers, also pass `includeApplicationData=true`. An application reads only its own application data. [Finding profiles]({{base_path}}/guides/customer-data/profiles/search-profiles/) takes `consentCategoryId` too. For the full rules, see [How consent filters a profile]({{base_path}}/guides/customer-data/concepts/consent#how-consent-filters-a-profile).
 

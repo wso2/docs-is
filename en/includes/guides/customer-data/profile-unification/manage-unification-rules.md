@@ -189,7 +189,12 @@ Tolerant matching is turned on or off for the whole Customer Data Directory (CDD
 
 2. Restart the instances.
 3. In each organization, [create the tolerant rules]({{base_path}}/guides/customer-data/profile-unification/manage-unification-rules/#create-a-rule) it needs.
-4. Find each active rule that was already set to **Tolerant** before you turned tolerant matching on. In the **Unification Rules** list, turn the rule off, and then turn it on again. Leave inactive rules off. Otherwise, the rule can't find the profiles that were created or changed while tolerant matching was off. Don't turn the rule off and on in quick succession, or CDD may apply both changes together and the rule still misses those profiles.
+4. Find each active rule that was already set to **Tolerant** before you turned tolerant matching on. For each rule, use the [Edit a rule](#edit-a-rule) API (`PATCH /unification-rules/<rule_id>`) to make these changes in order:
+
+    1. Send `{"unification_method": "deterministic"}` and wait for a `200` response.
+    2. Send `{"unification_method": "fuzzy"}` and wait for a `200` response.
+
+    This lets the rule find profiles that were created or changed while tolerant matching was off. Leave inactive rules off.
 
 ### Turn tolerant matching off
 

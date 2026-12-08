@@ -255,6 +255,8 @@ The organization access lists the child organizations that can use CDD. Until yo
 
     **Change the organization access policy**
 
+    `PUT` cannot change the policy's `child_orgs.mode`. To switch between `selected` and `all`, delete the existing policy with `DELETE`, then create a new one with `POST`. Child organizations lose CDD access between those requests.
+
     !!! abstract ""
 
         === "Request format"

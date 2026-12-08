@@ -10,10 +10,11 @@ info:
     and the scope each operation names. Opaque access tokens are accepted only from the Identity Server
     Console. In a child organization, use the path of the child organization and
     the `internal_org_cds_*` scope of the operation, for example `internal_org_cds_profile_view` for
-    `internal_cds_profile_view`. Only the profile, consent and review task operations, and the view
-    operations of the other resources except organizations and sharing policies, have such a scope. Any other operation
-    returns a 403 in a child organization. The organization operations, including
-    `GET /organizations/sync-status`, return a 400.
+    `internal_cds_profile_view`. Only profile, profile consent and review task operations, and the
+    view operations for profile attributes, unification rules, consent categories and settings, have
+    such a scope. Other operations without a child-organization scope return a 403 in a child
+    organization. Calls to organization operations, including `GET /organizations/sync-status`,
+    return a 400 when made from a child organization.
   version: v1
   license:
     name: Apache 2.0
@@ -456,6 +457,9 @@ paths:
       - Profile
       summary: Update the consents of a profile
       description: |
+        Replaces the full set of consent records for the profile. Include every record you want
+        to retain. Records omitted from the request are removed.
+
         <b>Scope required:</b> `internal_cds_profile_consent_update`
       operationId: updateProfileConsents
       requestBody:
@@ -698,6 +702,7 @@ paths:
                   type: array
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       value:
                         type: string
@@ -707,6 +712,7 @@ paths:
                   type: array
                   items:
                     type: object
+                    additionalProperties: false
                     properties:
                       attribute_id:
                         type: string
@@ -975,6 +981,13 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UnificationRuleRequest'
+            example:
+              rule_name: Unify on email
+              property_name: identity_attributes.emailaddress
+              priority: 1
+              is_active: true
+              attribute_type: EMAIL
+              unification_method: deterministic
       responses:
         '201':
           description: Unification rule added successfully
@@ -1078,6 +1091,8 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/UnificationRulePatch'
+            example:
+              is_active: false
       responses:
         '200':
           description: Unification rule updated
@@ -1843,9 +1858,9 @@ components:
             $ref: '#/components/schemas/Error'
     Forbidden:
       description: |
-        Forbidden. The token does not have the scope the operation requires, a child
-        organization tried to write, or the resource is shared from a parent organization and
-        is read-only.
+        Forbidden. The token does not have the scope the operation requires, a child organization
+        called an operation without a child-organization scope, or the resource is shared from a
+        parent organization and is read-only.
       content:
         application/json:
           schema:
@@ -2262,8 +2277,8 @@ components:
         strength that its `attribute_type` implies, and the rule responses leave it out
         too. They return only a strength that was set on the rule.
 
-        A review task always reports the strength that was applied, in
-        `explanation.rules`.
+        When a review task includes `explanation`, each entry in `explanation.rules` reports
+        the strength that was applied. Older tasks can omit `explanation`.
       enum:
       - HIGH
       - MEDIUM
@@ -2579,7 +2594,10 @@ components:
           type: boolean
         system_applications:
           type: array
-          description: The list, written as a JSON array, can be up to 500 characters long.
+          description: |
+            Replaces the full list of applications with full profile access. Include every
+            application that should retain access, such as the Console.
+            The list, written as a JSON array, can be up to 500 characters long.
           items:
             type: string
         auto_merge_enabled:
@@ -2667,6 +2685,9 @@ components:
           description: What each rule found for the pair.
           items:
             type: object
+            required:
+            - match_strength
+            - mismatch_strength
             properties:
               rule_id:
                 type: string
@@ -3000,6 +3021,7 @@ components:
           description: The values the attribute may take.
           items:
             type: object
+            additionalProperties: false
             properties:
               value:
                 type: string
@@ -3010,6 +3032,7 @@ components:
           description: The attributes of a `complex` attribute.
           items:
             type: object
+            additionalProperties: false
             required:
             - attribute_id
             - attribute_name
