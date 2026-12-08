@@ -1,10 +1,20 @@
-{% if product_name == "WSO2 Identity Server" and is_version > "7.2.0" %}
+{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
+
+{% if product_name == "WSO2 Identity Server" %}
 
 # Configure tolerant matching
+
+{% else %}
+
+# Tolerant matching
+
+{% endif %}
 
 A unification rule matched **Exact** finds profiles only when their values are the same. A rule matched **Tolerant**, also called fuzzy matching, also finds profiles whose values differ by a typo, a spelling variation or the way they are written, such as `Jonathan Smith` and `Jonathon Smyth`. Tolerant matching finds duplicates that exact matching misses, at the cost of more matches for an administrator to review.
 
 Tolerant matching also powers [similarity search]({{base_path}}/guides/customer-data/guides/search-profiles/#search-by-similarity).
+
+{% if product_name == "WSO2 Identity Server" %}
 
 ## Turn tolerant matching on
 
@@ -19,9 +29,9 @@ Tolerant matching is turned on or off for the whole Customer Data Directory (CDD
 
 2. Restart the instances.
 3. In each organization, [create the tolerant rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules/#create-a-rule) it needs.
-4. For each active rule that was already set to **Tolerant** before you turned tolerant matching on, turn the rule off in the **Unification Rules** list. Wait for CDD to finish removing the rule's index, then turn the rule on again. Leave inactive rules off. CDD indexes a rule's attribute when you turn the rule on.
+4. Find each active rule that was already set to **Tolerant** before you turned tolerant matching on. In the **Unification Rules** list, turn the rule off, and then turn it on again. Leave inactive rules off. Otherwise, the rule can't find the profiles that were created or changed while tolerant matching was off. Don't turn the rule off and on in quick succession, or CDD may apply both changes together and the rule still misses those profiles.
 
-Step 4 matters. While tolerant matching is off, CDD does not index profiles for it, so a tolerant rule created earlier cannot find the profiles created or changed in the meantime. Turning the rule off and on again reindexes its attribute for the whole organization. CDD applies both changes in the background. If it picks up the two changes in the same run, the attribute keeps its old index and nothing is reindexed. In the CDD log, turning the rule off shows a `Reindexer:` line that contains `1 attributes to remove`. Turning the rule on shows a `Reindexer:` line that ends with `1 to add`, followed by a line that ends with `complete` and the number of profiles indexed.
+{% endif %}
 
 ## How values are compared
 
@@ -29,7 +39,7 @@ Step 4 matters. While tolerant matching is off, CDD does not index profiles for 
 
 | Kind | Exact | Tolerant |
 | --- | --- | --- |
-| Name | Identical, character for character. | Ignores case, punctuation and word order, so `Smith, John` matches `John Smith`. Similar spellings score high, and names that sound alike score at least 0.9. |
+| Name | Identical, character for character. | Ignores case, punctuation and word order, so `Smith, John` matches `John Smith`. Similar spellings and names that sound alike score high. |
 | Email address | Identical, character for character. | Ignores case. Treats addresses that reach the same mailbox as identical: a `+tag` before `@`, a trailing dot on the domain, and dots before `@` in Gmail addresses are ignored. Allows typos in the part before `@` and similar domains. The weaker of the two parts decides the score, so the same name at a different company is not a near match. |
 | Phone number | The same number in a standard form. | Reads each number every way it can be written: with or without the country code, with a leading `0`, and with `00` for `+`. `+1 512 555 0142` matches `(512) 555-0142` and `001 512 555 0142`. Two numbers either reach the same subscriber or don't, so a phone rule never gives a partial score. |
 | Location | Identical. | Expands street abbreviations, such as `St` and `Street`, and compares the words the two values share. |
@@ -53,15 +63,7 @@ A tolerant comparison gives a score between 0 and 1. A pair of profiles is unifi
 - A tolerant match on a name alone is never unified automatically, whatever its score: two different people can have nearly the same name. Another rule, such as an email address, has to agree too.
 - A rule that disagrees can hold a tolerant match back for review, for example a different date of birth.
 
-## How candidates are found
-
-CDD doesn't compare a profile with every other profile. It indexes the values each rule uses, and compares only the profiles that share an index entry. For a tolerant rule, CDD adds more index entries, so that profiles that differ by a typo still meet:
-
-- Names: how the name sounds.
-- Names, email addresses, locations, and other text: fragments of how the value is spelled, for values of at least four characters.
-- Phone numbers: the last seven digits.
-
-A value shared by more than 100 profiles in an organization is not used to find candidates, for **Exact** and **Tolerant** rules alike. A value that common identifies nobody. See [How rules are evaluated]({{base_path}}/guides/customer-data/concepts/unification-rules#how-rules-are-evaluated).
+{% if product_name == "WSO2 Identity Server" %}
 
 ## Turn tolerant matching off
 
@@ -71,6 +73,8 @@ Set `identity_resolution.fuzzy_matching_enabled: false`, or remove the setting, 
 - A rule set to **Tolerant** can't be turned off, reordered, or otherwise changed. CDD refuses the change with a `400`, unless the same API request also sets `"unification_method": "deterministic"`. You can still delete the rule.
 - Review tasks raised by tolerant matches stay in the queue until an administrator decides on them.
 - Similarity search keeps working, and returns exact matches only.
+
+{% endif %}
 
 ## Related
 

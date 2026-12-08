@@ -41,7 +41,7 @@ A child organization that is disabled or deleted in {{ product_name }} can no lo
 
 ## Set up organizations
 
-The root organization sets up its child organizations in the {{ product_name }} Console{% if product_name == "WSO2 Identity Server" %}, or through the [CDD API]({{base_path}}/apis/customer-data-directory-rest-api/) with an [access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) of the root organization. The token's M2M application must be authorized for the **Customer Data Service organization management API**. To share attributes and rules, it also needs the **Customer Data Service profile schema attribute management API** and the **Customer Data Service profile unification rule management API**. Each request names the scope that it needs{% endif %}.
+The root organization sets up its child organizations in the {{ product_name }} Console, or through the [CDD API]({{base_path}}/apis/customer-data-directory-rest-api/) with an [access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) of the root organization. The token's M2M application must be authorized for the **Customer Data Service organization management API**. To share attributes and rules, it also needs the **Customer Data Service profile schema attribute management API** and the **Customer Data Service profile unification rule management API**. Each request names the scope that it needs.
 
 ### Sync the organization tree
 
@@ -57,7 +57,6 @@ The sync runs in the background. When it completes, the page shows the organizat
 ![Sync organizations]({{base_path}}/assets/img/guides/customer-data/organization-sync.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -128,9 +127,6 @@ The sync runs in the background. When it completes, the page shows the organizat
             ```
 
     The sync needs the `internal_cds_organization_update` scope, and the status `internal_cds_organization_view`.
-{% else %}
-{{ steps }}
-{% endif %}
 
 {% if product_name == "WSO2 Identity Server" %}
 If CDD was unreachable while organizations changed, sync again with the API.
@@ -155,7 +151,6 @@ The organization access lists the child organizations that can use CDD. Until yo
 ![Organization access]({{base_path}}/assets/img/guides/customer-data/organization-access.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -362,9 +357,6 @@ The organization access lists the child organizations that can use CDD. Until yo
             ```
 
     A successful request returns `204` with no body. Without the policy, only the root organization uses CDD. Creating, changing, and removing the policy need the `internal_cds_organization_update` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 ### Share profile attributes
 
@@ -383,7 +375,6 @@ Share each trait or application data attribute that child organizations need. Id
 ![Share a profile attribute]({{base_path}}/assets/img/guides/customer-data/share-profile-attribute.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -539,9 +530,6 @@ Share each trait or application data attribute that child organizations need. Id
             ```
 
     Sharing and changing how an attribute is shared need the `internal_cds_profile_schema_share_update` scope. Reading the policies of an attribute needs `internal_cds_profile_schema_share_view`.
-{% else %}
-{{ steps }}
-{% endif %}
 
 - A complex attribute is shared with its sub-attributes, which cannot be shared alone.
 - A child organization sees a shared attribute only while the organization access includes it.
@@ -560,7 +548,6 @@ Share each rule that child organizations should unify their profiles with.
 ![Share a unification rule]({{base_path}}/assets/img/guides/customer-data/share-unification-rule.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -673,9 +660,6 @@ Share each rule that child organizations should unify their profiles with.
             ```
 
     To list the sharing policies of a rule, call `GET /unification-rules/<rule_id>/sharing-policies`, and to get one, `GET /unification-rules/<rule_id>/sharing-policies/<policy_id>`. They return the same shapes as for an attribute. Sharing and changing how a rule is shared need the `internal_cds_unification_rule_share_update` scope. Reading the policies of a rule needs `internal_cds_unification_rule_share_view`.
-{% else %}
-{{ steps }}
-{% endif %}
 
 A shared rule becomes active in a child organization only when the child organization sees its attribute. A rule on an identity attribute is always active, because child organizations inherit identity attributes. A rule on a trait or on application data stays inactive until you share that attribute with the same child organizations. Until then, the rule does not run in the child organization and does not appear in its list of unification rules. After you share the attribute, the rule appears there labelled **Shared**.
 
@@ -683,7 +667,7 @@ In a child organization, shared rules keep the order the root organization gave 
 
 ### Stop sharing
 
-In the **Sharing** tab of the attribute or rule, select **Do not share the attribute with any organization** or **Do not share the rule with any organization**. Then select **Save**.{% if product_name == "WSO2 Identity Server" %} With the API, delete the sharing policy.
+In the **Sharing** tab of the attribute or rule, select **Do not share the attribute with any organization** or **Do not share the rule with any organization**. Then select **Save**. With the API, delete the sharing policy.
 
 !!! abstract ""
 
@@ -720,7 +704,6 @@ In the **Sharing** tab of the attribute or rule, select **Do not share the attri
         ```
 
 A successful request returns `204` with no body. Deleting a sharing policy of an attribute needs the `internal_cds_profile_schema_share_update` scope, and of a rule `internal_cds_unification_rule_share_update`.
-{% endif %}
 
 Child organizations stop seeing the attribute or rule straight away. Profiles already unified in a child organization stay unified.
 

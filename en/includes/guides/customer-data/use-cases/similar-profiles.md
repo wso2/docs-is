@@ -13,10 +13,7 @@ A clinic lets patients book appointments on its website as guests, without a pat
 4. **Tolerant** unification rules on the name and the email address find the existing profile, and the {{ cd_name }} adds the pair to the review queue.
 5. At the visit, staff confirm the patient's identity. If it's the same patient, they merge the profiles. If it's a different patient, they reject the match, and the profiles stay apart.
 
-Merging the profiles of two different patients is a safety risk. In this use case, a match never merges on its own: a person decides.
-
-!!! note
-    Keep clinical data out of the {{ cd_name }}. Store only the details that you need to recognize a patient, such as their name and contact details. Keep appointments, diagnoses, and other health records in your clinical systems.
+In this use case, a match never merges on its own: an administrator decides.
 
 ## Configure
 
@@ -30,9 +27,7 @@ Make sure [tolerant matching is turned on]({{base_path}}/guides/customer-data/gu
 
 A similarity search compares only the attributes that active rules use, so the same two rules decide both the search and the review.
 
-{% if product_name == "WSO2 Identity Server" %}
 See [Search by similarity]({{base_path}}/guides/customer-data/guides/search-profiles/#search-by-similarity).
-{% endif %}
 
 ## Implement
 
@@ -75,13 +70,10 @@ Make the {{ cd_name }} calls from the clinic's backend.
         }
         ```
 
-{% if product_name == "WSO2 Identity Server" %}
 To list and decide review tasks from your backend, as in steps 4 and 5, also authorize the **Customer Data Service identity resolution API**. Request its `internal_cds_identity_resolution_view` and `internal_cds_identity_resolution_update` scopes.
-{% endif %}
 
 **2. Search for an existing patient.** When the patient submits the booking form, pass the name and the email address from the form as `fuzzyFilter`. Repeat `fuzzyFilter` for each attribute.
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -129,8 +121,6 @@ To list and decide review tasks from your backend, as in steps 4 and 5, also aut
           ]
         }
         ```
-
-{% endif %}
 
 In the sample, Daniel Lee booked a check-up as a guest last month with the name `Daniel Lee` and the email address `daniel.lee@gmail.com`. Today he books a follow-up and types `Danial Lee` and `daniel.lee@gmial.com`. The search finds the profile of the first booking. Both the name and the email address are close, so the appointment is flagged as a possible returning patient. The request needs the `internal_cds_profile_view` scope.
 
@@ -194,7 +184,6 @@ The request needs the `internal_cds_profile_create` scope.
 
 **4. The pair is sent for review.** The tolerant rules find the profile of the first booking, and the {{ cd_name }} adds the pair to the review queue. Nothing merges until staff approve it.
 
-{% if product_name == "WSO2 Identity Server" %}
 To see the pair, list the review tasks for the new profile.
 
 !!! abstract ""
@@ -278,7 +267,6 @@ To see the pair, list the review tasks for the new profile.
         ```
 
 In the sample, the task shows the same scores as the search. The reason `BELOW_AUTO_MERGE_THRESHOLD` shows that the values aren't identical. The sample response is shortened to the two rules that agree. The request needs the `internal_cds_identity_resolution_view` scope.
-{% endif %}
 
 **5. Staff review the match.** When the patient arrives, staff verify their identity, for example with a photo ID, and decide.
 
@@ -286,7 +274,6 @@ In the sample, the task shows the same scores as the search. The reason `BELOW_A
 2. Expand the row of the booking profile to see the evidence: the names and email addresses of both profiles, and what each rule scored.
 3. Select **Merge** if it's the same patient, or **Reject** if it isn't.
 
-{% if product_name == "WSO2 Identity Server" %}
 To review matches from your own tools instead, use the review API.
 
 !!! abstract ""
@@ -349,7 +336,6 @@ To review matches from your own tools instead, use the review API.
         ```
 
 `APPROVED` is **Merge** and `REJECTED` is **Reject**. The request needs the `internal_cds_identity_resolution_update` scope.
-{% endif %}
 
 See [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches).
 
@@ -400,7 +386,7 @@ The [merge strategy]({{base_path}}/guides/customer-data/concepts/profile-attribu
 
 ## When the match is a different patient
 
-A similar name doesn't mean the same patient. Suppose a different patient, also named Daniel Lee, books with the email address `dlee.denver@gmail.com`. The search in step 2 still returns the merged profile, because the names agree.{% if product_name == "WSO2 Identity Server" %} Its `score_breakdown` shows that the email addresses don't:
+A similar name doesn't mean the same patient. Suppose a different patient, also named Daniel Lee, books with the email address `dlee.denver@gmail.com`. The search in step 2 still returns the merged profile, because the names agree. Its `score_breakdown` shows that the email addresses don't:
 
 ```json
 "match_score": 0.9333333333333333,
@@ -410,16 +396,11 @@ A similar name doesn't mean the same patient. Suppose a different patient, also 
 }
 ```
 
-{% endif %}
-
 When your backend creates the profile for this booking, the {{ cd_name }} still sends the pair for review. The email addresses disagree, and a name alone doesn't identify a patient. Staff check the patient's identity and select **Reject**. The two profiles stay separate, and the pair is recorded as two different people. See [What a rejection remembers]({{base_path}}/guides/customer-data/guides/review-profile-matches/#what-a-rejection-remembers).
 
-{% if product_name == "WSO2 Identity Server" %}
 The review task gives the reasons `CONFLICTING_EVIDENCE` and `WEAK_SOLE_EVIDENCE`.
-{% endif %}
 
 !!! warning
-    - The {{ cd_name }} has no request that merges two profiles directly. Profiles merge only through your unification rules, review decisions, or a shared user ID.
-    - Keep search results on your server. A result can hold another patient's details, such as their user ID and email address. Don't show results to the person filling in the form.
+    The {{ cd_name }} has no request that merges two profiles directly. Profiles merge only through your unification rules, review decisions, or a shared user ID.
 
 {% endif %}

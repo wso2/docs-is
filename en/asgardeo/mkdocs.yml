@@ -632,6 +632,8 @@ nav:
           - Manage unification rules: guides/customer-data/guides/manage-unification-rules.md
           - Configure matching confidence: guides/customer-data/guides/configure-matching-confidence.md
           - Review profile matches: guides/customer-data/guides/review-profile-matches.md
+          - Tolerant matching: guides/customer-data/guides/configure-tolerant-matching.md
+          - Search profiles: guides/customer-data/guides/search-profiles.md
           - Manage consent: guides/customer-data/guides/manage-consent.md
           - Customer data in organizations: guides/customer-data/guides/customer-data-in-organizations.md
           - Best practices: guides/customer-data/guides/best-practices.md
@@ -1077,6 +1079,7 @@ nav:
       - Consent management:
         - Consent management API: apis/consent-management.md
         - Consent management API v2: apis/consent-management-v2-api-definition.md
+      - Customer Data Directory API: apis/customer-data-directory-rest-api.md
       - Device management API: apis/device-management-rest-api.md
       - Email templates API: apis/email-template.md
       - Event configuration API: apis/event-configuration.md

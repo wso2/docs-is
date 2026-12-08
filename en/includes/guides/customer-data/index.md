@@ -33,21 +33,21 @@ In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the I
 | [Manage unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules) | Create, reorder, disable, and delete unification rules. |
 | [Configure matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence) | When matching profiles are unified automatically and when they wait for administrator review. |
 | [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches) | Merge or reject the profile pairs that wait for review. |
+| [{% if product_name == "WSO2 Identity Server" %}Configure tolerant matching{% else %}Tolerant matching{% endif %}]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) | Match profiles despite typos and spelling variations. |
+| [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles) | Find profiles by exact values or by similarity. |
 | [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent) | Create consent categories, record the consent of a profile, and read profiles through consent. |
 | [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations) | What child organizations inherit, and how to share profile attributes and unification rules with them. |
 | [Best practices]({{base_path}}/guides/customer-data/guides/best-practices) | Which attributes to trust for unification, and how to keep unification safe. |
 | [Use cases]({{base_path}}/guides/customer-data/use-cases/) | Common integration patterns for unifying activity across sessions, devices, and applications. |
+| [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/) | The API reference. |
 
 {% if product_name == "WSO2 Identity Server" %}
 
-{{ product_name }} also has:
+{{ product_name }} also has a debugging guide:
 
 | Read | What it covers |
 | --- | --- |
 | [Debug the {{ cd_name }}]({{base_path}}/guides/customer-data/debug-customer-data-directory) | Find the logs, and run the {{ cd_name }} under a debugger. |
-| [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) | Match profiles despite typos and spelling variations. |
-| [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles) | Find profiles by exact values or by similarity. |
-| [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/) | The API reference. |
 
 {% endif %}
 {% endif %}

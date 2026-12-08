@@ -6,9 +6,7 @@ Profile attributes control which fields can be stored on a profile and how they 
 
 For a conceptual overview of attribute types, mutability, and merge strategies see [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes).
 
-{% if product_name == "WSO2 Identity Server" %}
 To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application that is authorized for the **Customer Data Service profile schema attribute management API**. Each request on this page names the scope that it needs.
-{% endif %}
 
 ---
 
@@ -22,7 +20,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 ![Profile Attribute View]({{base_path}}/assets/img/guides/customer-data/profile-attribute-view.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -191,9 +188,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
             ```
 
     Each of these requests needs the `internal_cds_profile_schema_view` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 Attributes sourced from {{ product_name }} claims appear in the **Identity Attributes** section and are managed by the system. They are read-only here, so you can't add, edit, or delete them from **Profile Attributes**.
 
@@ -217,7 +211,6 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
 ![Scopes]({{base_path}}/assets/img/guides/customer-data/scopes.gif){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -365,12 +358,9 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
 
     The body is an array, so one request can add several attributes. A successful request returns `201` with the attributes that were added. `mutability` defaults to `readWrite`. The request needs the `internal_cds_profile_schema_create` scope.
 
-    Set `application_identifier` to the ID of the application in {{ product_name }}, the `id` that the [applications API]({{base_path}}/apis/application-rest-api/) returns. When `application_identifier_type` in `<CDD_HOME>/repository/conf/deployment.yaml` is `client_id`, use the OAuth client ID instead. An identifier that matches no application returns a `400` with the `CDS-13005` error code.
+    Set `application_identifier` to the ID of the application in {{ product_name }}, the `id` that the [applications API]({{base_path}}/{{ content.application_management_api_path }}/) returns.{% if product_name == "WSO2 Identity Server" %} When `application_identifier_type` in `<CDD_HOME>/repository/conf/deployment.yaml` is `client_id`, use the OAuth client ID instead.{% endif %} An identifier that matches no application returns a `400` with the `CDS-13005` error code.
 
     `attribute_name` can be up to 255 characters long, with at most four levels below the scope, such as `traits.a.b.c.d`. `display_name` can be up to 50 characters of letters, digits, spaces, and `.`, `-`, `_`, `+`. Without a `display_name`, one is generated from the attribute name. An attribute name that already exists returns a `409` with the `CDS-13003` error code.
-{% else %}
-{{ steps }}
-{% endif %}
 
 ---
 
@@ -383,7 +373,6 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
 3. Click **Update**.
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -440,9 +429,6 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
             ```
 
     The body must always include `attribute_name`, `value_type`, `merge_strategy`, and `mutability`. Send their current values for the ones you don't change. Without them, the API returns a `400` with the `CDS-13002` error code. Other fields that you leave out, such as `display_name` and `multi_valued`, keep their values. Take the `attribute_id` from the list of attributes. The request needs the `internal_cds_profile_schema_update` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 Attributes synced from {{ product_name }} cannot be edited from here — change the corresponding claim in {{ product_name }} and the attribute set will reflect it automatically.
 
@@ -456,7 +442,6 @@ Attributes synced from {{ product_name }} cannot be edited from here — change 
 2. Confirm the deletion.
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -482,9 +467,6 @@ Attributes synced from {{ product_name }} cannot be edited from here — change 
             ```
 
     A successful request returns `204` with no body. A sub-attribute cannot be deleted while it is part of a complex attribute. The request needs the `internal_cds_profile_schema_delete` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 !!! warning
     Deleting an attribute also deletes the [unification rules]({{base_path}}/guides/customer-data/guides/manage-unification-rules) that match on it.

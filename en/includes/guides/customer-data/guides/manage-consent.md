@@ -5,19 +5,16 @@
 
 Consent decides which profile attributes an application can read. To use it, you define consent categories for your organization, record which categories each profile consented to, and then read profiles through those categories. For how consent works, see [Consent]({{base_path}}/guides/customer-data/concepts/consent).
 
-You manage consent with the {% if product_name == "WSO2 Identity Server" %}[{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/){% else %}{{ cd_name }} API{% endif %}. The Console doesn't list consent categories.
+You manage consent with the [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/). The Console doesn't list consent categories.
 
 The requests need an [access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application. Authorize the **Customer Data Service consent category management API** for managing consent categories, and the **Customer Data Service profile management API** for the consent records and the profiles. Each request on this page names the scope that it needs.
 
-{% if product_name == "WSO2 Identity Server" %}
 The samples on this page define a **Personalized offers** category for a retail application, and record the consent of the customer John Smith.
-{% endif %}
 
 ## Create a consent category
 
 Send the name, the purpose, and the attributes of the category. For the fields and the rules for attributes, see [Consent categories]({{base_path}}/guides/customer-data/concepts/consent#consent-categories).
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -77,7 +74,6 @@ Send the name, the purpose, and the attributes of the category. For the fields a
           "is_mandatory": false
         }
         ```
-{% endif %}
 
 A successful request returns `201` with the category. Use its `category_identifier` in `consentCategoryId` and in the consent records of profiles. The request needs the `internal_cds_consent_category_create` scope.
 
@@ -85,7 +81,6 @@ A successful request returns `201` with the category. Use its `category_identifi
 
 The list includes the mandatory **Identity Data** category, with `"is_mandatory": true`.
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -147,16 +142,12 @@ The list includes the mandatory **Identity Data** category, with `"is_mandatory"
           }
         ]
         ```
-{% endif %}
 
-{% if product_name == "WSO2 Identity Server" %}
 The sample response is shortened to one attribute of the Identity Data category, which lists every identity attribute.
-{% endif %}
 To get one category, call `GET /consent-categories/<category_id>`. It returns the category object on its own. Both requests need the `internal_cds_consent_category_view` scope.
 
 ## Update a consent category
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -221,13 +212,11 @@ To get one category, call `GET /consent-categories/<category_id>`. It returns th
           "is_mandatory": false
         }
         ```
-{% endif %}
 
 `PUT` replaces the whole category. Fields that you leave out, such as `destinations` or `attributes`, are removed. The request needs the `internal_cds_consent_category_update` scope. You can't update the Identity Data category: the {{ cd_name }} returns a `403` with the `CDS-14006` error code.
 
 ## Delete a consent category
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -245,7 +234,6 @@ To get one category, call `GET /consent-categories/<category_id>`. It returns th
         '{{content.cds.baseUrl}}/cds/api/v1/consent-categories/cc370ce4-37c0-4a9d-9ed2-a443426aed47' \
         -H 'Authorization: Bearer <access_token>'
         ```
-{% endif %}
 
 A successful request returns `204` with no body. The {{ cd_name }} also deletes the consent records of every profile for the category. The request needs the `internal_cds_consent_category_delete` scope. You can't delete the Identity Data category.
 
@@ -253,7 +241,6 @@ A successful request returns `204` with no body. The {{ cd_name }} also deletes 
 
 When a user agrees to or withdraws from a category, record it on their profile. `PUT` replaces all the consent records of the profile with the ones that you send, so send every category that the user decided on. Set `is_consented` to `false` for a category that the user withdrew from.
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -291,7 +278,6 @@ When a user agrees to or withdraws from a category, record it on their profile. 
           }
         ]
         ```
-{% endif %}
 
 The response holds the consent records of the profile after the change. The {{ cd_name }} rejects the request if it names:
 
@@ -304,7 +290,6 @@ Consent records stay on the profile that they were recorded on. Record consent o
 
 ## View the consent of a profile
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -334,7 +319,6 @@ Consent records stay on the profile that they were recorded on. Record consent o
           }
         ]
         ```
-{% endif %}
 
 A new profile has no records, and the response is `[]`. A category without a record counts as not consented. The request needs the `internal_cds_profile_consent_view` scope.
 
@@ -342,7 +326,6 @@ A new profile has no records, and the response is `[]`. A category without a rec
 
 To read the attributes of a category, pass its ID in the `consentCategoryId` query parameter. Pass more than one ID repeated or separated by commas. The response always holds the identity attributes, and adds the attributes of each requested category that the profile consented to.
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -399,15 +382,12 @@ To read the attributes of a category, pass its ID in the `consentCategoryId` que
         ```
 
 John Smith consented to **Personalized offers**, so the response holds its `traits.interests` and `traits.loyalty_tier`. Without `consentCategoryId`, the same request returns only the identity attributes.
-{% endif %}
 
-To read the application data that a category covers, also pass `includeApplicationData=true`. An application reads only its own application data.{% if product_name == "WSO2 Identity Server" %} [Searching profiles]({{base_path}}/guides/customer-data/guides/search-profiles) takes `consentCategoryId` too.{% endif %} For the full rules, see [How consent filters a profile]({{base_path}}/guides/customer-data/concepts/consent#how-consent-filters-a-profile).
+To read the application data that a category covers, also pass `includeApplicationData=true`. An application reads only its own application data. [Searching profiles]({{base_path}}/guides/customer-data/guides/search-profiles) takes `consentCategoryId` too. For the full rules, see [How consent filters a profile]({{base_path}}/guides/customer-data/concepts/consent#how-consent-filters-a-profile).
 
 ## Related
 
 - [Consent]({{base_path}}/guides/customer-data/concepts/consent) — consent categories, the Identity Data category, and how consent filters a profile.
 - [Manage profile attributes]({{base_path}}/guides/customer-data/guides/manage-profile-attributes) — the attributes that a category covers.
-{% if product_name == "WSO2 Identity Server" %}
 - [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles)
-{% endif %}
 {% endif %}

@@ -21,9 +21,7 @@ A prospective customer interacts anonymously with one of your applications and p
 
     Unlike [unifying anonymous and registered profiles]({{base_path}}/guides/customer-data/use-cases/self-registration) and [accumulating data across multiple devices]({{base_path}}/guides/customer-data/use-cases/cross-device), which merge profiles by the `user_id` assigned at sign-in, this scenario stitches profiles **before an account exists**, so it relies on a unification rule matching a shared attribute.
 
-{% if product_name == "WSO2 Identity Server" %}
     To stitch profiles whose values differ by a typo or a spelling variation, see [Stitch profiles with similar values](#stitch-profiles-with-similar-values).
-{% endif %}
 
 ## Configure
 
@@ -82,9 +80,7 @@ Make the {{ cd_name }} calls from each application's backend. Every touch point 
         }
         ```
 
-{% if product_name == "WSO2 Identity Server" %}
 To list and decide review tasks from your backend, as in steps 4 and 5, also authorize the **Customer Data Service identity resolution API**. Request its `internal_cds_identity_resolution_view` and `internal_cds_identity_resolution_update` scopes.
-{% endif %}
 
 **2. Create a temporary profile at each touch point.** When an anonymous lead interacts with an application, create a profile for them. The response returns the `profile_id` and the `anonymous_profile_tracker`. Store both values in the session on your server. If you use the [profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie), your backend also sets the `cds_profile` cookie in that browser.
 
@@ -173,11 +169,10 @@ To list and decide review tasks from your backend, as in steps 4 and 5, also aut
         ```
 
 !!! note
-    The {{ cd_name }} doesn't match on placeholder values, such as email addresses at reserved domains like `example.com`, or role addresses like `info@` and `support@`. Profiles that share only such a value are never stitched.{% if product_name == "WSO2 Identity Server" %} See [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching).{% endif %}
+    The {{ cd_name }} doesn't match on placeholder values, such as email addresses at reserved domains like `example.com`, or role addresses like `info@` and `support@`. Profiles that share only such a value are never stitched. See [Tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching/#how-values-are-compared).
 
 **4. The pair is sent for review.** Each time a profile is created or updated, the service evaluates it against the active unification rules. When two profiles share the same value for the rule's match attribute, the service adds the pair to the review queue. Nothing merges until an administrator approves it.
 
-{% if product_name == "WSO2 Identity Server" %}
 To see the pair, list the review tasks for the newer profile.
 
 !!! abstract ""
@@ -246,7 +241,6 @@ To see the pair, list the review tasks for the newer profile.
         ```
 
 In the sample, the two emails match exactly and score 1. The reason `AUTO_MERGE_DISABLED` shows that the pair was held for review because **Always require administrator approval** is selected. The sample response is shortened to the rule that agrees. The request needs the `internal_cds_identity_resolution_view` scope.
-{% endif %}
 
 **5. Review the match.** An administrator decides whether the two profiles belong to the same person.
 
@@ -254,7 +248,6 @@ In the sample, the two emails match exactly and score 1. The reason `AUTO_MERGE_
 2. Expand the row of the profile to see the evidence: the values that both profiles hold, and what each rule scored.
 3. Select **Merge** if it's the same person, or **Reject** if it isn't.
 
-{% if product_name == "WSO2 Identity Server" %}
 To review matches from your own tools instead, use the review API.
 
 !!! abstract ""
@@ -295,7 +288,6 @@ To review matches from your own tools instead, use the review API.
         ```
 
 `APPROVED` is **Merge** and `REJECTED` is **Reject**. The request needs the `internal_cds_identity_resolution_update` scope.
-{% endif %}
 
 If the match is rejected, the two profiles stay separate, and the pair is recorded as two different people. See [Review profile matches]({{base_path}}/guides/customer-data/guides/review-profile-matches).
 
@@ -343,8 +335,6 @@ In the sample, Megan Clark gave the same email address at a webinar sign-up and 
 
 **7. Surface the unified profile at sign-in.** When the lead later registers or signs in to a central application with the same email, the profile is already unified. Link the temporary profile of that browser to the user, with the profile cookie or with the link API. See [Link with the profile cookie]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-with-the-profile-cookie) and [Link from your backend]({{base_path}}/guides/customer-data/use-cases/self-registration/#link-from-your-backend). The `user_id` from that link continues to unify any further profiles for that person.
 
-{% if product_name == "WSO2 Identity Server" %}
-
 ## Stitch profiles with similar values
 
 An **Exact** rule stitches profiles only when they hold the same value. A lead who types their email address with a typo on one application, or whose name is spelled differently on another, stays split across two profiles. A **Tolerant** rule, also called fuzzy matching, also finds profiles whose values differ by a typo or a spelling variation. These near matches go to the review queue too, and an administrator decides.
@@ -354,18 +344,21 @@ An **Exact** rule stitches profiles only when they hold the same value. A lead w
 3. Tolerant rules on the name and the email recognize the similar values, and send the pair for review.
 4. An administrator approves the match, and the two profiles are merged into one lead profile.
 
-For example, a prospective patient signs up for a newsletter on a health information website, and later books an appointment as a guest on a clinic website. Merging the profiles of two different patients is a safety risk, so a person confirms every match.
+For example, a prospective patient signs up for a newsletter on a health information website, and later books an appointment as a guest on a clinic website. An administrator confirms every match.
 
 ### Configure tolerant rules
 
+{% if product_name == "WSO2 Identity Server" %}
+Make sure [tolerant matching is turned on]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching/#turn-tolerant-matching-on) in your deployment. The `deployment.yaml` shipped with the {{ cd_name }} turns it on.
+{% endif %}
+
 <!-- vale WSO2-IAM.TooWordy = NO -->
-1. Make sure [tolerant matching is turned on]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching/#turn-tolerant-matching-on) in your deployment. The `deployment.yaml` shipped with the {{ cd_name }} turns it on.
-2. Set **How it is matched** to **Tolerant** for the rule on the shared identifier, for example the `emailaddress` identity attribute. An attribute can have only one rule, so [edit the rule]({{base_path}}/guides/customer-data/guides/manage-unification-rules/#edit-a-rule) that you created in [Configure](#configure) instead of adding a second one. Profiles with identical values still match, as before.
-3. Add a second rule on the name of the lead, for example the `displayName` identity attribute. Set **How it is matched** to **Tolerant**, and **What this attribute holds** to **Name**. A tolerant match on a name alone is never stitched automatically, because two different people can have nearly the same name. The name rule only adds evidence to the email rule.
-4. Keep **Always require administrator approval** selected, as in [Configure](#configure). Near matches that score at or above the review threshold, 0.75 by default, go to the review queue. Lower-scoring pairs are ignored. See [Configure matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#review-threshold).
+1. Set **How it is matched** to **Tolerant** for the rule on the shared identifier, for example the `emailaddress` identity attribute. An attribute can have only one rule, so [edit the rule]({{base_path}}/guides/customer-data/guides/manage-unification-rules/#edit-a-rule) that you created in [Configure](#configure) instead of adding a second one. Profiles with identical values still match, as before.
+2. Add a second rule on the name of the lead, for example the `displayName` identity attribute. Set **How it is matched** to **Tolerant**, and **What this attribute holds** to **Name**. A tolerant match on a name alone is never stitched automatically, because two different people can have nearly the same name. The name rule only adds evidence to the email rule.
+3. Keep **Always require administrator approval** selected, as in [Configure](#configure). Near matches that score at or above the review threshold, 0.75 by default, go to the review queue. Lower-scoring pairs are ignored. See [Configure matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#review-threshold).
 <!-- vale WSO2-IAM.TooWordy = YES -->
 
-To see how each kind of value is compared, see [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching/#how-values-are-compared).
+To see how each kind of value is compared, see [Tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching/#how-values-are-compared).
 
 ### Implement tolerant matching
 
@@ -378,7 +371,6 @@ To see how each kind of value is compared, see [Configure tolerant matching]({{b
 
 **2. The pair is sent for review.** Both tolerant rules agree, and the service adds the pair to the review queue, as in step 4 of [Implement](#implement).
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! abstract ""
 
     === "Request format"
@@ -460,15 +452,9 @@ To see how each kind of value is compared, see [Configure tolerant matching]({{b
         ```
 
 In the sample, the emails score 0.93 and the names score 0.95. The reason `BELOW_AUTO_MERGE_THRESHOLD` shows that the values aren't identical. A near match gives this reason even when **Always require administrator approval** is selected. The sample response is shortened to the two rules that agree.
-{% endif %}
 
 **3. Review the match and link the profile.** Review the match, and link the profile at sign-in, as in steps 5 to 7 of [Implement](#implement). For example, the administrator might confirm the email with the lead before selecting **Merge**.
 
 When two profiles merge, the [merge strategy]({{base_path}}/guides/customer-data/concepts/profile-attributes/#merge-strategies) of each attribute decides which value the lead profile keeps. With the default `overwrite` strategy, the newer value wins. In the sample, that's the corrected email, but also the misspelled name from application B. When the lead signs in, the name and email of their account take precedence, because the permanent profile takes its identity attributes from {{ product_name }}. The values typed on the applications fill only the attributes that the account has no value for.
-
-!!! note
-    Keep clinical data out of the {{ cd_name }}. Store only the details that you need to recognize a person, such as their name and contact details, and keep health records in your clinical systems.
-
-{% endif %}
 
 {% endif %}

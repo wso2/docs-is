@@ -7,9 +7,7 @@ Unification rules tell the {{ cd_name }} when two profiles should be recognized 
 
 For a conceptual overview see [Unification rules]({{base_path}}/guides/customer-data/concepts/unification-rules).
 
-{% if product_name == "WSO2 Identity Server" %}
 To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application that is authorized for the **Customer Data Service profile unification rule management API**. Each request on this page names the scope that it needs.
-{% endif %}
 
 ---
 
@@ -23,7 +21,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 ![Unification rules list]({{base_path}}/assets/img/guides/customer-data/unification-rules-list.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -170,9 +167,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
     The options response lists each `attribute_type` with the `unification_method` values it allows. The sample response is shortened to two of the eight types: `PRIMITIVE_EXACT`, `FUZZY_STRING`, `NAME`, `EMAIL`, `PHONE`, `LOCATION`, `DATE`, and `UNIQUE_ID`.
 
     Each of these requests needs the `internal_cds_unification_rule_view` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 ---
 
@@ -197,7 +191,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 ![Unification Rules]({{base_path}}/assets/img/guides/customer-data/unification-rules.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -266,9 +259,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
     | `is_active` | **Enable this rule immediately**. |
 
     Without `unification_method`, the rule uses `deterministic`. Without `attribute_type`, a `deterministic` rule uses `PRIMITIVE_EXACT`, and a `fuzzy` rule is rejected with a `400`. A `priority` that another rule already uses returns a `400` with the `CDS-12004` error code. The request needs the `internal_cds_unification_rule_create` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 An attribute can have only one rule. You can't create a rule on:
 
@@ -277,9 +267,7 @@ An attribute can have only one rule. You can't create a rule on:
 - An application data attribute.
 - An **Object** attribute. Create the rule on one of its sub-attributes instead.
 
-{% if product_name == "WSO2 Identity Server" %}
 For a second rule on the same attribute, the API returns a `409` with the `CDS-12003` error code. For `user_id`, application data, and **Object** attributes, it returns a `400`.
-{% endif %}
 
 The rule name and the attribute can't change after you create the rule.
 
@@ -304,7 +292,6 @@ The rule name and the attribute can't change after you create the rule.
 **Rule Name**, **Attribute**, and **Priority** are read-only on this page. To change the priority, [reorder the rule](#reorder-a-rule). In a child organization, rules can't be edited, including the rules a parent organization shares.
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -356,9 +343,6 @@ The rule name and the attribute can't change after you create the rule.
             ```
 
     You can change `priority`, `is_active`, `attribute_type`, and `unification_method`. Only the fields in the body change. A request that sends `rule_name` or `property_name` returns a `400`. A new `attribute_type` or `unification_method` must still be a valid pair: `fuzzy` works only with the attribute types that offer **Tolerant**. When either field changes, the {{ cd_name }} indexes the rule's attribute again for your organization. The request needs the `internal_cds_unification_rule_update` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 ---
 
@@ -369,7 +353,6 @@ The rule name and the attribute can't change after you create the rule.
 Use the up and down arrows in the **Priority** column to change the order in which rules are evaluated.
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -413,9 +396,6 @@ Use the up and down arrows in the **Priority** column to change the order in whi
             ```
 
     Pick a priority number that no other rule uses. A number that another rule already uses returns a `400` with the `CDS-12004` error code. The request needs the `internal_cds_unification_rule_update` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 Reordering a rule does **not** retroactively merge or un-merge existing profiles — it only affects future unification runs.
 
@@ -428,7 +408,6 @@ Reordering a rule does **not** retroactively merge or un-merge existing profiles
 Turn off the toggle of the rule in the list and confirm. The rule is skipped during evaluation but stays in the list and keeps its priority.
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -472,9 +451,6 @@ Turn off the toggle of the rule in the list and confirm. The rule is skipped dur
             ```
 
     The rule is skipped during evaluation but stays in the list and keeps its priority. Send `true` to turn it on again. The request needs the `internal_cds_unification_rule_update` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 ---
 
@@ -486,7 +462,6 @@ Turn off the toggle of the rule in the list and confirm. The rule is skipped dur
 2. Confirm the deletion.
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -512,9 +487,6 @@ Turn off the toggle of the rule in the list and confirm. The rule is skipped dur
             ```
 
     A successful request returns `204` with no body. The request needs the `internal_cds_unification_rule_delete` scope.
-{% else %}
-{{ steps }}
-{% endif %}
 
 Existing merges already recorded under this rule are not reversed.
 

@@ -46,11 +46,9 @@ Profiles are either **temporary** (anonymous) or **permanent** (identified).
 | `merged_from` | References to profiles that were unified into this one. |
 | `merged_to` | Set on child profiles, points to the master profile they were merged into. |
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! note "Application data"
-    - `application_data` uses the application ID as its key, or the OAuth client ID when `application_identifier_type` in `<CDD_HOME>/repository/conf/deployment.yaml` is `client_id`.
+    - `application_data` uses the application ID as its key{% if product_name == "WSO2 Identity Server" %}, or the OAuth client ID when `application_identifier_type` in `<CDD_HOME>/repository/conf/deployment.yaml` is `client_id`{% endif %}.
     - `GET /profiles/{profileId}` returns `application_data` only when you pass `includeApplicationData=true`, and then returns only the entry of the calling application, filtered by [consent]({{base_path}}/guides/customer-data/concepts/consent#how-consent-filters-a-profile). The response holds the application data that a category in `consentCategoryId` covers, when the profile consented to that category. An application that the organization lists in its `system_applications` setting reads the data of every application, without consent filtering.
-{% endif %}
 
 ![Profile Structure]({{base_path}}/assets/img/guides/customer-data/profile-structure.png){: width="auto" style="display: block; margin: 0;"}
 
@@ -63,7 +61,7 @@ The {{ cd_name }} deletes a temporary profile that has not been updated for the 
 Set the period from the **Customer Data** page in the Console, under **Settings** → **Temporary profile retention**:
 
 - **Retention period**: The number of days without an update before a temporary profile is deleted. The default is 90 days.
-- **Cleanup interval**: The number of days between two cleanups. The default is 30 days. The interval counts from when the {{ cd_name }} starts, so the first cleanup after a restart runs one interval later.
+- **Cleanup interval**: The number of days between two cleanups. The default is 30 days.
 
 A child organization follows the settings of its root organization.
 

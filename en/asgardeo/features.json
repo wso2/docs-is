@@ -84,6 +84,8 @@
             "guides/customer-data/guides/manage-unification-rules.md",
             "guides/customer-data/guides/configure-matching-confidence.md",
             "guides/customer-data/guides/review-profile-matches.md",
+            "guides/customer-data/guides/configure-tolerant-matching.md",
+            "guides/customer-data/guides/search-profiles.md",
             "guides/customer-data/guides/manage-consent.md",
             "guides/customer-data/guides/customer-data-in-organizations.md",
             "guides/customer-data/guides/best-practices.md",
@@ -91,7 +93,9 @@
             "guides/customer-data/use-cases/self-registration.md",
             "guides/customer-data/use-cases/cross-device.md",
             "guides/customer-data/use-cases/lead-stitching.md",
-            "guides/customer-data/use-cases/similar-profiles.md"
+            "guides/customer-data/use-cases/similar-profiles.md",
+            "apis/customer-data-directory-rest-api.md",
+            "apis/restapis/customer-data-directory.yaml"
         ]
     },
 

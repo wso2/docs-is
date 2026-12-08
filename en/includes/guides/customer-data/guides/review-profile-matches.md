@@ -7,9 +7,7 @@ When the {{ cd_name }} finds two profiles that are close but not close enough to
 
 Open it from the **Customer Data** page in the Console, under **Review Tasks**.
 
-{% if product_name == "WSO2 Identity Server" %}
 To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application that is authorized for the **Customer Data Service identity resolution API**. Each request on this page names the scope that it needs.
-{% endif %}
 
 ## Review a pair
 
@@ -21,13 +19,16 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 4. Choose **Merge** or **Reject**.
 
 {% if product_name == "WSO2 Identity Server" %}
+
 ![Review tasks with the attribute comparison expanded]({{base_path}}/assets/img/guides/customer-data/review-tasks.png){: width="auto" style="display: block; margin: 0;"}
+
 {% else %}
-<!-- Placeholder: add the Asgardeo screenshot assets/img/guides/customer-data/review-tasks.png -->
+
+{# TODO: Add the Asgardeo screenshot assets/img/guides/customer-data/review-tasks.png #}
+
 {% endif %}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -193,9 +194,6 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
     - You approve a pair of profiles that are linked to different users.
 
     A task ID that doesn't exist returns a `404` with the `CDS-17002` error code, and a task whose profile no longer exists also returns a `404`. Listing needs the `internal_cds_identity_resolution_view` scope, and deciding `internal_cds_identity_resolution_update`.
-{% else %}
-{{ steps }}
-{% endif %}
 
 | Action | Effect |
 | --- | --- |
@@ -210,7 +208,7 @@ A rejected pair is put back in front of an administrator only when a later evalu
 
 A pair that is put back is always sent for review, never unified automatically, even when its new score reaches the automatic unification threshold. Unifying it then would overturn an administrator's decision without an administrator.
 
-Rejections follow their profiles. A rejection stays on the two profiles the administrator compared. Each side is read as the master profile it now belongs to, so a master profile is checked against the rejections of all its child profiles. Deleting a child profile whose master profile stays moves its rejections onto the master profile. Deleting a master profile together with its child profiles removes their rejections.
+A rejection still applies after either profile merges with another profile.
 
 ## Keeping the queue short
 

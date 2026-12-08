@@ -54,20 +54,20 @@ Dates, phone numbers and identifiers are also tidied into a standard form before
 
 ## How rules are evaluated
 
-When a profile is created or updated with a user ID, or with a value that an active rule compares, the service queues it for unification. Every active rule is evaluated for each candidate pair, and the results are combined into one decision:
+When a profile is created or updated with a user ID, or with a value that an active rule compares, the service checks it against the active rules. It combines the results into one decision:
 
-1. Each rule compares its attribute and reports a score between 0 and 1. A rule has no say where either profile is missing the value, or where the value identifies nobody — a placeholder address such as `noreply@example.com`, for example.
-2. Walking the rules in priority order, the first rule whose score is high enough to count as agreeing sets the match score for the pair.
-3. The remaining rules may object. A disagreement on an attribute that blocks a merge — a different date of birth, a different unique identifier — holds the pair back for review even when another rule agrees.
-4. A single agreeing rule merges profiles on its own only where the table above says that its kind of attribute merges profiles on its own. A shared name alone is sent for review rather than merged. Even an attribute that identifies a person goes to review when 50 or more profiles in the organization share the matched value.
+- Each rule compares its attribute and gives a score between 0 and 1. A rule has no say where either profile is missing the value, or where the value identifies nobody, such as a placeholder address like `noreply@example.com`.
+- The highest-priority rule that agrees sets the match score for the pair.
+- A disagreement on an attribute that blocks a merge sends the pair for review, even when another rule agrees. Examples are a different date of birth and a different unique identifier.
+- A single agreeing rule merges profiles on its own only where the table above says that its kind of attribute merges profiles on its own. A shared name alone is sent for review rather than merged. So is a match on a value that many profiles in the organization share, even for an attribute that identifies a person.
 
-Steps 3 and 4 do not apply in two cases. One is when the rule from step 2 is a unique identifier that matches exactly. The other is when any **Exact** rule agrees while **Automatically unify exact-rule matches** is selected (the default). The profiles are then unified straight away, without the other rules being consulted.
+The last two checks don't apply when the highest-priority rule that agrees is a unique identifier that matches exactly. They also don't apply when an **Exact** rule agrees while **Automatically unify exact-rule matches** is selected (the default). The profiles are then unified straight away.
 
 The match score is then compared against the thresholds described in [Configure matching confidence]({{base_path}}/guides/customer-data/guides/configure-matching-confidence) to decide between merging automatically, sending the pair for review, or doing nothing.
 
 Rules are evaluated **after** the system level `userId` match. If two profiles share the same `userId`, they are always merged regardless of any rules. Profiles linked to different users are never merged, whatever the rules say.
 
-The service compares a profile only with the profiles that share a value an active rule compares. For a **Tolerant** rule, profiles also become candidates when their values share an index entry, such as how a name sounds. Values that differ by a typo still meet this way. A value that more than 100 profiles in the organization share is not used to find such profiles, for any rule. A value that common does not identify one person, so the service neither merges nor sends for review the profiles that share only that value. The `userId` match does not depend on rule values, so profiles that share a `userId` still merge.{% if product_name == "WSO2 Identity Server" %} See [Configure tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching/#how-candidates-are-found).{% endif %}
+A value that more than 100 profiles in the organization share is not used for matching, for any rule. A value that common does not identify one person, so the service neither merges nor sends for review the profiles that share only that value. Profiles that share a `userId` still merge.
 
 ---
 

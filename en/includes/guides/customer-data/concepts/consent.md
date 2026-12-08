@@ -40,7 +40,7 @@ For example, a category for product engagement:
 }
 ```
 
-You manage consent categories through the {% if product_name == "WSO2 Identity Server" %}[{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/){% else %}{{ cd_name }} API{% endif %}. The Console doesn't list them. See [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent).
+You manage consent categories through the [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/). The Console doesn't list them. See [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent).
 
 ### Attributes of a category
 
@@ -106,9 +106,7 @@ The response holds:
 
 A requested category that the profile hasn't consented to, or withdrew, adds nothing. The {{ cd_name }} ignores a category ID that your organization doesn't define.
 
-{% if product_name == "WSO2 Identity Server" %}
 An application that your organization lists in its `system_applications` setting isn't filtered by consent. It gets the full profile.
-{% endif %}
 
 ### Example
 
@@ -130,7 +128,7 @@ A profile consented to Marketing and withdrew from Analytics. The CRM applicatio
 
 ### Searches
 
-{% if product_name == "WSO2 Identity Server" %}[Searching profiles]({{base_path}}/guides/customer-data/guides/search-profiles){% endif %}{% if product_name != "WSO2 Identity Server" %}Searching profiles{% endif %} follows the same rules. Each profile in the results is filtered by its own consent records, so two profiles on the same page can show different attributes. A search finds a profile only by a value that the application could read on it.
+[Searching profiles]({{base_path}}/guides/customer-data/guides/search-profiles) follows the same rules. Each profile in the results is filtered by its own consent records, so two profiles on the same page can show different attributes. A search finds a profile only by a value that the application could read on it.
 
 ---
 
@@ -153,8 +151,6 @@ Child organizations use the consent categories of the root organization, and can
 - [Profiles]({{base_path}}/guides/customer-data/concepts/profiles)
 - [Profile attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes)
 - [Manage consent]({{base_path}}/guides/customer-data/guides/manage-consent)
-{% if product_name == "WSO2 Identity Server" %}
 - [Search profiles]({{base_path}}/guides/customer-data/guides/search-profiles)
 - [{{ cd_name }} API]({{base_path}}/apis/customer-data-directory-rest-api/)
-{% endif %}
 {% endif %}

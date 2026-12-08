@@ -1,4 +1,4 @@
-{% if product_name == "WSO2 Identity Server" and is_version > "7.2.0" %}
+{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
 
 # Search profiles
 
@@ -70,7 +70,9 @@ Pass each condition as `filter`, written `<attribute> <operator> <value>`:
 
 These are the only supported operators. Any other operator, such as `ne`, returns a `400` with the `CDS-11010` error code.
 
+{% if product_name == "WSO2 Identity Server" %}
 On the default inbuilt SQLite database and on PostgreSQL, `eq` is case-sensitive, so `traits.loyalty_tier eq Gold` doesn't find `gold`, while `co` and `sw` ignore case. On MySQL, Microsoft SQL Server, and Oracle, case sensitivity depends on the collation of the database.
+{% endif %}
 
 To apply more than one condition, repeat `filter`, or join conditions in one value with ` and `. A profile is returned only when it satisfies every condition.
 
@@ -270,7 +272,9 @@ A similarity search compares values with the organization's own active [unificat
 
 - An attribute is searched only when an active rule uses it. The rule's kind, such as a name or an email address, decides how two values are compared.
 - Similar values are found only through rules set to **Tolerant**. A rule set to **Exact** finds values that are equal once the rule's kind normalizes them. For example, it matches unique identifiers that differ only in case, or phone numbers that differ only in formatting. Email addresses, names, and other text must be identical. A `filter` with `eq` compares the stored values as they are.
+{% if product_name == "WSO2 Identity Server" %}
 - [Tolerant matching]({{base_path}}/guides/customer-data/guides/configure-tolerant-matching) must be on for the deployment. While tolerant matching is off, a similarity search returns exact matches only.
+{% endif %}
 
 `fuzzyFilter` always uses `eq`. Repeat it to search on more than one attribute. `fuzzyFilter` searches `identity_attributes` and `traits` only. A `fuzzyFilter` condition on application data is ignored without an error, so a search with only such conditions returns no profiles.
 

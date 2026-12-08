@@ -47,8 +47,8 @@ paths:
         Lists profiles, optionally narrowed by `filter`, by `fuzzyFilter`, or by both.
 
         `filter` selects profiles whose values satisfy the condition exactly.
-        `fuzzyFilter` runs the identity resolution engine instead, returning profiles whose
-        values are *similar* to the ones given, each with the score it was given.
+        `fuzzyFilter` compares values with the organization's unification rules instead, and
+        returns the profiles whose values are *close* to the ones given, each with its score.
 
         Supplying both is a hybrid search: a profile is returned only where it is similar on
         the `fuzzyFilter` values **and** exactly satisfies every `filter` condition.
@@ -1067,7 +1067,7 @@ paths:
         shares (`origin` is `SHARED`) is read-only and gives a 403.
 
         The 400 cases of `POST /unification-rules` that concern `attribute_type`,
-        `unification_method` and the evidence strengths apply here, checked against the rule as
+        `unification_method`, `match_strength` and `mismatch_strength` apply here, checked against the rule as
         it will be after the change. A `priority` that another rule has gives a 400 (`CDS-12004`).
 
         <br><b>Scope required:</b> `internal_cds_unification_rule_update`
@@ -1462,7 +1462,7 @@ paths:
       summary: List the pending review tasks
       description: |
         A review task is a pair of profiles that
-        the identity resolution engine held back from an automatic merge. Only pending tasks are
+        was held back from an automatic merge. Only pending tasks are
         listed.
 
         The tasks are returned in a single page, without cursors. Raise `page_size`, up to 200,
@@ -2102,8 +2102,7 @@ components:
       type: object
       description: |
         Fields that are not listed here are rejected. Left out, `attribute_type` defaults to
-        `PRIMITIVE_EXACT`, which is how a rule written before typed matching is read, and
-        `unification_method` to `deterministic`.
+        `PRIMITIVE_EXACT`, and `unification_method` to `deterministic`.
       required:
       - rule_name
       - property_name
@@ -2216,15 +2215,14 @@ components:
     UnificationAttributeType:
       type: string
       description: |
-        What kind of value the attribute holds. Determines which comparison is applied
-        and which blocking keys are indexed.
+        What kind of value the attribute holds. Determines which comparison is applied.
 
         It is **required when `unification_method` is `fuzzy`**, because it selects how two
         values are compared and there is nothing sensible to assume.
 
-        It still shapes behaviour under `deterministic`: `DATE` and `UNIQUE_ID` are
-        normalized before comparing, so a date written two ways still matches, and the
-        type seeds the evidence strengths.
+        It still shapes behaviour under `deterministic`. `DATE` and `UNIQUE_ID` are
+        normalized before comparing, so a date written two ways still matches. The type
+        also sets how much an agreement or a disagreement on the attribute counts.
       enum:
       - PRIMITIVE_EXACT
       - FUZZY_STRING
@@ -2255,13 +2253,17 @@ components:
         attribute identifies a person well enough to merge on it alone; MEDIUM and LOW
         require a second agreeing rule.
 
-        Present only on a server that sets
-        `identity_resolution.allow_evidence_strength_override`, which is off by default.
-        Elsewhere sending it is rejected with a 400 and it is never returned, because the
-        value is derived from `attribute_type` and no caller can change it.
+        Can be set only where the deployment allows strength overrides
+        (`identity_resolution.allow_evidence_strength_override`), which it doesn't by
+        default. Otherwise, sending it returns a 400, and the unification rule responses leave
+        it out.
 
-        Where the setting is on, an absent field means the rule inherits the strength
-        its `attribute_type` implies; a present one is a deliberate override.
+        Where overrides are allowed and the field is left out, the rule uses the
+        strength that its `attribute_type` implies, and the rule responses leave it out
+        too. They return only a strength that was set on the rule.
+
+        A review task always reports the strength that was applied, in
+        `explanation.rules`.
       enum:
       - HIGH
       - MEDIUM
@@ -2276,7 +2278,7 @@ components:
         directions rarely carry equal weight — matching emails strongly imply the same
         person while differing emails imply little, and a date of birth is the reverse.
 
-        Gated and reported exactly as `match_strength`.
+        Follows the same rules as `match_strength`.
       enum:
       - HIGH
       - MEDIUM
@@ -2551,8 +2553,8 @@ components:
             review.
         cors_allowed_origins:
           type: array
-          description: Browser origins allowed to call the organization's endpoints. When empty, the deployment-wide
-            list applies.
+          description: Browser origins allowed to call the organization's endpoints. These add to the origins
+            allowed for every organization, such as the Console.
           items:
             type: string
         temporary_profile_retention_days:
@@ -2577,7 +2579,7 @@ components:
           type: boolean
         system_applications:
           type: array
-          description: Stored as one JSON array, which must not exceed 500 characters.
+          description: The list, written as a JSON array, can be up to 500 characters long.
           items:
             type: string
         auto_merge_enabled:
@@ -2602,7 +2604,7 @@ components:
           type: boolean
         cors_allowed_origins:
           type: array
-          description: Stored as one JSON array, which must not exceed 500 characters.
+          description: The list, written as a JSON array, can be up to 500 characters long.
           items:
             type: string
         temporary_profile_retention_days:
@@ -2658,7 +2660,7 @@ components:
           type: string
     MatchExplanation:
       type: object
-      description: Absent on a task raised before explanations were recorded.
+      description: Can be absent on older review tasks.
       properties:
         rules:
           type: array
@@ -2680,8 +2682,22 @@ components:
                 type: integer
               match_strength:
                 type: string
+                description: |
+                  The match strength applied when the task was raised: the strength set on
+                  the rule, or else the one its `attribute_type` implies. Always present.
+                enum:
+                - HIGH
+                - MEDIUM
+                - LOW
               mismatch_strength:
                 type: string
+                description: |
+                  The mismatch strength applied when the task was raised: the strength set
+                  on the rule, or else the one its `attribute_type` implies. Always present.
+                enum:
+                - HIGH
+                - MEDIUM
+                - LOW
               score:
                 type: number
                 format: double

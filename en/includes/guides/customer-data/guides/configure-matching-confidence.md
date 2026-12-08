@@ -5,9 +5,7 @@
 Configure when matching profiles require administrator review or can be unified automatically. Match scores range from 0 to 1, with higher scores indicating greater similarity.
 
 <!-- vale WSO2-IAM.NoInformalAbbreviations = NO -->
-{% if product_name == "WSO2 Identity Server" %}
 To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cases/#get-an-access-token) for an M2M application that is authorized for the **Customer Data Service config management API**. Each request on this page names the scope that it needs.
-{% endif %}
 <!-- vale WSO2-IAM.NoInformalAbbreviations = YES -->
 
 {% set steps %}
@@ -15,13 +13,16 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/use-cas
 Manage these settings from the **Customer Data** page in the Console, under **Settings** → **Profile unification**. Select **Update** to save your changes.
 
 {% if product_name == "WSO2 Identity Server" %}
+
 ![Profile unification settings]({{base_path}}/assets/img/guides/customer-data/matching-confidence.png){: width="auto" style="display: block; margin: 0;"}
+
 {% else %}
-<!-- Placeholder: add the Asgardeo screenshot assets/img/guides/customer-data/matching-confidence.png -->
+
+{# TODO: Add the Asgardeo screenshot assets/img/guides/customer-data/matching-confidence.png #}
+
 {% endif %}
 
 {% endset %}
-{% if product_name == "WSO2 Identity Server" %}
 === "Console"
 
     {{ steps | indent(4) }}
@@ -126,9 +127,6 @@ Manage these settings from the **Customer Data** page in the Console, under **Se
     | [Review threshold](#review-threshold) | `manual_review_threshold` |
 
     Only the fields in the body change. A threshold outside the limits described on this page returns a `400` with the `CDS-16002` error code. Read the current values with `GET /config`. A threshold of `0` means that the default applies, and sending `0` sets a threshold back to its default. Changing them needs the `internal_cds_admin_config_update` scope, and reading them `internal_cds_admin_config_view`.
-{% else %}
-{{ steps }}
-{% endif %}
 
 By default, **Automatically unify high-confidence matches** and **Automatically unify exact-rule matches** are selected. The default automatic unification threshold is 1.00, and the default review threshold is 0.75. These defaults apply until you change the settings. They also apply when the settings of the organization can't be read.
 
@@ -179,7 +177,7 @@ A match that reaches the automatic unification threshold is still sent for revie
 - A rule on an attribute that blocks a merge disagrees, such as a different date of birth.
 - Most of the other rules that can compare the two profiles disagree.
 - Only one rule agrees, and its attribute doesn't identify a person on its own, such as a name. A rule on **Other** set to **Tolerant** counts as such a rule unless it's your highest-priority rule.
-- Only one rule agrees, and 50 or more profiles in the organization share the matched value.
+- Only one rule agrees, and many profiles in the organization share the matched value.
 
 These checks don't apply when the highest-priority rule that agrees is a unique identifier that matches exactly. They also don't apply when an **Exact** rule agrees while **Automatically unify exact-rule matches** is selected. See [how rules are evaluated]({{base_path}}/guides/customer-data/concepts/unification-rules#how-rules-are-evaluated).
 
@@ -207,7 +205,6 @@ The **Settings** page also has these sections:
 - **Applications with full profile access** — the applications allowed to access all the customer data on a profile. The list shows **Console** by default.
 - **Temporary profile retention** — temporary profiles that haven't been updated for the **Retention period** are deleted automatically. The **Cleanup interval** sets how often the cleanup runs. The defaults are 90 days and 30 days. The cleanup never deletes profiles that belong to a user or that are merged with another profile.
 
-{% if product_name == "WSO2 Identity Server" %}
 Through the API, these settings are the `cors_allowed_origins`, `system_applications`, `temporary_profile_retention_days`, and `temporary_profile_cleanup_interval_days` fields of `/config`. Each retention setting is a whole number of days, at least 1.
 
 !!! abstract ""
@@ -262,7 +259,6 @@ Through the API, these settings are the `cors_allowed_origins`, `system_applicat
         ```
 
 Only the fields in the body change. `system_applications` replaces the whole list, so include every application that keeps full profile access, such as the Console. Changing these settings needs the `internal_cds_admin_config_update` scope.
-{% endif %}
 
 ## Related
 

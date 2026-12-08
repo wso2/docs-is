@@ -291,7 +291,7 @@ Also clear the `profile_id` and the `anonymous_profile_tracker` that you stored 
 
 With the link API, your backend links the temporary profile to the user after the user signs in. This method has no domain requirement.
 
-1. Authorize your M2M application for the `internal_cds_profile_link` scope. Add this scope to the token request in step 1.{% if product_name == "WSO2 Identity Server" %} In a child organization, use the `internal_org_cds_profile_link` scope and the path of the organization. See [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations/#use-cdd-in-a-child-organization).{% endif %}
+1. Authorize your M2M application for the `internal_cds_profile_link` scope. Add this scope to the token request in step 1. In a child organization, use the `internal_org_cds_profile_link` scope and the path of the organization. See [Customer data in organizations]({{base_path}}/guides/customer-data/guides/customer-data-in-organizations/#use-cdd-in-a-child-organization).
 
 2. After the user self registers and signs in to your application, get the user ID. By default, the `sub` claim of the ID token holds the user ID.
 
