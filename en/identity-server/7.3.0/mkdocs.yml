@@ -801,7 +801,8 @@ nav:
         - Best practices: guides/customer-data/best-practices.md
         - Use cases:
           - Use-case overview: guides/customer-data/use-cases/index.md
-          - Unify anonymous and registered profiles: guides/customer-data/use-cases/unify-anonymous-and-registered-profiles.md
+          - Unify anonymous and registered profiles: guides/customer-data/use-cases/unify-anonymous-registered-profiles.md
+          - Link profiles at registration: guides/customer-data/use-cases/unify-anonymous-and-registered-profiles.md
           - Accumulate data across multiple devices: guides/customer-data/use-cases/accumulate-data-across-devices.md
           - Stitch user profiles across websites: guides/customer-data/use-cases/stitch-profiles-across-websites.md
           - Match profiles with similar details: guides/customer-data/use-cases/match-profiles-with-similar-details.md

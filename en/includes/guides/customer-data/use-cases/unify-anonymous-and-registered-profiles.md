@@ -1,7 +1,12 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
 {% set cd_name = "Customer Data Directory" %}
 
-# Unify anonymous and registered profiles
+# {% if product_name == "WSO2 Identity Server" %}Link profiles at registration{% else %}Unify anonymous and registered profiles{% endif %}
+
+{% if product_name == "WSO2 Identity Server" %}
+!!! tip
+    To try the whole journey from a terminal first, follow the quick start [Unify anonymous and registered profiles]({{base_path}}/guides/customer-data/use-cases/unify-anonymous-registered-profiles).
+{% endif %}
 
 This use case keeps a visitor's activity attached to them as they go from an anonymous visitor to a registered user.
 
