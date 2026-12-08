@@ -642,7 +642,7 @@ nav:
           - Manage unification rules: guides/customer-data/profile-unification/manage-unification-rules.md
           - Configure matching confidence: guides/customer-data/profile-unification/configure-matching-confidence.md
           - Review profile matches: guides/customer-data/profile-unification/review-profile-matches.md
-        - Administer CDD:
+        - Manage CDD:
           - Configure access and retention: guides/customer-data/administration/configure-access-and-retention.md
           - Configure child organization access: guides/customer-data/administration/configure-child-organization-access.md
           - Share attributes and unification rules: guides/customer-data/administration/share-profile-attributes-and-rules.md
