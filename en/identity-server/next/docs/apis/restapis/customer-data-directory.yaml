@@ -83,7 +83,7 @@ paths:
           items:
             type: string
         example:
-        - traits.city eq Colombo
+        - traits.city eq Austin
       - name: fuzzyFilter
         in: query
         required: false
@@ -2060,7 +2060,7 @@ components:
             additionalProperties: true
       example:
         traits:
-          city: Colombo
+          city: Austin
       additionalProperties: false
     ConsentRecord:
       type: object

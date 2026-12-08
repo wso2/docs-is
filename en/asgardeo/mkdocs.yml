@@ -640,6 +640,7 @@ nav:
           - Unify anonymous and registered profiles: guides/customer-data/use-cases/self-registration.md
           - Accumulate data across multiple devices: guides/customer-data/use-cases/cross-device.md
           - Stitch user profiles across websites: guides/customer-data/use-cases/lead-stitching.md
+          - Match profiles with similar details: guides/customer-data/use-cases/similar-profiles.md
       - Account configurations:
         - Account configurations: guides/account-configurations/index.md
         - Login security:
