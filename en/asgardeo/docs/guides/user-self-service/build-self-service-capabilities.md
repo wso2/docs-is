@@ -35,7 +35,7 @@ You can use the following {{ product_name }} APIs to enable self-service capabil
 
     - [List user details]({{base_path}}/apis/{{ scim_list_user }}/)
     - [Update user profile]({{base_path}}/apis/{{ scim_update_user_prof }}/)
-    - [Update user password]({{base_path}}/apis/{{ scim_update_pass }}/)
+    - [Update user password]({{base_path}}/apis/{{ scim_update_pass }}/) — restricted for organizations created on or after 2026-04-07; use the [Self Password Update API]({{base_path}}/apis/self-password-update-rest-api/) instead (see the [restrictions](#invoke-the-self-service-apis) below).
 
         !!! note
             To update the password of a user, update the `value` parameter of the API payload as follows:
@@ -107,6 +107,28 @@ Data:
   ]
 }
 ```
+
+!!! warning "SCIM 2.0 Me endpoint restrictions"
+    To improve the security of self-service password management, {{ product_name }} introduced a dedicated [Self Password Update API]({{base_path}}/apis/self-password-update-rest-api/), and the My Account portal now uses this API for password updates.
+
+    For organizations created on or after **2026-04-07**, the following apply to the SCIM 2.0 Me endpoint by default:
+
+    - Basic Authentication is blocked. Invoke the endpoint with an OAuth2 access token instead.
+    - Password updates through the Me endpoint (`PATCH /scim2/Me`) are blocked. Use the [Self Password Update API]({{base_path}}/apis/self-password-update-rest-api/) to update passwords.
+
+    Organizations created before this date are not affected by default, so existing integrations continue to work. An administrator can apply the same restrictions by setting the `disableBasicAuthForMeEndpoint` and `disablePasswordUpdateInMeEndpoint` compatibility settings to `true`. To do so, get an access token with the `internal_config_update` scope and call:
+
+    ``` curl
+    curl --location --request PATCH 'https://api.asgardeo.io/t/<org_name>/api/server/v1/configs/compatibility-settings' \
+    --header 'Content-Type: application/json' \
+    --header 'Authorization: Bearer <access_token>' \
+    --data '{
+        "scim2": {
+            "disableBasicAuthForMeEndpoint": true,
+            "disablePasswordUpdateInMeEndpoint": true
+        }
+    }'
+    ```
 
 ??? note "If you are using {{ product_name }}'s React SDK"
     You can use the <code>[httpRequest](https://github.com/asgardeo/asgardeo-auth-react-sdk/blob/main/API.md#httprequest)</code> method to invoke the APIs on {{ product_name }}'s React SDK.
