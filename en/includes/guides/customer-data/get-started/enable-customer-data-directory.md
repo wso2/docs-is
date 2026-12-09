@@ -39,6 +39,9 @@ The {{ cd_name }} keeps existing profiles, profile attributes, and unification r
 
 ## Next steps
 
+{% if product_name == "WSO2 Identity Server" %}
+
+- [Try the quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to capture anonymous activity and unify it with a registered user.{% endif %}
 - Learn how [profiles]({{base_path}}/guides/customer-data/concepts/profiles) and [profile unification]({{base_path}}/guides/customer-data/concepts/profile-unification) work.
 - [Set up API access]({{base_path}}/guides/customer-data/get-started/set-up-api-access) for the applications that call the {{ cd_name }}.
 - Define the [profile attributes]({{base_path}}/guides/customer-data/profile-data/manage-profile-attributes) and the [unification rules]({{base_path}}/guides/customer-data/profile-unification/manage-unification-rules) of your organization.

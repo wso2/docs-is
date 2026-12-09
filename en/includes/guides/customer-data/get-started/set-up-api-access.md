@@ -168,6 +168,14 @@ Authorize only the resources and scopes that each task needs. See [API resources
 
 For child-organization operations, see [Scopes of child organizations]({{base_path}}/references/customer-data/api-resources-and-scopes/#scopes-of-child-organizations).
 
+{% if product_name == "WSO2 Identity Server" %}
+
+## Next steps
+
+[Try the quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to capture anonymous activity and verify a unified profile using the API.
+
+{% endif %}
+
 ## Related
 
 - [Organizations]({{base_path}}/guides/customer-data/concepts/organizations)

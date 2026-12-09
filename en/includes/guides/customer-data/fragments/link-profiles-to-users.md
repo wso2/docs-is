@@ -38,16 +38,20 @@ A browser sends a cookie only to the domain for which the cookie is set. Thus, t
 
 ### Remove the cookie when the user signs out
 
-Your application owns the `cds_profile` cookie in the browser. When the user signs out or the session expires, {{ product_name }} stops linking the cookie to the user's profile. It does not remove the cookie from the browser. Remove the cookie in your backend's response to the sign-out request, with the same `Domain` and `Path` that you set it with:
+Your application must remove the `cds_profile` cookie from the browser when the user signs out or the application detects session expiry. Neither {{ product_name }} nor the {{ cd_name }} removes it automatically. When completing sign-out, expire the cookie in your backend's response using the `Domain` and `Path` values used to set it:
 
 ```http
 Set-Cookie: cds_profile=; Domain=example.com; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax
 ```
 
-Also clear the `profile_id` and the `anonymous_profile_tracker` that you stored in the session on your server, and create a new temporary profile for the activity that follows. Removing the cookie and the stored values keeps the activity of the next person who uses the browser apart from the profile of the user who signed out. This matters most on shared devices.
+Expire each `cds_profile` cookie using its original `Domain` and `Path`. For cookies set without `Domain`, send the deletion header from the same host without `Domain`.
+
+Avoid duplicate `cds_profile` cookies in registration, sign-in, and sign-out requests. They can disrupt linking or record activity against the previous user's profile after sign-out.
+
+Clear `profile_id` and `anonymous_profile_tracker` from your server-side session before creating a new temporary profile.
 
 !!! note
-    When an application forces the user to sign in again, for example with OIDC `prompt=login` or `max_age=0`, or with SAML `ForceAuthn`, {{ product_name }} does not detect that the previous session expired. The cookie then stays linked to the profile of the previous user. Remove the cookie at sign-out. When a session expires, no sign-out happens, so also remove the cookie in your response before you send the user to sign in again. A new sign-in on the browser then starts from a new temporary profile.
+    Forcing another sign-in with OIDC `prompt=login` or `max_age=0`, or SAML `ForceAuthn`, does not clear the profile cookie. If your application detects session expiry, remove the cookie before starting another sign-in.
 
 ## Link from your backend
 

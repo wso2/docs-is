@@ -1,11 +1,11 @@
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
 {% set cd_name = "Customer Data Directory" %}
 
-# {% if product_name == "WSO2 Identity Server" %}Link profiles at registration{% else %}Unify anonymous and registered profiles{% endif %}
+# Unify anonymous and registered profiles
 
 {% if product_name == "WSO2 Identity Server" %}
 !!! tip
-    To try the whole journey from a terminal first, follow the quick start [Unify anonymous and registered profiles]({{base_path}}/guides/customer-data/use-cases/unify-anonymous-registered-profiles).
+    To try the whole journey from a terminal first, follow the [Quickstart: Unify anonymous and registered profiles]({{base_path}}/guides/customer-data/get-started/unify-profiles/).
 {% endif %}
 
 This use case keeps a visitor's activity attached to them as they go from an anonymous visitor to a registered user.
@@ -15,7 +15,7 @@ A visitor interacts with your application anonymously, so their activity is coll
 1. The visitor interacts anonymously. A temporary profile is created and collects that activity.
 2. The visitor self registers and signs in. The temporary profile gets the new user's `user_id`. The link comes from the profile cookie that {{ product_name }} reads, or from your backend through the link API.
 3. The user's permanent profile holds the activity from before registration. With the profile cookie, the temporary profile becomes that permanent profile. If the user already has a permanent profile, the profiles that share the `user_id` merge automatically.
-4. If the browser keeps the profile cookie, later activity on that browser maps to the same user until the user signs out or the session expires. After that, the cookie is no longer active, and the next request to [create a profile](#implement) with it creates a new temporary profile. Your application removes the cookie from the browser when the user signs out. See [Remove the cookie when the user signs out]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#remove-the-cookie-when-the-user-signs-out).
+4. While the profile cookie is active, later browser activity maps to the same user. At sign-out or when your application detects session expiry, remove the cookie and [create a new temporary profile](#implement). See [Remove the cookie when the user signs out]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#remove-the-cookie-when-the-user-signs-out).
 
 Registration is the deterministic signal that ties the activity to the user, so **no unification rule is required** for this scenario.
 
@@ -83,7 +83,7 @@ A new profile returns `201`.
 !!! note
     The response also has a `Set-Cookie` header for the `cds_profile` cookie. This header goes to your backend, not to the visitor's browser. If you use the [profile cookie]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#link-with-the-profile-cookie), your backend must set the cookie in the browser.
 
-    If the visitor's browser already has a `cds_profile` cookie, send it in the `Cookie` header of this request. If that cookie is still active, the service returns the profile of the cookie with `200 OK` and does not create a new profile.
+    If the visitor's browser already has a `cds_profile` cookie, send it in the `Cookie` header of this request. An active cookie returns its profile with `200 OK`. An inactive cookie creates a new temporary profile with `201 Created`.
 
 ![Temporary profile in the profile list]({{base_path}}/assets/img/guides/customer-data/temporary-profiles-list.png){: width="auto" style="display: block; margin: 0;"}
 

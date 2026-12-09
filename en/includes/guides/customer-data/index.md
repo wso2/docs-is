@@ -11,6 +11,9 @@ The {{ cd_name }} ({{ cd_short }}) collects and unifies data about your end user
 
 {% if product_name == "WSO2 Identity Server" %}
 In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the Identity Server. It has to be deployed and connected to the Identity Server before you enable it for an organization.
+
+!!! tip "Try {{ cd_short }}"
+    Follow the [quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to capture anonymous activity, create a user account, and verify their unified profile with `curl`.
 {% endif %}
 
 ## What you can do with it

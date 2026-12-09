@@ -25,19 +25,11 @@ These guides show common patterns for integrating with the {{ cd_name }} from yo
 
 ## Use cases
 
-<!-- markdownlint-disable MD056 -->
 | Read | Use this when |
 | --- | --- |
-{%- if product_name == "WSO2 Identity Server" %}
-| [Unify anonymous and registered profiles]({{base_path}}/guides/customer-data/use-cases/unify-anonymous-registered-profiles) | You want to try the journey from an anonymous visitor to a registered user end to end, with `curl` commands and the Console. |
-| [Link profiles at registration]({{base_path}}/guides/customer-data/use-cases/unify-anonymous-and-registered-profiles) | A visitor interacts anonymously, then signs up, and their activity is consolidated into the new profile. |
-{%- else %}
 | [Unify anonymous and registered profiles]({{base_path}}/guides/customer-data/use-cases/unify-anonymous-and-registered-profiles) | A visitor interacts anonymously, then signs up, and their activity is consolidated into the new profile. |
-{%- endif %}
 | [Accumulate data across multiple devices]({{base_path}}/guides/customer-data/use-cases/accumulate-data-across-devices) | A user interacts anonymously across multiple devices and then signs in, and their activity is consolidated into a single profile. |
 | [Stitch user profiles across websites]({{base_path}}/guides/customer-data/use-cases/stitch-profiles-across-websites) | A visitor interacts anonymously across multiple applications or domains, and their activity is consolidated into a single profile based on a shared identifier, after an administrator confirms the match. |
 | [Match profiles with similar details]({{base_path}}/guides/customer-data/use-cases/match-profiles-with-similar-details) | A person gives their details without signing in, and you check for a profile with similar details, so staff can merge the profiles or keep them apart. |
-
-<!-- markdownlint-enable MD056 -->
 
 {% endif %}
