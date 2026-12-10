@@ -46,6 +46,12 @@
     margin: 0 auto 10px;
 }
 
+/* This stylesheet loads only on the home pages. Keep the sticky header
+   above the search container while search is open or the page scrolls. */
+.md-header {
+    z-index: 6;
+}
+
 .md-home-search-input-label {
     margin-bottom: 0.5em;
 }
