@@ -23,7 +23,7 @@ Make sure [tolerant matching is turned on]({{base_path}}/guides/customer-data/pr
 
 1. [Create a unification rule]({{base_path}}/guides/customer-data/profile-unification/manage-unification-rules/#create-a-rule) on the email address of the patient, for example the `emailaddress` identity attribute. Set **What this attribute holds** to **Email address**, and set the matching method to **Tolerant**. An attribute can have only one rule, so if an **Exact** rule on the email address already exists, [edit it]({{base_path}}/guides/customer-data/profile-unification/manage-unification-rules/#edit-a-rule) instead.
 2. Create a second unification rule on the name of the patient, for example the `displayName` identity attribute. Set **What this attribute holds** to **Name**, and set the matching method to **Tolerant**.
-3. Go to **Customer Data**, select **Settings** → **Profile unification**, select **Always require administrator approval**, and select **Update**. See [Configure matching confidence]({{base_path}}/guides/customer-data/profile-unification/configure-matching-confidence).
+3. Go to **Customer Data** and select **Settings**. In the **Profile unification** section, select **Always require administrator approval**, and select **Update**. See [Configure matching confidence]({{base_path}}/guides/customer-data/profile-unification/configure-matching-confidence).
 
 A similarity search compares only the attributes that active rules use, so the same two rules decide both the search and the review.
 

@@ -85,8 +85,6 @@ A new profile returns `201`.
 
     If the visitor's browser already has a `cds_profile` cookie, send it in the `Cookie` header of this request. An active cookie returns its profile with `200 OK`. An inactive cookie creates a new temporary profile with `201 Created`.
 
-![Temporary profile in the profile list]({{base_path}}/assets/img/guides/customer-data/temporary-profiles-list.png){: width="auto" style="display: block; margin: 0;"}
-
 **3. Capture activity against that profile.** As the visitor acts, write the activity to their profile.
 
 Where you write the value depends on the attribute's **scope**, and you must target the same scope the attribute was defined in:
@@ -193,8 +191,6 @@ The response of an update is filtered by [consent]({{base_path}}/guides/customer
 !!! note
     Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`. Your application can write its own application data only after an application data attribute is defined for it; until then, that request also returns `403`.
 
-![Activity captured in the profile attributes section]({{base_path}}/assets/img/guides/customer-data/profile-attributes-captured.png){: width="auto" style="display: block; margin: 0;"}
-
 **4. Link the temporary profile to the new user.** The {{ cd_name }} must know which temporary profile belongs to the new user. Use one of these methods:
 
 | Method | Use it when | What links the profile |
@@ -205,8 +201,6 @@ The response of an update is filtered by [consent]({{base_path}}/guides/customer
 Choose the method that fits your setup. You can also use the two methods together. If the profile is already linked to the same user, the link API makes no change.
 
 **5. The permanent profile holds the activity.** With the profile cookie, the linked temporary profile becomes the user's permanent profile, which now holds the pre-registration activity. If the user already has a permanent profile, the two profiles share the `user_id` and merge automatically. This is the case with the link API when {{ product_name }} has created a permanent profile for the user at registration.
-
-![The permanent profile holding the pre-registration activity]({{base_path}}/assets/img/guides/customer-data/permanent-profile-view.png){: width="auto" style="display: block; margin: 0;"}
 
 {% include "../fragments/link-profiles-to-users.md" %}
 

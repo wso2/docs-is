@@ -81,8 +81,6 @@ If your backend links profiles through the link API, also request the `internal_
         }
         ```
 
-![Two temporary profiles in the profile list]({{base_path}}/assets/img/guides/customer-data/temporary-profiles-list.png){: width="auto" style="display: block; margin: 0;"}
-
 **3. Capture activity against that profile.** As the visitor acts, write the activity to their profile. Each device writes to its own temporary profile, so your application needs no cross-device coordination.
 
 Where you write the value depends on the attribute's **scope**, and you must target the same scope the attribute was defined in:
@@ -189,8 +187,6 @@ The response of an update is filtered by [consent]({{base_path}}/guides/customer
 !!! note
     Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`. Your application can write its own application data only after an application data attribute is defined for it; until then, that request also returns `403`.
 
-![Activity captured in the profile attributes section]({{base_path}}/assets/img/guides/customer-data/profile-attributes-captured.png){: width="auto" style="display: block; margin: 0;"}
-
 **4. Link each device's profile to the user.** When the user signs in on a device, link the temporary profile of **that device** to the user. Use one of these methods:
 
 - **Profile cookie.** On each device, your backend sets the `cds_profile` cookie with the `anonymous_profile_tracker` of that device. When the user signs in on the device, {{ product_name }} reads the cookie and links the profile of that device to the user. This method needs the same parent domain for your application and {{ product_name }}, and every host under that domain must be one that you trust. Your application also removes the cookie when the user signs out on the device. For the cookie attributes, the domain setup, and sign-out, see [Link with the profile cookie]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#link-with-the-profile-cookie).
@@ -236,8 +232,6 @@ The response of an update is filtered by [consent]({{base_path}}/guides/customer
 As the user signs in on each device, every one of their temporary profiles gains the same `user_id`. In the samples, John Smith's permanent profile then lists both temporary profiles in `merged_from`, and its `interests` hold the values from both devices. See the sample in [View a profile]({{base_path}}/guides/customer-data/profiles/manage-profiles/#view-a-profile).
 
 **5. Profiles merge automatically.** The temporary profiles that now share the same `user_id` — one from each device — are all merged into the single permanent profile. Because multiple profiles merge into one, attributes defined with the `combine` merge strategy keep the activity from **every** device; with `overwrite`, only the last-merged device's value would survive (see [Configure](#configure)).
-
-![The permanent profile holding activity merged from both devices]({{base_path}}/assets/img/guides/customer-data/permanent-profile-view.png){: width="auto" style="display: block; margin: 0;"}
 
 To recognize a returning person who gives their details before signing in, search for profiles with similar values. See [Match profiles with similar details]({{base_path}}/guides/customer-data/use-cases/match-profiles-with-similar-details).
 

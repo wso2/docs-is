@@ -53,7 +53,7 @@ Save a trip as a guest in Wayfinder, a sample travel application. Then sign in a
 
         Setup uses a temporary application to provision the CDD schema and consent categories, then removes it. The two Wayfinder applications remain available for the walkthrough.
 
-        - In **Applications**, open **Wayfinder sample - web** to see its OpenID Connect settings. Under **Wayfinder sample - CDD access** > **API Authorization**, you can see the scopes the backend uses to create, read, update, and link profiles and work with consent. [Set up API access]({{base_path}}/guides/customer-data/get-started/set-up-api-access/)
+        - In **Applications**, open **Wayfinder sample - web** to see its OpenID Connect settings. Under **Wayfinder sample - CDD access** > **Authorization**, you can see the scopes the backend uses to create, read, update, and link profiles and work with consent. [Set up API access]({{base_path}}/guides/customer-data/get-started/set-up-api-access/)
         - In **Customer Data** > **Profile Attributes**, look for the sample attributes. The three destination attributes use **Combine** and allow multiple values. **Preferred cabin** and **Newsletter email** use **Overwrite** and hold one value each. [Merge strategies]({{base_path}}/guides/customer-data/concepts/profile-attributes/#merge-strategies)
         - Use the CDD API to see which attributes each consent category covers. [Manage consent categories]({{base_path}}/guides/customer-data/profile-data/manage-consent-categories/)
 

@@ -11,12 +11,19 @@ Your backend and your administration tools call the [{{ cd_name }} API]({{base_p
 ## Set up the application
 
 1. On the Console, go to **Applications** and select your M2M application.
-2. Go to the **API Authorization** tab, and authorize the Customer Data Service API resources that hold the scopes your backend needs. Authorize only those scopes. See [API resources and scopes](#api-resources-and-scopes). The [use cases]({{base_path}}/guides/customer-data/use-cases/) need the following scopes:
+2. Go to the **Authorization** tab, and authorize the Customer Data Service API resources that hold the scopes your backend needs. Authorize only those scopes. See [API resources and scopes](#api-resources-and-scopes). The [use cases]({{base_path}}/guides/customer-data/use-cases/) need the following scopes:
     - `internal_cds_profile_create`, `internal_cds_profile_update`, and `internal_cds_profile_view`, from the **Customer Data Service profile management API**.
     - `internal_cds_profile_link`, from the same API, if your backend links profiles through the link API.
 3. Go to the **Protocol** tab. Under **Access Token**:
     - Set **Token type** to **JWT**.
-    - Add `iam-cds` to **Audience**. Keep the client ID of the application, which the field holds by default.
+    - Add `iam-cds` to **Audience**. The client ID of the application remains an audience by default.
+
+    {% if product_name == "WSO2 Identity Server" %}
+
+    ![Access Token settings with the JWT token type and the iam-cds audience]({{base_path}}/assets/img/guides/customer-data/m2m-access-token-audience.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
+
+    {% endif %}
+
 4. Click **Update**.
 
 ## Get an access token
@@ -46,7 +53,7 @@ A token for a child organization has the same requirements as a token for the ro
 1. In the root organization, [set up the M2M application](#set-up-the-application) to issue JWT access tokens with the `iam-cds` audience.
 2. [Share the application]({{base_path}}/guides/organization-management/share-applications/) with the child organizations. The **Organization Switch** grant type is shown only after you share the application.
 3. In the **Protocol** tab of the application, add **Organization Switch** to **Allowed grant types**, and click **Update**.
-4. In the **API Authorization** tab, authorize the Customer Data Service API resources of organizations, whose names end with **(organization)**, for the `internal_org_cds_*` scopes that your backend needs. For example, authorize the **Customer Data Service profile management API (organization)** for `internal_org_cds_profile_view`.
+4. In the **Authorization** tab, authorize the Customer Data Service API resources of organizations, whose names end with **(organization)**, for the `internal_org_cds_*` scopes that your backend needs. For example, authorize the **Customer Data Service profile management API (organization)** for `internal_org_cds_profile_view`.
 5. Get a token of the root organization with the client credentials grant. Request the `internal_org_cds_*` scopes that your backend needs.
 
     !!! abstract ""

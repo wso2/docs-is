@@ -5,8 +5,6 @@
 
 A **profile** is the central entity in the {{ cd_name }}. It represents a single person's collected data, their identity attributes, behavioral traits, and per application data unified across all interactions.
 
-![Profile List]({{base_path}}/assets/img/guides/customer-data/temporary-profiles-list.png){: width="auto" style="display: block; margin: 0;"}
-
 ---
 
 ## Temporary and permanent profiles
@@ -82,8 +80,6 @@ For what happens when the {{ cd_name }} can't be reached, see [Data sync with {{
 !!! note "Application data"
     - `application_data` uses the application ID as its key{% if product_name == "WSO2 Identity Server" %}, or the OAuth client ID when `application_identifier_type` in `<CDD_HOME>/repository/conf/deployment.yaml` is `client_id`{% endif %}.
     - `GET /profiles/{profileId}` returns `application_data` only when you pass `includeApplicationData=true`, and then returns only the entry of the calling application, filtered by consent. See [How consent filters a profile]({{base_path}}/guides/customer-data/concepts/consent#how-consent-filters-a-profile).
-
-![Profile Structure]({{base_path}}/assets/img/guides/customer-data/profile-structure.png){: width="auto" style="display: block; margin: 0;"}
 
 ---
 
