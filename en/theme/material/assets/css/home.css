@@ -40,6 +40,8 @@
 
 .md-home-search-container {
     position: relative;
+    /* Keep the search results dropdown above the home page sections below it. */
+    z-index: 5;
     isolation: isolate;
     margin: 0 auto 10px;
 }
