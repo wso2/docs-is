@@ -89,3 +89,4 @@ cd_name
 cd_lower
 cd_short
 cd_title
+Wayfinder
