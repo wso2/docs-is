@@ -106,6 +106,8 @@ extra_javascript:
   - assets/js/theme.js
   - assets/js/copy-page.js
   - assets/js/product-toggle.js
+  - assets/libs/minisearch/7.2.0/index.min.js
+  - assets/js/search-query.js
 
 extra:
   material:
