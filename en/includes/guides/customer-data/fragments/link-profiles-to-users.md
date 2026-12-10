@@ -38,7 +38,7 @@ A browser sends a cookie only to the domain for which the cookie is set. Thus, t
 
 ### Remove the cookie when the user signs out
 
-Your application must remove the `cds_profile` cookie from the browser when the user signs out or the application detects session expiry. Neither {{ product_name }} nor the {{ cd_name }} removes it automatically. When completing sign-out, expire the cookie in your backend's response using the `Domain` and `Path` values used to set it:
+Your application must remove the `cds_profile` cookie from the browser when the user signs out or the application detects session expiry. Neither {{ product_name }} nor the {{ cd_name }} removes it automatically. Remove it only after the sign-out request reaches {{ product_name }}, which uses the cookie to unlink it from the user. Expire the cookie in your backend's response using the `Domain` and `Path` values used to set it:
 
 ```http
 Set-Cookie: cds_profile=; Domain=example.com; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax
