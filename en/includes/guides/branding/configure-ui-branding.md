@@ -51,7 +51,7 @@ Follow the steps given below to configure branding preferences:
 
     !!! note
         {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.3.0") %}
-        - In application-specific branding, you can edit the **Text** tab only after you select an application. An application without its own text preferences shows the text of its organization. See [Text preferences](#text-preferences).
+        - In application-specific branding, you can edit the **Text** tab only after you select an application. An application without its own text preferences inherits them in the order described in [Text preferences](#text-preferences).
         {% else %}
         - Text branding is currently not available for application-specific branding. You can still configure text branding at the organization level, and it will apply to all applications unless overridden by application-specific branding in other areas.
         {% endif %}

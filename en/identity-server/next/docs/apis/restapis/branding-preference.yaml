@@ -291,7 +291,7 @@ paths:
       summary: Get Custom text of a tenant.
       description: |
         This API provides the capability to retrieve the existing custom text configurations of a tenant or an application (type=APP, name=application ID) for the specified screen and locale.<br>
-        If there is no custom texts available for the requested locale, API will check for the default locale('en-US') and return it.<br>
+        If the locale is not specified, the default locale('en-US') is used. If there is no custom text available for the requested locale, a not found error is returned.<br>
         
           <b>Scope(Permission) required:</b> None
       parameters:
@@ -476,7 +476,7 @@ paths:
       summary: Resolve custom text of an organization.
       description: |
         This API provides the capability to retrieve the custom text configurations of an organization/specific application.<br>
-        If there is no custom text available for the requested locale, API will check for the default locale('en-US') and return it.<br>
+        If the locale is not specified, the default locale('en-US') is used. If there is no custom text available for the requested locale at any level, a not found error is returned.<br>
         If there is no custom text available for the requested organization, API will check for the parent organization's custom text configurations and return it.<br>
         For an application (type=APP, name=application ID), the custom text is resolved in the following order: the application's custom text, the organization's custom text, and then for each ancestor organization, the shared application's custom text followed by the ancestor organization's custom text.<br>
         
