@@ -783,7 +783,7 @@ nav:
       - Customer Data:
         - Overview: guides/customer-data/index.md
         - Get started:
-          - Wayfinder quickstart: guides/customer-data/get-started/unify-profiles.md
+          - Quickstart: guides/customer-data/get-started/unify-profiles.md
           - Enable Customer Data Directory: guides/customer-data/get-started/enable-customer-data-directory.md
           - Set up API access: guides/customer-data/get-started/set-up-api-access.md
         - Concepts:

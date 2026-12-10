@@ -13,7 +13,7 @@ The {{ cd_name }} ({{ cd_short }}) collects and unifies data about your end user
 In {{ product_name }}, the {{ cd_name }} runs as a separate service beside the Identity Server. It has to be deployed and connected to the Identity Server before you enable it for an organization.
 
 !!! tip "Try {{ cd_short }}"
-    Follow the [Wayfinder quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to save a trip as a guest and find it on your account after signing in.
+    Follow the [quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to save a trip as a guest and find it on your account after signing in.
 {% endif %}
 
 ## What you can do with it

@@ -41,7 +41,7 @@ The {{ cd_name }} keeps existing profiles, profile attributes, and unification r
 
 {% if product_name == "WSO2 Identity Server" %}
 
-- [Try the Wayfinder quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to save a trip as a guest and verify the unified profile.
+- [Try the quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to save a trip as a guest and verify the unified profile.
 
 {% endif %}
 

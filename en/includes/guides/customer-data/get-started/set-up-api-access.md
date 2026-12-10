@@ -179,7 +179,7 @@ For child-organization operations, see [Scopes of child organizations]({{base_pa
 
 ## Next steps
 
-[Try the Wayfinder quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to see profile unification in a sample application.
+[Try the quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to see profile unification in a sample application.
 
 {% endif %}
 
