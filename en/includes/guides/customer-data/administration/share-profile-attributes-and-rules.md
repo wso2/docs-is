@@ -27,7 +27,7 @@ Share each trait or application data attribute that child organizations need. Id
     - **Share the attribute with selected organizations**: select the child organizations as you do for the [organization access]({{base_path}}/guides/customer-data/administration/configure-child-organization-access/#choose-the-child-organizations-that-use-cdd). **Share with its existing and future child organizations** also shares it with the organizations below.
 4. Select **Save**.
 
-![Share a profile attribute]({{base_path}}/assets/img/guides/customer-data/share-profile-attribute.png){: width="auto" style="display: block; margin: 0;"}
+    ![Sharing tab of a trait attribute shared with one selected organization and its child organizations]({{base_path}}/assets/img/guides/customer-data/share-profile-attribute.png){: width="700" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
 {% endset %}
 === "Console"
@@ -208,8 +208,6 @@ Share each rule that child organizations should unify their profiles with.
 2. Select a rule, and open its **Sharing** tab.
 3. Select how the rule is shared, the same way as for a [profile attribute](#share-profile-attributes).
 4. Select **Save**.
-
-![Share a unification rule]({{base_path}}/assets/img/guides/customer-data/share-unification-rule.png){: width="auto" style="display: block; margin: 0;"}
 
 {% endset %}
 === "Console"

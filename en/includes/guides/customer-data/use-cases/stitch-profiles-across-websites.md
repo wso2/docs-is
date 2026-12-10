@@ -34,7 +34,7 @@ This use case is driven by a **unification rule** that you define from the Conso
 4. Set **How it is matched** to **Exact**, and **What this attribute holds** to the kind of identifier, for example **Email address**.
 5. Set a **Priority**, and select **Enable this rule immediately**.
 6. Click **Create Rule**.
-7. Select **Settings** → **Profile unification**, select **Always require administrator approval**, and select **Update**. See [Configure matching confidence]({{base_path}}/guides/customer-data/profile-unification/configure-matching-confidence).
+7. Go back to **Customer Data** and select **Settings**. In the **Profile unification** section, select **Always require administrator approval**, and select **Update**. See [Configure matching confidence]({{base_path}}/guides/customer-data/profile-unification/configure-matching-confidence).
 <!-- vale WSO2-IAM.TooWordy = YES -->
 
 When two profiles share the same value for the match attribute, the service sends the pair for review. For the concepts and the full field reference, see [Profile unification]({{base_path}}/guides/customer-data/concepts/profile-unification) and [Manage unification rules]({{base_path}}/guides/customer-data/profile-unification/manage-unification-rules).

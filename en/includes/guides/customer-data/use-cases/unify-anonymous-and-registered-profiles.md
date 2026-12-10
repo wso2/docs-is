@@ -3,6 +3,11 @@
 
 # Unify anonymous and registered profiles
 
+{% if product_name == "WSO2 Identity Server" %}
+!!! tip
+    Try this journey in a sample application with the [quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/).
+{% endif %}
+
 This use case keeps a visitor's activity attached to them as they go from an anonymous visitor to a registered user.
 
 A visitor interacts with your application anonymously, so their activity is collected against a **temporary profile**. Later they self register and sign in. The {{ cd_name }} links that temporary profile to the new user. With the profile cookie, the temporary profile becomes the user's **permanent profile**. If the user already has a permanent profile, the two profiles merge. Either way, the activity captured before registration stays attached to the account.
@@ -10,7 +15,7 @@ A visitor interacts with your application anonymously, so their activity is coll
 1. The visitor interacts anonymously. A temporary profile is created and collects that activity.
 2. The visitor self registers and signs in. The temporary profile gets the new user's `user_id`. The link comes from the profile cookie that {{ product_name }} reads, or from your backend through the link API.
 3. The user's permanent profile holds the activity from before registration. With the profile cookie, the temporary profile becomes that permanent profile. If the user already has a permanent profile, the profiles that share the `user_id` merge automatically.
-4. If the browser keeps the profile cookie, later activity on that browser maps to the same user until the user signs out or the session expires. After that, the cookie is no longer active, and the next request to [create a profile](#implement) with it creates a new temporary profile. Your application removes the cookie from the browser when the user signs out. See [Remove the cookie when the user signs out]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#remove-the-cookie-when-the-user-signs-out).
+4. While the profile cookie is active, later browser activity maps to the same user. At sign-out, remove the cookie only after the sign-out request reaches {{ product_name }}. When your application detects session expiry, remove it right away. Then [create a new temporary profile](#implement) without sending the old cookie. See [Remove the cookie when the user signs out]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#remove-the-cookie-when-the-user-signs-out).
 
 Registration is the deterministic signal that ties the activity to the user, so **no unification rule is required** for this scenario.
 
@@ -78,9 +83,7 @@ A new profile returns `201`.
 !!! note
     The response also has a `Set-Cookie` header for the `cds_profile` cookie. This header goes to your backend, not to the visitor's browser. If you use the [profile cookie]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#link-with-the-profile-cookie), your backend must set the cookie in the browser.
 
-    If the visitor's browser already has a `cds_profile` cookie, send it in the `Cookie` header of this request. If that cookie is still active, the service returns the profile of the cookie with `200 OK` and does not create a new profile.
-
-![Temporary profile in the profile list]({{base_path}}/assets/img/guides/customer-data/temporary-profiles-list.png){: width="auto" style="display: block; margin: 0;"}
+    If the visitor's browser already has a `cds_profile` cookie, send it in the `Cookie` header of this request. An active cookie returns its profile with `200 OK`. An inactive cookie creates a new temporary profile with `201 Created`.
 
 **3. Capture activity against that profile.** As the visitor acts, write the activity to their profile.
 
@@ -188,8 +191,6 @@ The response of an update is filtered by [consent]({{base_path}}/guides/customer
 !!! note
     Unless the organization lists your application in its `system_applications` setting, your application can write only its own application data. A request that writes the application data of another application returns `403`. Your application can write its own application data only after an application data attribute is defined for it; until then, that request also returns `403`.
 
-![Activity captured in the profile attributes section]({{base_path}}/assets/img/guides/customer-data/profile-attributes-captured.png){: width="auto" style="display: block; margin: 0;"}
-
 **4. Link the temporary profile to the new user.** The {{ cd_name }} must know which temporary profile belongs to the new user. Use one of these methods:
 
 | Method | Use it when | What links the profile |
@@ -200,8 +201,6 @@ The response of an update is filtered by [consent]({{base_path}}/guides/customer
 Choose the method that fits your setup. You can also use the two methods together. If the profile is already linked to the same user, the link API makes no change.
 
 **5. The permanent profile holds the activity.** With the profile cookie, the linked temporary profile becomes the user's permanent profile, which now holds the pre-registration activity. If the user already has a permanent profile, the two profiles share the `user_id` and merge automatically. This is the case with the link API when {{ product_name }} has created a permanent profile for the user at registration.
-
-![The permanent profile holding the pre-registration activity]({{base_path}}/assets/img/guides/customer-data/permanent-profile-view.png){: width="auto" style="display: block; margin: 0;"}
 
 {% include "../fragments/link-profiles-to-users.md" %}
 

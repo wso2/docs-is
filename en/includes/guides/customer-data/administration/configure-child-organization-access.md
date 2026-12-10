@@ -35,8 +35,6 @@ CDD keeps its own copy of the organization tree, and needs it before you choose 
 
 The sync runs in the background. When it completes, the page shows the organization access.
 
-![Sync organizations]({{base_path}}/assets/img/guides/customer-data/organization-sync.png){: width="auto" style="display: block; margin: 0;"}
-
 {% endset %}
 === "Console"
 
@@ -129,7 +127,7 @@ The organization access lists the child organizations that can use CDD. Until yo
     - Clear it to allow the organization only.
 4. Select **Save**.
 
-![Organization access]({{base_path}}/assets/img/guides/customer-data/organization-access.png){: width="auto" style="display: block; margin: 0;"}
+    ![Organization Access Settings allowing selected organizations, with one organization and its child organizations selected]({{base_path}}/assets/img/guides/customer-data/organization-access.png){: width="800" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
 {% endset %}
 === "Console"

@@ -12,7 +12,14 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/get-sta
 {% set steps %}
 
 1. On the Console, go to **Customer Data**.
-2. The **Profiles** list shows each profile of your organization with its **Profile Type**: **Temporary**, **Permanent**, or **Unified**. **Unified Profiles** shows the profiles merged into it.
+2. The **Profiles** list shows each profile of your organization with its **Profile Type**: **Permanent** for a profile that is linked to a user, otherwise **Temporary**. The profiles merged into a profile are listed on that profile's **Unified Profiles** tab.
+
+    {% if product_name == "WSO2 Identity Server" %}
+
+    ![Profiles list with temporary profiles and permanent profiles that show the user's name]({{base_path}}/assets/img/guides/customer-data/profiles-list.png){: width="800" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
+
+    {% endif %}
+
 3. To find a profile, search the list by its profile ID.
 
 {% endset %}
@@ -33,8 +40,19 @@ For exact filtering, similarity search, returned attributes, and pagination, see
 {% set steps %}
 
 1. On the Console, go to **Customer Data**, and select a profile in the **Profiles** list.
-2. The **General** tab shows the **Profile ID** and the **User ID** of a permanent profile. It also shows the **Created Date**, the **Updated Date**, the **Location** of the profile in the API, and the **Profile Data**.
+2. The **General** tab shows the **Profile ID** and the **User ID** of a permanent profile. It also shows the **Created Date**, the **Updated Date**, and the **Profile Data**, which you can view or export.
+
+    {% if product_name == "WSO2 Identity Server" %}
+
+    ![General tab of a permanent profile with its IDs, dates, and profile data]({{base_path}}/assets/img/guides/customer-data/profile-general-tab.png){: width="700" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
+
+    {% endif %}
+
 3. The **Unified Profiles** tab lists the profiles merged into this profile.
+
+{% if product_name == "WSO2 Identity Server" %}
+You can also open the profile of a user from **User Management** > **Users**. Select the user, and on the **Profile** tab, select **View Customer Profile**.
+{% endif %}
 
 {% endset %}
 === "Console"
@@ -211,9 +229,11 @@ When a visitor registers or signs in, link their temporary profile to the user w
 
 Deleting a profile also deletes its cookies, application data, and consent records. Deletion is permanent.
 
+The Console deletes only temporary profiles. To delete a permanent profile, use the API.
+
 {% set steps %}
 
-1. On the Console, go to **Customer Data**, and select a profile in the **Profiles** list.
+1. On the Console, go to **Customer Data**, and select a temporary profile in the **Profiles** list.
 2. In the **Danger Zone**, select **Delete profile**, and confirm.
 
 {% endset %}

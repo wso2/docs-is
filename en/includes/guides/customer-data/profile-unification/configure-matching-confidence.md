@@ -10,11 +10,11 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/get-sta
 
 {% set steps %}
 
-Manage these settings from the **Customer Data** page in the Console, under **Settings** → **Profile unification**. Select **Update** to save your changes.
+Manage these settings in the Console: go to **Customer Data**, select **Settings**, and find the **Profile unification** section of the page. Select **Update** to save your changes.
 
 {% if product_name == "WSO2 Identity Server" %}
 
-![Profile unification settings]({{base_path}}/assets/img/guides/customer-data/matching-confidence.png){: width="auto" style="display: block; margin: 0;"}
+![Profile unification settings with the thresholds and the How matches will be handled bar]({{base_path}}/assets/img/guides/customer-data/matching-confidence.png){: width="700" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
 {% else %}
 

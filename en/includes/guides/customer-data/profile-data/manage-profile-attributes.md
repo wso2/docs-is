@@ -17,7 +17,7 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/get-sta
 1. From the Console, go to **Customer Data** and select **Profile Attributes**.
 2. The list shows every attribute defined for your organization, each tagged with its scope.
 
-![Profile Attribute View]({{base_path}}/assets/img/guides/customer-data/profile-attribute-view.png){: width="auto" style="display: block; margin: 0;"}
+    ![Profile Attributes list with the Identity Attributes section and attributes tagged with their scope]({{base_path}}/assets/img/guides/customer-data/profile-attribute-view.png){: width="800" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
 {% endset %}
 === "Console"
@@ -208,7 +208,11 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
     - **Merge Strategy** — **Overwrite** or **Combine**. Determines how the values of the attribute from different profiles are merged when the profiles are unified. Choose **Combine** for attributes where both pre- and post-merge values should be kept (e.g. interest tags).
 4. Click **Finish**.
 
-![Scopes]({{base_path}}/assets/img/guides/customer-data/scopes.gif){: width="auto" style="display: block; margin: 0;"}
+    {% if product_name == "WSO2 Identity Server" %}
+
+    ![Type & Configuration step with multiple values allowed and the Combine merge strategy]({{base_path}}/assets/img/guides/customer-data/add-profile-attribute-type-configuration.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
+
+    {% endif %}
 
 {% endset %}
 === "Console"

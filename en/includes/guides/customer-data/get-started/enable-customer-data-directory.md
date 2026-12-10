@@ -21,9 +21,9 @@ The {{ cd_name }} is disabled by default. Enable it for your organization from t
 
 Once enabled, the page shows the profiles collected for your organization, along with **Organization Access Settings**, **Profile Attributes**, **Unification Rules**, and **Review Tasks**. Select **Settings** at the top of the page to configure how the {{ cd_name }} behaves for your organization.
 
-When you enable the {{ cd_name }} for the first time, the service imports the attributes of your organization from {{ product_name }} as [identity attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes), and creates the mandatory **Identity Data** consent category.
+![Customer Data page with the Customer Data Directory enabled and its configuration sections]({{base_path}}/assets/img/guides/customer-data/enable-cdd-toggle.png){: width="800" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
-![Enable {{ cd_name }}]({{base_path}}/assets/img/guides/customer-data/enable-cdd-toggle.png){: width="auto" style="display: block; margin: 0;"}
+When you enable the {{ cd_name }} for the first time, the service imports the attributes of your organization from {{ product_name }} as [identity attributes]({{base_path}}/guides/customer-data/concepts/profile-attributes), and creates the mandatory **Identity Data** consent category.
 
 ## Disable {{ cd_lower }}
 
@@ -39,8 +39,15 @@ The {{ cd_name }} keeps existing profiles, profile attributes, and unification r
 
 ## Next steps
 
+{% if product_name == "WSO2 Identity Server" %}
+
+- [Try the quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to save a trip as a guest and verify the unified profile.
+
+{% endif %}
+
 - Learn how [profiles]({{base_path}}/guides/customer-data/concepts/profiles) and [profile unification]({{base_path}}/guides/customer-data/concepts/profile-unification) work.
 - [Set up API access]({{base_path}}/guides/customer-data/get-started/set-up-api-access) for the applications that call the {{ cd_name }}.
 - Define the [profile attributes]({{base_path}}/guides/customer-data/profile-data/manage-profile-attributes) and the [unification rules]({{base_path}}/guides/customer-data/profile-unification/manage-unification-rules) of your organization.
 - Choose when matching profiles are unified automatically in [Configure matching confidence]({{base_path}}/guides/customer-data/profile-unification/configure-matching-confidence).
+
 {% endif %}

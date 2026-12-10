@@ -18,7 +18,7 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/get-sta
 1. From the Console, go to **Customer Data** and select **Unification Rules**.
 2. The list shows every rule defined for your organization, ordered by priority, lowest number first. In a child organization, the list holds the rules that the root organization shares, in the root organization's order.
 
-![Unification rules list]({{base_path}}/assets/img/guides/customer-data/unification-rules-list.png){: width="auto" style="display: block; margin: 0;"}
+    ![Unification Rules list with priority arrows, enable toggles, and edit and delete icons]({{base_path}}/assets/img/guides/customer-data/unification-rules-list.png){: width="800" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
 {% endset %}
 === "Console"
@@ -223,9 +223,9 @@ Set `identity_resolution.fuzzy_matching_enabled: false`, or remove the setting, 
     - **Enable this rule immediately** — select this option to apply the rule when you create it.
 3. Click **Create Rule**.
 
-<!-- vale WSO2-IAM.TooWordy = YES -->
+    ![Create Unification Rule form for an exact rule on the email address identity attribute]({{base_path}}/assets/img/guides/customer-data/unification-rules.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
-![Unification Rules]({{base_path}}/assets/img/guides/customer-data/unification-rules.png){: width="auto" style="display: block; margin: 0;"}
+<!-- vale WSO2-IAM.TooWordy = YES -->
 
 {% endset %}
 === "Console"

@@ -16,17 +16,18 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/get-sta
 1. From the Console, go to **Customer Data** and select **Review Tasks**.
 2. The list shows each pair, newest first, with the **Profile**, the **Candidate profile**, and **Actions**.
 3. Expand a row to see the evidence — the attributes each rule compared, the values held by both profiles, and what each scored.
+
+    {% if product_name == "WSO2 Identity Server" %}
+
+    ![Review Tasks list with one pair expanded to show the attribute comparison]({{base_path}}/assets/img/guides/customer-data/review-tasks.png){: width="800" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
+
+    {% else %}
+
+    {# TODO: Add the Asgardeo screenshot assets/img/guides/customer-data/review-tasks.png #}
+
+    {% endif %}
+
 4. Choose **Merge** or **Reject**.
-
-{% if product_name == "WSO2 Identity Server" %}
-
-![Review tasks with the attribute comparison expanded]({{base_path}}/assets/img/guides/customer-data/review-tasks.png){: width="auto" style="display: block; margin: 0;"}
-
-{% else %}
-
-{# TODO: Add the Asgardeo screenshot assets/img/guides/customer-data/review-tasks.png #}
-
-{% endif %}
 
 {% endset %}
 === "Console"
