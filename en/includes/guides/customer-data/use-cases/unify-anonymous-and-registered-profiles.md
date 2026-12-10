@@ -15,7 +15,7 @@ A visitor interacts with your application anonymously, so their activity is coll
 1. The visitor interacts anonymously. A temporary profile is created and collects that activity.
 2. The visitor self registers and signs in. The temporary profile gets the new user's `user_id`. The link comes from the profile cookie that {{ product_name }} reads, or from your backend through the link API.
 3. The user's permanent profile holds the activity from before registration. With the profile cookie, the temporary profile becomes that permanent profile. If the user already has a permanent profile, the profiles that share the `user_id` merge automatically.
-4. While the profile cookie is active, later browser activity maps to the same user. At sign-out, remove the cookie after the browser sends it with the sign-out request. When your application detects session expiry, remove it right away. Then [create a new temporary profile](#implement) without sending the old cookie. See [Remove the cookie when the user signs out]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#remove-the-cookie-when-the-user-signs-out).
+4. While the profile cookie is active, later browser activity maps to the same user. At sign-out, remove the cookie only after the sign-out request reaches {{ product_name }}. When your application detects session expiry, remove it right away. Then [create a new temporary profile](#implement) without sending the old cookie. See [Remove the cookie when the user signs out]({{base_path}}/guides/customer-data/profiles/link-anonymous-profiles-to-users/#remove-the-cookie-when-the-user-signs-out).
 
 Registration is the deterministic signal that ties the activity to the user, so **no unification rule is required** for this scenario.
 
