@@ -32,7 +32,7 @@ Users can be assigned to groups. Admins can allow/restrict access to resources b
 To assign users to groups:
 
 1. On the WSO2 Identity Platform Console, go to **User Management** > **Groups**.
-2. Select the group which you want to assign the user.
+2. Select the group to which you want to assign users.
 3. Click **Edit** and navigate to **Users**.
 
     ![add-user-to-group-view]({{base_path}}/assets/img/guides/groups/add-user-to-group-view.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
@@ -46,7 +46,7 @@ To assign users to groups:
 To remove users from groups:
 
 1. On the WSO2 Identity Platform Console, go to **User Management** > **Groups**.
-2. Select the group which you want to remove the user.
+2. Select the group from which you want to remove users.
 3. Click the **Edit** icon and navigate to **Users**.
 
     ![remove-user-from-group-view]({{base_path}}/assets/img/guides/groups/remove-user-from-group-view.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
