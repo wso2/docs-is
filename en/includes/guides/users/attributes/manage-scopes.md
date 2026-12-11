@@ -82,7 +82,7 @@ Listed below are the default OpenID Connect scopes that applications can request
 
 To add new scopes to your organization:
 
-1. In the {{ product_name }} Console, go to {{ attribute_path }} > **Attributes** > **Manage Attribute Mappings** > **OpenID Connect**.
+1. In the {{ product_name }} Console, go to {{ attribute_path }} > **Attributes**.
 2. Under **Manage Attribute Mappings**, click **OpenID Connect**.
 3. Click **Scopes**
 4. Click **New OIDC Scope** to open the **Create OpenID Connect Scope** dialog box.
