@@ -58,6 +58,26 @@ The following diagram explains how inheritance works for UI branding when your o
 
 ![{{ product_name }} branding path resolver]({{base_path}}/assets/img/guides/branding/generic-app-branding-resolver-path.png)
 
+{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.3.0") %}
+
+### Application-specific text branding
+
+Text preferences, set in the **Text** tab, are inherited separately from the other branding settings. An application can have its own text preferences even when it uses organization-wide branding for its design, and the other way around.
+
+For a given application, {{product_name}} uses the first text preferences it finds in the following order:
+
+1. The text preferences of the application in the current organization.
+2. The text preferences of the current organization.
+3. For each ancestor organization, starting from the immediate parent:
+    1. The text preferences of the shared application in that organization.
+    2. The text preferences of that organization.
+
+If none of these levels has text preferences, the default text applies.
+
+Reverting the branding of an application removes the text preferences of that application, and the application resumes inheriting text preferences in the above order. For more information, see [Configure UI branding]({{base_path}}/guides/branding/configure-ui-branding/#text-preferences).
+
+{% endif %}
+
 ## Configure UI branding
 
 To learn how to configure UI branding for an organization, see the [Configure UI branding]({{base_path}}/guides/branding/configure-ui-branding/) guide.
