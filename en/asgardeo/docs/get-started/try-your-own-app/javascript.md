@@ -1,6 +1,6 @@
 # Integrate WSO2 Identity Platform with your JavaScript SPA
 
-Follow the steps given below to authenticate users to your JavaScript SPA with OpenID Connect using the [WSO2 Identity Platform JavaScript SDK](https://github.com/asgardeo/asgardeo-auth-spa-sdk/blob/main/README/).
+Follow the steps given below to authenticate users to your JavaScript SPA with OpenID Connect using the [WSO2 Identity Platform JavaScript SDK](https://github.com/asgardeo/asgardeo-auth-spa-sdk/blob/main/README.md).
 
 ## Prerequisites
 - [Install npm and node](https://www.npmjs.com/get-npm) in your local environment.
