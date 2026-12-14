@@ -10,7 +10,7 @@ Follow the steps given below to set up and install WSO2 Identity Server (WSO2 IS
 Follow the steps given below.
 
 1. Download and install Oracle Java SE Development Kit (JDK) version 11 or 17.
-2. . Go to [WSO2 Identity Server official website](https://wso2.com/identity-server/) and click on **Get Started**.
+2. Go to [WSO2 Identity Server official website](https://wso2.com/identity-server/) and click on **Get Started**.
 3. Install WSO2 Identity Server by downloading the **LATEST BINARY RELEASE**.
 
     !!! info
