@@ -45,7 +45,7 @@ This section guides you on how to configure BCRYPT and PBKDF2 hashing algorithms
 ### For primary JDBC user store
 
 !!! note
-    PBKDF2 and BCRYPT are supported by [primary JDBC user stores](https://is.docs.wso2.com/en/7.0.0/guides/users/user-stores/primary-user-store/configure-a-jdbc-user-store/) but must be enabled in the deployment.toml file before initial server startup.
+    PBKDF2 and BCRYPT are supported by [primary JDBC user stores](https://is.docs.wso2.com/en/7.0.0/guides/users/user-stores/primary-user-store/configure-a-jdbc-user-store/). Configure them in the deployment.toml file before initial server startup. To change the algorithm of a user store that already has users, see [Change the hashing algorithm of an existing user store](#change-the-hashing-algorithm-of-an-existing-user-store).
 
 1. Open the deployment.toml file located in the `<IS_HOME>/repository/conf` directory.
 
@@ -76,8 +76,8 @@ To configure PBKDF2 or BCRYPT in secondary JDBC user store:
 1. Login to the Identity Server management console (`https://<IS_HOST>:<PORT>/console`) and [create a JDBC user store]({{base_path}}/guides/users/user-stores/configure-secondary-user-stores).
 
     !!! Note "Existing user stores"
-        - You may also use an existing user store which does not have any users in it. If you already have users in the user store, once the hashing algorithm is configured these users will not be able to get authenticated.
-        - Such cases will impact with bad user experience as the users will not get authenticated even when they try to login using the correct credentials. Admins may use the following approaches to reset the user passwords after configuring the PBKDF2 hashing algorithm on an existing user store:
+        If the user store already has users, they can't sign in after you change the hashing algorithm, since their passwords were hashed with the previous one. To change the algorithm without resetting passwords, see [Change the hashing algorithm of an existing user store](#change-the-hashing-algorithm-of-an-existing-user-store). Otherwise, reset the user passwords after changing the algorithm:
+
         - Ask users to [reset their own passwords]({{base_path}}/guides/user-self-service/customer-self-service-portal).
         - Trigger password reset for all accounts of the user store using [admin initiated password reset]({{base_path}}/guides/users/manage-users#reset-the-users-password).
 
@@ -179,3 +179,93 @@ When configuring the BCRYPT hashing algorithm the following parameters must be s
     </tr>
   </tbody>
 </table>
+
+## Change the hashing algorithm of an existing user store
+
+By default, a JDBC user store stores only the hash of a password, not the algorithm or parameters that produced it. When you change `PasswordDigest`, or one of its parameters, existing passwords can no longer be verified.
+
+To change the algorithm without resetting passwords, enable **self-describing password hashes**. Each new hash is then stored with the algorithm and parameters that produced it, for example:
+
+```json
+{"algorithm":"PBKDF2","hash":"<base64>","properties":{"pbkdf2.iteration.count":"10000","pbkdf2.dkLength":"256","pbkdf2.prf":"PBKDF2WithHmacSHA256"}}
+```
+
+A hash in this format is always verified with the algorithm and parameters it records, whatever the user store is currently configured with. Hashes stored before you enable the format are verified with the legacy algorithm that you declare. Optionally, outdated hashes can be upgraded to the configured algorithm when users sign in.
+
+### Properties
+
+<table>
+    <tr>
+        <th>Property</th>
+        <th>Default</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>EnableSelfDescribingPasswordHash</code></td>
+        <td><code>false</code></td>
+        <td>Stores new hashes with the algorithm and parameters that produced them, and verifies each hash with the values it records.</td>
+    </tr>
+    <tr>
+        <td><code>LegacyPasswordDigest</code></td>
+        <td>-</td>
+        <td>Algorithm of the hashes stored before the format was enabled. If not set, the configured <code>PasswordDigest</code> is used.</td>
+    </tr>
+    <tr>
+        <td><code>LegacyHashAlgorithmProperties</code></td>
+        <td>-</td>
+        <td>Parameters of the hashes stored before the format was enabled, in JSON format, e.g. <code>{"pbkdf2.iteration.count":"5000"}</code>. Needed only if they differ from the algorithm's defaults, or, when the algorithm hasn't changed, from the configured <code>Hash.Algorithm.Properties</code>.</td>
+    </tr>
+    <tr>
+        <td><code>EnablePasswordHashUpgrade</code></td>
+        <td><code>false</code></td>
+        <td>After a successful sign-in, rewrites a hash that was made with another algorithm or other parameters using the configured ones. Works only when <code>EnableSelfDescribingPasswordHash</code> is <code>true</code>.</td>
+    </tr>
+</table>
+
+### Change the algorithm
+
+The following example moves a primary user store from SHA-256 to PBKDF2.
+
+1. Open the `deployment.toml` file located in the `<IS_HOME>/repository/conf` directory.
+
+2. Enable the format and declare the current algorithm as the legacy one. Don't change `PasswordDigest` yet.
+
+    ```toml
+    [user_store.properties]
+    PasswordDigest = "SHA-256"
+    EnableSelfDescribingPasswordHash = true
+    LegacyPasswordDigest = "SHA-256"
+    ```
+
+    If the existing hashes use non-default parameters, declare them too, for example:
+
+    ```toml
+    LegacyHashAlgorithmProperties = "{\"pbkdf2.iteration.count\":\"5000\"}"
+    ```
+
+3. Restart the server. Existing users sign in as before, and new passwords are stored in the self-describing format.
+
+4. Change `PasswordDigest` to the new algorithm and enable the upgrade.
+
+    ```toml
+    [user_store.properties]
+    PasswordDigest = "PBKDF2"
+    "Hash.Algorithm.Properties" = "{pbkdf2.iteration.count:10000, pbkdf2.dkLength:256, pbkdf2.prf:PBKDF2WithHmacSHA256}"
+    EnableSelfDescribingPasswordHash = true
+    LegacyPasswordDigest = "SHA-256"
+    EnablePasswordHashUpgrade = true
+    ```
+
+5. Restart the server. Each user's hash is rewritten with PBKDF2 the next time they sign in successfully. Users don't need to take any action.
+
+!!! note
+    - Keep `EnableSelfDescribingPasswordHash` enabled once it is enabled. If you disable it, passwords stored in the self-describing format can no longer be verified.
+    - Keep `LegacyPasswordDigest` and `LegacyHashAlgorithmProperties` while any hash from before the format remains. Users who never sign in are not upgraded. To find them, count the hashes that are not in the format:
+
+        ```sql
+        SELECT COUNT(*) FROM UM_USER WHERE UM_USER_PASSWORD NOT LIKE '{%';
+        ```
+
+    - In a cluster, change the hashing configuration on all nodes at the same time.
+    - The upgrade is skipped for read-only user stores and for user stores that don't store salts (`StoreSaltedPassword = false`).
+    - No database schema change is needed. A self-describing hash fits in the existing `UM_USER_PASSWORD` column.
