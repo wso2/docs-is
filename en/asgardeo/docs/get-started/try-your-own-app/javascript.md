@@ -3,8 +3,9 @@
 Follow the steps given below to authenticate users to your JavaScript SPA with OpenID Connect using the [WSO2 Identity Platform JavaScript SDK](https://github.com/asgardeo/asgardeo-auth-spa-sdk/blob/main/README/).
 
 ## Prerequisites
+
 - [Install npm and node](https://www.npmjs.com/get-npm) in your local environment.
-- <a :href="$withBase('/guides/applications/register-single-page-app/')">Register an application</a> in WSO2 Identity Platform.
+- <a href="{{base_path}}/guides/applications/register-single-page-app/">Register an application</a> in WSO2 Identity Platform.
 
 ## Install the SDK
 
@@ -17,6 +18,7 @@ You can pull down the ``@asgardeo/auth-spa`` SDK from the ``unpkg`` content deli
 ```html
 <script src="https://unpkg.com/@asgardeo/auth-spa@latest/dist/asgardeo-spa.production.min.js"></script>
 ```
+
 ### Install using package manager
 
 You can also install the ``@asgardeo/auth-spa package`` from ``npm`` or ``yarn`` package manager.
@@ -74,6 +76,7 @@ auth.initialize({
 ```
 
 ## Use the API
+
 You can now start using the SDK's API to implement the required authentication logic. Follow the instructions given below to implement each use case.
 
 The created instance of the SDK could be used to access the session state that contains information such as the email address of the authenticated user and the methods that are required for implementing authentication.
@@ -109,7 +112,6 @@ async function getToken() {
 
 !!! note "Sample access token"
     61985b0e-26c3-38b7-acff-b18ad934eafc
-
 
 ### Get decoded ID token
 
@@ -228,7 +230,6 @@ You can loop through the user info response(`userinfoResponse`), and get the fol
    </tbody>
 </table>
 
-
 ### Add logout
 
 In the previous steps, you implemented login for your app and enabled your app to get some information about the user that is logged in. Now you need a way to log users out of your application and remove the user sessions from WSO2 Identity Platform.
@@ -240,6 +241,7 @@ See the [signOut API reference](https://github.com/asgardeo/asgardeo-auth-spa-sd
 ```
 
 ### Sample code
+
 The following code snippet demonstrates the process of accessing the authenticated user's information together with other functions from the SDK.
 
 ```js
