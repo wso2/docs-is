@@ -76,7 +76,7 @@ To configure PBKDF2 or BCRYPT in secondary JDBC user store:
 1. Login to the Identity Server management console (`https://<IS_HOST>:<PORT>/console`) and [create a JDBC user store]({{base_path}}/guides/users/user-stores/configure-secondary-user-stores).
 
     !!! Note "Existing user stores"
-        If the user store already has users, they can't sign in after you change the hashing algorithm, since their passwords were hashed with the previous one. To change the algorithm without resetting passwords, see [Change the hashing algorithm of an existing user store](#change-the-hashing-algorithm-of-an-existing-user-store). Otherwise, reset the user passwords after changing the algorithm:
+        If the user store already has users, they can't sign in after you change the hashing algorithm, since their passwords were hashed with the previous one. Changing the algorithm without resetting passwords is supported only for the primary user store (see [Change the hashing algorithm of an existing user store](#change-the-hashing-algorithm-of-an-existing-user-store)). For a secondary user store, reset the user passwords after changing the algorithm:
 
         - Ask users to [reset their own passwords]({{base_path}}/guides/user-self-service/customer-self-service-portal).
         - Trigger password reset for all accounts of the user store using [admin initiated password reset]({{base_path}}/guides/users/manage-users#reset-the-users-password).
@@ -266,7 +266,7 @@ The following example moves a primary user store from SHA-256 to PBKDF2.
         SELECT COUNT(*) FROM UM_USER WHERE UM_USER_PASSWORD NOT LIKE '{%';
         ```
 
-    - In a cluster, change the hashing configuration on all nodes at the same time.
+    - In a cluster, a node with `EnableSelfDescribingPasswordHash` disabled can't verify a password stored in the self-describing format. Pause password changes until every node has been restarted with the format enabled.
     - The upgrade is skipped for read-only user stores and for user stores that don't store salts (`StoreSaltedPassword = false`).
     - A custom JDBC user store that stores passwords in its own scheme, for example by overriding `preparePassword`, must override `validateLegacyPassword` to verify those passwords before you enable `EnableSelfDescribingPasswordHash`. Otherwise, its existing users can't sign in. To store new passwords in the self-describing format, remove the `preparePassword` override. With `EnablePasswordHashUpgrade` enabled, existing passwords are rewritten in that format after a successful sign-in.
-    - No database schema change is needed. A self-describing hash fits in the existing `UM_USER_PASSWORD` column.
+    - No database schema change is needed with the recommended parameters. A larger `pbkdf2.dkLength` produces a longer value, so before you increase it, confirm that `UM_USER_PASSWORD` can store it.
