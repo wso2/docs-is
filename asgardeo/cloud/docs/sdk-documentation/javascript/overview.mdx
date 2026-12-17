@@ -1,0 +1,115 @@
+---
+title: Overview
+description: The WSO2 Identity Platform JavaScript SDK (@asgardeo/javascript) is the framework-agnostic core that every WSO2 Identity Platform JavaScript SDK is built on.  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 1
+sidebar_custom_props:
+  icon: octicons/file-16
+slug: "/sdks/javascript/overview"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+The {edition.productName} JavaScript SDK (`@asgardeo/javascript`) is the framework-agnostic core that every {edition.productName} JavaScript SDK is built on. It implements the OpenID Connect authorization code flow with PKCE, token handling, ID token validation and session storage, and ships typed functions for the {edition.productName} REST APIs. It has no dependency on a browser, a server runtime or a UI framework: you plug in the storage and cryptography for your platform.
+
+:::warning
+Don't use this package directly in an application. Use the SDK for your framework or platform instead. Each one is built on this package and handles storage, cryptography, redirects and session management for you.
+
+- [Browser SDK](../browser/overview.mdx)
+- [Node.js SDK](../node/overview.mdx)
+- [React SDK](../react/overview.mdx)
+- [Vue SDK](../vue/overview.mdx)
+- [Next.js SDK](../nextjs/overview.mdx)
+- [Nuxt SDK](../nuxt/overview.mdx)
+- [Express SDK](../express/overview.mdx)
+
+Use `@asgardeo/javascript` only when you build an integration or an SDK for a platform that none of these cover.
+:::
+
+## Installation
+
+Use one of the following options to install the {edition.productName} JavaScript SDK.
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm install @asgardeo/javascript
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn add @asgardeo/javascript
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm add @asgardeo/javascript
+```
+
+</TabItem>
+</Tabs>
+
+## How an integration fits together
+
+An integration creates an `AsgardeoAuthClient`, and gives it three things when it calls `initialize()`:
+
+1. **Configuration** – The application's client ID, redirect URLs and the {edition.productName} endpoints.
+2. **A store** – An object that implements the `Storage` interface. The client keeps its configuration, the OpenID provider metadata, the PKCE code verifier and the user's tokens in it.
+3. **Crypto utilities** – An object that implements the `Crypto` interface. The client uses it to create PKCE values, decode tokens and verify the ID token signature.
+
+The client builds URLs and talks to the {edition.productName} token, revocation and JWKS endpoints with `fetch`. Your integration is responsible for redirecting the user, reading the authorization code from the callback, and deciding where the store keeps its data.
+
+```typescript
+import { AsgardeoAuthClient } from "@asgardeo/javascript";
+
+const auth = new AsgardeoAuthClient();
+
+await auth.initialize(
+  {
+    afterSignInUrl: "http://localhost:3000/callback",
+    afterSignOutUrl: "http://localhost:3000",
+    clientId: "<your-app-client-id>",
+    baseUrl: "{edition.sdkBaseUrl}"
+  },
+  myStore,  // implements Storage
+  myCrypto  // implements Crypto
+);
+
+// Send the user to this URL to sign in.
+const signInUrl = await auth.getSignInUrl();
+```
+
+## APIs
+
+The SDK provides the following APIs.
+
+### Authentication client
+
+- **[`AsgardeoAuthClient`](./apis/asgardeo-auth-client.mdx)** – The core OpenID Connect client. Builds sign-in and sign-out URLs, exchanges and refreshes tokens, and reads the session.
+- **[`AsgardeoJavaScriptClient`](./apis/asgardeo-javascript-client.mdx)** – The base class that the Browser and Node.js SDK clients extend. Adds agent and organization token flows on top of `AsgardeoAuthClient`.
+- **[Configuration](./apis/configuration.mdx)** – The options that `AsgardeoAuthClient.initialize()` accepts.
+
+### Interfaces to implement
+
+- **[`Storage`](./apis/storage.mdx)** – The key-value store that holds configuration, provider metadata and session data.
+- **[`Crypto`](./apis/crypto.mdx)** – Encoding, hashing, random bytes and JWT verification for the platform.
+
+### REST API functions
+
+- **[REST API functions](./apis/rest-api-functions.mdx)** – Standalone functions for the user profile (SCIM2), organization, branding and app-native authentication APIs.
+
+### Errors
+
+The functions and the client throw these error types:
+
+- **`AsgardeoAuthException`** – Thrown by `AsgardeoAuthClient`. Has `code`, `name` and `message`.
+- **`AsgardeoAPIError`** – Thrown by the REST API functions. Extends `AsgardeoError` and adds `statusCode` and `statusText`.
+- **`AsgardeoRuntimeError`** – Thrown for invalid input, for example scopes that are neither a string nor an array. Extends `AsgardeoError` and adds `details`.
+- **`AsgardeoError`** – The base class of `AsgardeoAPIError` and `AsgardeoRuntimeError`. Has `code` and `origin`.

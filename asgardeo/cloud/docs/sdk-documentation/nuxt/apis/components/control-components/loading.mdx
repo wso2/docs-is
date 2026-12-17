@@ -1,0 +1,44 @@
+---
+title: "<AsgardeoLoading />"
+description: <AsgardeoLoading> renders its content while the authentication state of the WSO2 Identity Platform Nuxt SDK (@asgardeo/nuxt) is loading.  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 3
+slug: "/sdks/nuxt/components/control-components/loading"
+---
+
+`<AsgardeoLoading>` renders its content while the authentication state of the {edition.productName} Nuxt SDK (`@asgardeo/nuxt`) is loading.
+
+## Overview
+
+`<AsgardeoLoading>` reads `isLoading` from `useAsgardeo()`. While `isLoading` is `true`, it renders its `default` slot. Once loading finishes, it renders the `fallback` slot, or nothing if you don't provide one.
+
+:::note
+The server resolves the authentication state before it renders the page, and the client marks it as loaded during hydration. In most apps, `isLoading` is `false` by the time your page renders, so `<AsgardeoLoading>` shows its `fallback` slot.
+:::
+
+## Usage
+
+The component is auto-registered, so you don't need to import it.
+
+```markup
+<template>
+  <AsgardeoLoading>
+    <p>Loading…</p>
+    <template #fallback>
+      <NuxtPage />
+    </template>
+  </AsgardeoLoading>
+</template>
+```
+
+## Props
+
+`<AsgardeoLoading>` has no props.
+
+## Slots
+
+| Slot | Description |
+|------|-------------|
+| `default` | Content to render while the authentication state is loading. |
+| `fallback` | Content to render after loading finishes. |

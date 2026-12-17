@@ -1,0 +1,4 @@
+label: Vue SDK
+position: 6
+customProps:
+  icon: fontawesome/brands/vuejs

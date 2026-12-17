@@ -1,0 +1,52 @@
+---
+title: "<AsgardeoSignedOut />"
+description: <AsgardeoSignedOut> renders its content only when the user is signed out of the WSO2 Identity Platform Nuxt SDK (@asgardeo/nuxt).  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 2
+slug: "/sdks/nuxt/components/control-components/signed-out"
+---
+
+`<AsgardeoSignedOut>` renders its content only when the user is signed out of the {edition.productName} Nuxt SDK (`@asgardeo/nuxt`).
+
+## Overview
+
+`<AsgardeoSignedOut>` reads `isSignedIn` from `useAsgardeo()`. When the user is signed out, it renders its `default` slot. Otherwise, it renders the `fallback` slot, or nothing if you don't provide one.
+
+## Usage
+
+The component is auto-registered, so you don't need to import it.
+
+### Basic usage
+
+```markup
+<template>
+  <AsgardeoSignedOut>
+    <AsgardeoSignInButton />
+  </AsgardeoSignedOut>
+</template>
+```
+
+### With a fallback
+
+```markup
+<template>
+  <AsgardeoSignedOut>
+    <AsgardeoSignInButton />
+    <template #fallback>
+      <AsgardeoSignOutButton />
+    </template>
+  </AsgardeoSignedOut>
+</template>
+```
+
+## Props
+
+`<AsgardeoSignedOut>` has no props.
+
+## Slots
+
+| Slot | Description |
+|------|-------------|
+| `default` | Content to render when the user is signed out. |
+| `fallback` | Content to render when the user is signed in. |

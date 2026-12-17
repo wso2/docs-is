@@ -1,0 +1,65 @@
+---
+title: "<AsgardeoSignUpButton />"
+description: <AsgardeoSignUpButton> renders a button that starts the sign-up flow of the WSO2 Identity Platform Nuxt SDK (@asgardeo/nuxt).  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 3
+slug: "/sdks/nuxt/components/action-components/sign-up-button"
+---
+
+`<AsgardeoSignUpButton>` renders a button that starts the sign-up flow of the {edition.productName} Nuxt SDK (`@asgardeo/nuxt`).
+
+## Overview
+
+When the user clicks the button:
+
+- If you set `signUpUrl` (or `NUXT_PUBLIC_ASGARDEO_SIGN_UP_URL`), the button navigates to that URL. Use this to send users to a page in your app that renders [`<AsgardeoSignUp>`](../authentication/sign-up.mdx), or to any other registration page.
+- Otherwise, the button navigates to the {edition.productName} self-registration page. The SDK builds its URL from `baseUrl`, `clientId`, and `applicationId`. If the SDK can't build that URL from `baseUrl`, the button navigates to the `/sign-up` page of your app.
+
+The button shows a loading state while it navigates.
+
+## Usage
+
+The component is auto-registered, so you don't need to import it.
+
+### Basic usage
+
+```markup
+<template>
+  <AsgardeoSignedOut>
+    <AsgardeoSignInButton />
+    <AsgardeoSignUpButton />
+  </AsgardeoSignedOut>
+</template>
+```
+
+Without slot content, the button shows the text **Sign Up**.
+
+### Custom content
+
+```markup
+<template>
+  <AsgardeoSignUpButton class="btn btn-primary">
+    <template #default="{ isLoading }">
+      {{ isLoading ? 'Opening…' : 'Create an account' }}
+    </template>
+  </AsgardeoSignUpButton>
+</template>
+```
+
+## Props
+
+`<AsgardeoSignUpButton>` has no props. The `class` and `style` attributes are applied to the button.
+
+## Slots
+
+| Slot | Slot props | Description |
+|------|------------|-------------|
+| `default` | `{ isLoading: boolean }` | Button content. Defaults to **Sign Up**. |
+
+## Events
+
+| Event | Payload | Description |
+|-------|---------|-------------|
+| `click` | `MouseEvent` | Emitted after the button starts the navigation. |
+| `error` | `unknown` | Emitted when starting sign-up fails. |

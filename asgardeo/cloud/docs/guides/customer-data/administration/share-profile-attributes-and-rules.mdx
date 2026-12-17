@@ -1,0 +1,797 @@
+---
+title: Share profile attributes and unification rules
+description: Share profile attributes and unification rules from the root organization with the child organizations that need them.  # generated from the first paragraph; a writer should improve it
+type: how-to
+sidebar_label: Share attributes and unification rules
+sidebar_position: 3
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Share profile attributes and unification rules from the root organization with the child organizations that need them. Share definitions, not profile data. For inheritance and isolation, see [Organizations](../concepts/organizations.mdx).
+
+## Before you begin
+
+- [Configure CDD access for the child organizations](./configure-child-organization-access.mdx).
+- Define the [profile attributes](../profile-data/manage-profile-attributes.mdx) and [unification rules](../profile-unification/manage-unification-rules.mdx) in the root organization.
+- For API calls, [get a root-organization access token](../get-started/set-up-api-access.mdx#get-an-access-token). Authorize the **Customer Data Service profile schema attribute management API** and the **Customer Data Service profile unification rule management API** for the scopes named below. Child organizations cannot share configuration.
+
+The `child_orgs` values are the same as those used for [organization access](./configure-child-organization-access.mdx#choose-the-child-organizations-that-use-cdd).
+
+## Share profile attributes
+
+Share each trait or application data attribute that child organizations need. Identity attributes are not shared: child organizations inherit them.
+
+<Tabs groupId="tabs">
+<TabItem value="console" label="Console">
+
+1. On the Console, go to **Customer Data** and select **Profile Attributes**.
+2. Select a trait or an application data attribute, and open its **Sharing** tab.
+3. Select how the attribute is shared:
+    - **Do not share the attribute with any organization**
+    - **Share the attribute with all organizations**: every child organization, including those created later.
+    - **Share the attribute with selected organizations**: select the child organizations as you do for the [organization access](./configure-child-organization-access.mdx#choose-the-child-organizations-that-use-cdd). **Share with its existing and future child organizations** also shares it with the organizations below.
+4. Select **Save**.
+
+    <Edition only="cloud"><img src={require("../../../../assets/cloud/img/guides/customer-data/share-profile-attribute.png").default} alt="Sharing tab of a trait attribute shared with one selected organization and its child organizations" width="700" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} /></Edition><Edition only="self-hosted"><img src={require("../../../../assets/self-hosted/img/guides/customer-data/share-profile-attribute.png").default} alt="Sharing tab of a trait attribute shared with one selected organization and its child organizations" width="700" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} /></Edition>
+
+</TabItem>
+</Tabs>
+
+<Edition only="cloud">
+
+<Tabs groupId="tabs">
+<TabItem value="api" label="API">
+
+**Share an attribute**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X POST \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X POST \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/profile-schema/traits/02f499c9-e65e-420d-b30c-a2f1c64a55f4/sharing-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9", "reach": "subtree" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "3779aea1-2557-4c6c-88af-a35ba3f3ca1b",
+  "resource_type": "SCHEMA_ATTRIBUTE",
+  "resource_id": "02f499c9-e65e-420d-b30c-a2f1c64a55f4",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      {
+        "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+        "reach": "subtree"
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+`child_orgs` takes the same values as for the [organization access](./configure-child-organization-access.mdx#choose-the-child-organizations-that-use-cdd). A successful request returns `201` with the sharing policy.
+
+**View the sharing policies of an attribute**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X GET \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X GET \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/profile-schema/traits/02f499c9-e65e-420d-b30c-a2f1c64a55f4/sharing-policies' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "total_results": 1,
+  "policies": [
+    {
+      "id": "3779aea1-2557-4c6c-88af-a35ba3f3ca1b",
+      "resource_type": "SCHEMA_ATTRIBUTE",
+      "resource_id": "02f499c9-e65e-420d-b30c-a2f1c64a55f4",
+      "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+      "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+      "child_orgs": {
+        "mode": "selected",
+        "orgs": [
+          {
+            "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+            "reach": "subtree"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+To get one policy, call `GET /profile-schema/<scope>/<attribute_id>/sharing-policies/<policy_id>`.
+
+**Change how an attribute is shared**
+
+For `selected` mode, include at least one organization in `orgs`. For `all` mode, omit `orgs` or send an empty list.
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X PUT \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X PUT \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/profile-schema/traits/02f499c9-e65e-420d-b30c-a2f1c64a55f4/sharing-policies/3779aea1-2557-4c6c-88af-a35ba3f3ca1b' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{ "child_orgs": { "mode": "all" } }'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "3779aea1-2557-4c6c-88af-a35ba3f3ca1b",
+  "resource_type": "SCHEMA_ATTRIBUTE",
+  "resource_id": "02f499c9-e65e-420d-b30c-a2f1c64a55f4",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "all"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+Sharing and changing how an attribute is shared need the `internal_cds_profile_schema_share_update` scope. Reading the policies of an attribute needs `internal_cds_profile_schema_share_view`.
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+<Edition only="self-hosted">
+
+<Tabs groupId="tabs">
+<TabItem value="api" label="API">
+
+**Share an attribute**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X POST \
+'https://localhost:8900/t/carbon.super/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X POST \
+'https://localhost:8900/t/carbon.super/cds/api/v1/profile-schema/traits/02f499c9-e65e-420d-b30c-a2f1c64a55f4/sharing-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9", "reach": "subtree" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "3779aea1-2557-4c6c-88af-a35ba3f3ca1b",
+  "resource_type": "SCHEMA_ATTRIBUTE",
+  "resource_id": "02f499c9-e65e-420d-b30c-a2f1c64a55f4",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      {
+        "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+        "reach": "subtree"
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+`child_orgs` takes the same values as for the [organization access](./configure-child-organization-access.mdx#choose-the-child-organizations-that-use-cdd). A successful request returns `201` with the sharing policy.
+
+**View the sharing policies of an attribute**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X GET \
+'https://localhost:8900/t/carbon.super/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X GET \
+'https://localhost:8900/t/carbon.super/cds/api/v1/profile-schema/traits/02f499c9-e65e-420d-b30c-a2f1c64a55f4/sharing-policies' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "total_results": 1,
+  "policies": [
+    {
+      "id": "3779aea1-2557-4c6c-88af-a35ba3f3ca1b",
+      "resource_type": "SCHEMA_ATTRIBUTE",
+      "resource_id": "02f499c9-e65e-420d-b30c-a2f1c64a55f4",
+      "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+      "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+      "child_orgs": {
+        "mode": "selected",
+        "orgs": [
+          {
+            "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+            "reach": "subtree"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+To get one policy, call `GET /profile-schema/<scope>/<attribute_id>/sharing-policies/<policy_id>`.
+
+**Change how an attribute is shared**
+
+For `selected` mode, include at least one organization in `orgs`. For `all` mode, omit `orgs` or send an empty list.
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X PUT \
+'https://localhost:8900/t/carbon.super/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X PUT \
+'https://localhost:8900/t/carbon.super/cds/api/v1/profile-schema/traits/02f499c9-e65e-420d-b30c-a2f1c64a55f4/sharing-policies/3779aea1-2557-4c6c-88af-a35ba3f3ca1b' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{ "child_orgs": { "mode": "all" } }'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "3779aea1-2557-4c6c-88af-a35ba3f3ca1b",
+  "resource_type": "SCHEMA_ATTRIBUTE",
+  "resource_id": "02f499c9-e65e-420d-b30c-a2f1c64a55f4",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "all"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+Sharing and changing how an attribute is shared need the `internal_cds_profile_schema_share_update` scope. Reading the policies of an attribute needs `internal_cds_profile_schema_share_view`.
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+- A complex attribute is shared with its sub-attributes, which cannot be shared alone.
+- A child organization sees a shared attribute only while the organization access includes it.
+
+## Share unification rules
+
+Share each rule that child organizations should unify their profiles with.
+
+<Tabs groupId="tabs">
+<TabItem value="console" label="Console">
+
+1. On the Console, go to **Customer Data** and select **Unification Rules**.
+2. Select a rule, and open its **Sharing** tab.
+3. Select how the rule is shared, the same way as for a [profile attribute](#share-profile-attributes).
+4. Select **Save**.
+
+</TabItem>
+</Tabs>
+
+<Edition only="cloud">
+
+<Tabs groupId="tabs">
+<TabItem value="api" label="API">
+
+**Share a rule**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X POST \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/unification-rules/<rule_id>/sharing-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X POST \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f/sharing-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{ "child_orgs": { "mode": "all" } }'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "fe45b164-a80d-4db1-8b28-64c33953c163",
+  "resource_type": "UNIFICATION_RULE",
+  "resource_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "all"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+**Change how a rule is shared**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X PUT \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/unification-rules/<rule_id>/sharing-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X PUT \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f/sharing-policies/fe45b164-a80d-4db1-8b28-64c33953c163' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9", "reach": "org" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "fe45b164-a80d-4db1-8b28-64c33953c163",
+  "resource_type": "UNIFICATION_RULE",
+  "resource_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      {
+        "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+        "reach": "org"
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+To list the sharing policies of a rule, call `GET /unification-rules/<rule_id>/sharing-policies`, and to get one, `GET /unification-rules/<rule_id>/sharing-policies/<policy_id>`. They return the same shapes as for an attribute. Sharing and changing how a rule is shared need the `internal_cds_unification_rule_share_update` scope. Reading the policies of a rule needs `internal_cds_unification_rule_share_view`.
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+<Edition only="self-hosted">
+
+<Tabs groupId="tabs">
+<TabItem value="api" label="API">
+
+**Share a rule**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X POST \
+'https://localhost:8900/t/carbon.super/cds/api/v1/unification-rules/<rule_id>/sharing-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X POST \
+'https://localhost:8900/t/carbon.super/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f/sharing-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{ "child_orgs": { "mode": "all" } }'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "fe45b164-a80d-4db1-8b28-64c33953c163",
+  "resource_type": "UNIFICATION_RULE",
+  "resource_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "all"
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+**Change how a rule is shared**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X PUT \
+'https://localhost:8900/t/carbon.super/cds/api/v1/unification-rules/<rule_id>/sharing-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X PUT \
+'https://localhost:8900/t/carbon.super/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f/sharing-policies/fe45b164-a80d-4db1-8b28-64c33953c163' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9", "reach": "org" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "fe45b164-a80d-4db1-8b28-64c33953c163",
+  "resource_type": "UNIFICATION_RULE",
+  "resource_id": "673d6c92-92b2-4f8c-9e08-f189a1ad311f",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      {
+        "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+        "reach": "org"
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+To list the sharing policies of a rule, call `GET /unification-rules/<rule_id>/sharing-policies`, and to get one, `GET /unification-rules/<rule_id>/sharing-policies/<policy_id>`. They return the same shapes as for an attribute. Sharing and changing how a rule is shared need the `internal_cds_unification_rule_share_update` scope. Reading the policies of a rule needs `internal_cds_unification_rule_share_view`.
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+A shared rule is available in a child organization only when the child organization sees its attribute. A rule on an identity attribute is available without attribute sharing, because child organizations inherit identity attributes. A rule on a trait is unavailable until you share that attribute with the same child organizations. Until then, the rule does not run in the child organization and does not appear in its list of unification rules. After you share the attribute, the rule appears there labelled **Shared**.
+
+The rule must also be enabled in the root organization to run. In a child organization, shared rules keep the order the root organization gave them.
+
+## Stop sharing
+
+In the **Sharing** tab of the attribute or rule, select **Do not share the attribute with any organization** or **Do not share the rule with any organization**. Then select **Save**. With the API, delete the sharing policy.
+
+<Edition only="cloud">
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format-attribute" label="Request format (attribute)">
+
+```bash
+curl -X DELETE \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request-attribute" label="Sample request (attribute)">
+
+```bash
+curl -X DELETE \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/profile-schema/traits/02f499c9-e65e-420d-b30c-a2f1c64a55f4/sharing-policies/3779aea1-2557-4c6c-88af-a35ba3f3ca1b' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="request-format-rule" label="Request format (rule)">
+
+```bash
+curl -X DELETE \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/unification-rules/<rule_id>/sharing-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request-rule" label="Sample request (rule)">
+
+```bash
+curl -X DELETE \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f/sharing-policies/fe45b164-a80d-4db1-8b28-64c33953c163' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+</Tabs>
+:::
+
+</Edition>
+
+<Edition only="self-hosted">
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format-attribute" label="Request format (attribute)">
+
+```bash
+curl -X DELETE \
+'https://localhost:8900/t/carbon.super/cds/api/v1/profile-schema/<scope>/<attribute_id>/sharing-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request-attribute" label="Sample request (attribute)">
+
+```bash
+curl -X DELETE \
+'https://localhost:8900/t/carbon.super/cds/api/v1/profile-schema/traits/02f499c9-e65e-420d-b30c-a2f1c64a55f4/sharing-policies/3779aea1-2557-4c6c-88af-a35ba3f3ca1b' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="request-format-rule" label="Request format (rule)">
+
+```bash
+curl -X DELETE \
+'https://localhost:8900/t/carbon.super/cds/api/v1/unification-rules/<rule_id>/sharing-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request-rule" label="Sample request (rule)">
+
+```bash
+curl -X DELETE \
+'https://localhost:8900/t/carbon.super/cds/api/v1/unification-rules/673d6c92-92b2-4f8c-9e08-f189a1ad311f/sharing-policies/fe45b164-a80d-4db1-8b28-64c33953c163' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+</Tabs>
+:::
+
+</Edition>
+
+A successful request returns `204` with no body. Deleting a sharing policy of an attribute needs the `internal_cds_profile_schema_share_update` scope, and of a rule `internal_cds_unification_rule_share_update`.
+
+Child organizations stop seeing the attribute or rule straight away. Profiles already unified in a child organization stay unified.
+
+## Related
+
+- [Organizations](../concepts/organizations.mdx)
+- [Configure CDD access for child organizations](./configure-child-organization-access.mdx)

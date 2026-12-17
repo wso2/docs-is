@@ -1,0 +1,754 @@
+---
+title: Configure CDD access for child organizations
+description: With organizations, a root organization serves business customers or partners through child organizations.  # generated from the first paragraph; a writer should improve it
+type: how-to
+sidebar_label: Configure child organization access
+sidebar_position: 2
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+With [organizations](../../organization-management/index.mdx), a root organization serves business customers or partners through child organizations. The Customer Data Directory (CDD) gives each child organization its own profiles. The root organization decides which child organizations use CDD and which profile attributes and unification rules they work with. For what a child organization inherits and how its data is kept apart, see [Organizations](../concepts/organizations.mdx).
+
+## Before you begin
+
+<Edition only="self-hosted">
+
+- The CDD deployment has organization support turned on. The shipped `<CDD_HOME>/repository/conf/deployment.yaml` turns it on with the following setting:
+
+    ```yaml
+    organization_management:
+      enabled: true
+    ```
+
+</Edition>
+
+- CDD is [enabled](../get-started/enable-customer-data-directory.mdx) in the root organization.
+
+## Set up organizations
+
+The root organization sets up its child organizations in the {edition.productName} Console, or through the [CDD API](../../../apis/customer-data-directory-rest-api/index.mdx) with an [access token](../get-started/set-up-api-access.mdx#get-an-access-token) of the root organization. The token's M2M application must be authorized for the **Customer Data Service organization management API**. To share attributes and rules, it also needs the **Customer Data Service profile schema attribute management API** and the **Customer Data Service profile unification rule management API**. Each request names the scope that it needs.
+
+### Sync the organization tree
+
+CDD keeps its own copy of the organization tree, and needs it before you choose the child organizations that use CDD. Sync it once. After the first sync, {edition.productName} sends CDD every child organization that is created, updated or deleted, so the tree normally stays current without another sync.
+
+<Tabs groupId="tabs">
+<TabItem value="console" label="Console">
+
+1. On the Console, go to **Customer Data** and select **Organization Access Settings**.
+2. Select **Sync organizations**.
+
+The sync runs in the background. When it completes, the page shows the organization access.
+
+</TabItem>
+</Tabs>
+
+<Edition only="cloud">
+
+<Tabs groupId="tabs">
+<TabItem value="api" label="API">
+
+**Start the sync**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X POST \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/sync' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X POST \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/sync' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "state": "SYNCING",
+  "started_at": "2026-12-07T17:19:53.426653Z",
+  "last_synced_at": "2026-12-07T09:29:48.918365Z"
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+The request returns `202` and the sync runs in the background. While a sync is running, another sync request returns `409`.
+
+**Check the sync**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X GET \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/sync-status' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X GET \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/sync-status' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "state": "SYNCED",
+  "started_at": "2026-12-07T17:19:53.426653Z",
+  "finished_at": "2026-12-07T17:19:53.462364Z",
+  "last_synced_at": "2026-12-07T17:19:53.462364Z"
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+The sync needs the `internal_cds_organization_update` scope, and the status `internal_cds_organization_view`.
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+<Edition only="self-hosted">
+
+<Tabs groupId="tabs">
+<TabItem value="api" label="API">
+
+**Start the sync**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X POST \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/sync' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X POST \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/sync' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "state": "SYNCING",
+  "started_at": "2026-12-07T17:19:53.426653Z",
+  "last_synced_at": "2026-12-07T09:29:48.918365Z"
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+The request returns `202` and the sync runs in the background. While a sync is running, another sync request returns `409`.
+
+**Check the sync**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X GET \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/sync-status' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X GET \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/sync-status' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "state": "SYNCED",
+  "started_at": "2026-12-07T17:19:53.426653Z",
+  "finished_at": "2026-12-07T17:19:53.462364Z",
+  "last_synced_at": "2026-12-07T17:19:53.462364Z"
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+The sync needs the `internal_cds_organization_update` scope, and the status `internal_cds_organization_view`.
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+<Edition only="self-hosted">
+
+If CDD was unreachable while organizations changed, those changes aren't synced. Sync the organization tree again with the API. See [Data sync with {edition.productName}](../index.mdx#data-sync-with-wso2-identity-server).
+
+</Edition>
+
+### Choose the child organizations that use CDD
+
+The organization access lists the child organizations that can use CDD. Until you set it, only the root organization uses CDD.
+
+<Tabs groupId="tabs">
+<TabItem value="console" label="Console">
+
+1. On the Console, go to **Customer Data** and select **Organization Access Settings**.
+2. Select who can use CDD besides the root organization:
+    - **Do not allow other organizations to use Customer Data Directory**
+    - **Allow all organizations to use Customer Data Directory**: every child organization, including those created later.
+    - **Allow selected organizations to use Customer Data Directory**
+3. If you allow selected organizations, select the checkbox of each child organization in the list. Select an organization to see its settings:
+    - With **Allow its existing and future child organizations** selected, which is the default, the organizations below it can use CDD too, including those created later.
+    - Clear it to allow the organization only.
+4. Select **Save**.
+
+    <Edition only="cloud"><img src={require("../../../../assets/cloud/img/guides/customer-data/organization-access.png").default} alt="Organization Access Settings allowing selected organizations, with one organization and its child organizations selected" width="800" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} /></Edition><Edition only="self-hosted"><img src={require("../../../../assets/self-hosted/img/guides/customer-data/organization-access.png").default} alt="Organization Access Settings allowing selected organizations, with one organization and its child organizations selected" width="800" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} /></Edition>
+
+</TabItem>
+</Tabs>
+
+<Edition only="cloud">
+
+<Tabs groupId="tabs">
+<TabItem value="api" label="API">
+
+**Create the organization access policy**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X POST \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/access-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X POST \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/access-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9", "reach": "subtree" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "68ab8cef-7abb-481c-ad6b-2d3ea8f6b004",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      {
+        "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+        "reach": "subtree"
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+A successful request returns `201` with the policy. Keep its `id` to change or remove the policy later.
+
+`child_orgs` decides which child organizations a policy reaches. Organization access, attribute sharing and rule sharing all use it.
+
+| `mode` | `reach` | Reaches |
+| --- | --- | --- |
+| `all` | | Every child organization, including those created later. Leave `orgs` out. |
+| `selected` | `org` | The listed organization only. |
+| `selected` | `subtree` | The listed organization and every organization below it, including those created later. |
+
+A listed organization must be an active, direct child of the root organization. Until the first [sync of the organization tree](#sync-the-organization-tree) completes, creating or changing the policy returns `400`. The root organization has at most one organization access policy, so a second `POST` returns `409` with the `CDS-17008` error code.
+
+**View the organization access policy**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X GET \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/access-policies' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X GET \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/access-policies' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "total_results": 1,
+  "policies": [
+    {
+      "id": "68ab8cef-7abb-481c-ad6b-2d3ea8f6b004",
+      "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+      "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+      "child_orgs": {
+        "mode": "selected",
+        "orgs": [
+          {
+            "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+            "reach": "subtree"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+To get one policy, call `GET /organizations/access-policies/<policy_id>`. It returns the policy object on its own. Reading the policy needs the `internal_cds_organization_view` scope.
+
+**Change the organization access policy**
+
+`PUT` cannot change the policy's `child_orgs.mode`. To switch between `selected` and `all`, delete the existing policy with `DELETE`, then create a new one with `POST`. Child organizations lose CDD access between those requests.
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X PUT \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/access-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X PUT \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/access-policies/68ab8cef-7abb-481c-ad6b-2d3ea8f6b004' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "8f8c17c7-2b12-4e26-a8b1-947dffddad1d", "reach": "org" },
+      { "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9", "reach": "subtree" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "68ab8cef-7abb-481c-ad6b-2d3ea8f6b004",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      {
+        "org_id": "8f8c17c7-2b12-4e26-a8b1-947dffddad1d",
+        "reach": "org"
+      },
+      {
+        "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+        "reach": "subtree"
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+The body replaces the whole policy, so list every organization that keeps access.
+
+**Remove the organization access policy**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X DELETE \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/access-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X DELETE \
+'https://api.asgardeo.io/t/<your-organization-name>/cds/api/v1/organizations/access-policies/ed050530-7005-4407-85c4-e559bd7e842b' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+</Tabs>
+:::
+
+A successful request returns `204` with no body. Without the policy, only the root organization uses CDD. Creating, changing, and removing the policy need the `internal_cds_organization_update` scope.
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+<Edition only="self-hosted">
+
+<Tabs groupId="tabs">
+<TabItem value="api" label="API">
+
+**Create the organization access policy**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X POST \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/access-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X POST \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/access-policies' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9", "reach": "subtree" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "68ab8cef-7abb-481c-ad6b-2d3ea8f6b004",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      {
+        "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+        "reach": "subtree"
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+A successful request returns `201` with the policy. Keep its `id` to change or remove the policy later.
+
+`child_orgs` decides which child organizations a policy reaches. Organization access, attribute sharing and rule sharing all use it.
+
+| `mode` | `reach` | Reaches |
+| --- | --- | --- |
+| `all` | | Every child organization, including those created later. Leave `orgs` out. |
+| `selected` | `org` | The listed organization only. |
+| `selected` | `subtree` | The listed organization and every organization below it, including those created later. |
+
+A listed organization must be an active, direct child of the root organization. Until the first [sync of the organization tree](#sync-the-organization-tree) completes, creating or changing the policy returns `400`. The root organization has at most one organization access policy, so a second `POST` returns `409` with the `CDS-17008` error code.
+
+**View the organization access policy**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X GET \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/access-policies' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X GET \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/access-policies' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "total_results": 1,
+  "policies": [
+    {
+      "id": "68ab8cef-7abb-481c-ad6b-2d3ea8f6b004",
+      "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+      "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+      "child_orgs": {
+        "mode": "selected",
+        "orgs": [
+          {
+            "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+            "reach": "subtree"
+          }
+        ]
+      }
+    }
+  ]
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+To get one policy, call `GET /organizations/access-policies/<policy_id>`. It returns the policy object on its own. Reading the policy needs the `internal_cds_organization_view` scope.
+
+**Change the organization access policy**
+
+`PUT` cannot change the policy's `child_orgs.mode`. To switch between `selected` and `all`, delete the existing policy with `DELETE`, then create a new one with `POST`. Child organizations lose CDD access between those requests.
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X PUT \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/access-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "<all|selected>",
+    "orgs": [
+      { "org_id": "<organization_id>", "reach": "<org|subtree>" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X PUT \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/access-policies/68ab8cef-7abb-481c-ad6b-2d3ea8f6b004' \
+-H 'Authorization: Bearer <access_token>' \
+-H 'Content-Type: application/json' \
+-d '{
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      { "org_id": "8f8c17c7-2b12-4e26-a8b1-947dffddad1d", "reach": "org" },
+      { "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9", "reach": "subtree" }
+    ]
+  }
+}'
+```
+
+</TabItem>
+<TabItem value="sample-response" label="Sample response">
+
+```json
+{
+  "id": "68ab8cef-7abb-481c-ad6b-2d3ea8f6b004",
+  "owning_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "initiating_org_id": "10084a8d-113f-4211-a0d5-efe36b082211",
+  "child_orgs": {
+    "mode": "selected",
+    "orgs": [
+      {
+        "org_id": "8f8c17c7-2b12-4e26-a8b1-947dffddad1d",
+        "reach": "org"
+      },
+      {
+        "org_id": "80cacd0e-69b0-42ea-8910-86d480d4caa9",
+        "reach": "subtree"
+      }
+    ]
+  }
+}
+```
+
+</TabItem>
+</Tabs>
+:::
+
+The body replaces the whole policy, so list every organization that keeps access.
+
+**Remove the organization access policy**
+
+:::info
+<Tabs groupId="tabs">
+<TabItem value="request-format" label="Request format">
+
+```bash
+curl -X DELETE \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/access-policies/<policy_id>' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+<TabItem value="sample-request" label="Sample request">
+
+```bash
+curl -X DELETE \
+'https://localhost:8900/t/carbon.super/cds/api/v1/organizations/access-policies/ed050530-7005-4407-85c4-e559bd7e842b' \
+-H 'Authorization: Bearer <access_token>'
+```
+
+</TabItem>
+</Tabs>
+:::
+
+A successful request returns `204` with no body. Without the policy, only the root organization uses CDD. Creating, changing, and removing the policy need the `internal_cds_organization_update` scope.
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+## Share profile configuration
+
+Share attributes and rules after configuring organization access. See [Share profile attributes and unification rules](./share-profile-attributes-and-rules.mdx).
+
+## Use CDD in a child organization
+
+Administrators of a child organization [switch to it](../../organization-management/manage-organizations.mdx#switch-to-an-organization) in the Console and go to **Customer Data**. They manage its profiles and review tasks there. Shared profile attributes and unification rules are labelled **Shared**, and identity attributes **Inherited**. They cannot change them.
+
+Applications and administrators of a child organization call CDD under the path of the child organization inside the root organization:
+
+<Edition only="cloud">
+
+```text
+https://api.asgardeo.io/t/<your-organization-name>/o/<organization_id>/cds/api/v1
+```
+
+</Edition>
+
+<Edition only="self-hosted">
+
+```text
+https://localhost:8900/t/carbon.super/o/<organization_id>/cds/api/v1
+```
+
+</Edition>
+
+They use an access token issued for the child organization, with the `internal_org_cds_*` scopes that their operations need. See [Get an access token for a child organization](../get-started/set-up-api-access.mdx#get-an-access-token-for-a-child-organization).
+
+## Related
+
+- [Profile attributes](../concepts/profile-attributes.mdx)
+- [Profile unification](../concepts/profile-unification.mdx)
+- [Organization management](../../organization-management/index.mdx)

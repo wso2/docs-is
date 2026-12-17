@@ -1,0 +1,31 @@
+---
+title: useFlowMeta()
+description: useFlowMeta() returns the flow metadata context of the WSO2 Identity Platform Nuxt SDK (@asgardeo/nuxt).  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_label: UseFlowMeta()
+sidebar_position: 8
+slug: "/sdks/nuxt/composables/use-flow-meta"
+---
+
+`useFlowMeta()` returns the flow metadata context of the {edition.productName} Nuxt SDK (`@asgardeo/nuxt`).
+
+## Overview
+
+The SDK's embedded flow components read this context. [`<AsgardeoRoot>`](../contexts/asgardeo-root.mdx) mounts it with flow metadata fetching turned off, so `meta` is always `null` and the methods don't fetch anything. The module auto-imports `useFlowMeta()` for compatibility with `@asgardeo/vue`.
+
+:::note
+Call `useFlowMeta()` only in components that render inside `<AsgardeoRoot>`. Otherwise, it throws an error. To change the UI language, use [`useAsgardeoI18n().setLanguage()`](./use-asgardeo-i18n.mdx).
+:::
+
+## API
+
+{/* markdownlint-disable MD056 */}
+| Property | Type | Description |
+|----------|------|-------------|
+| `meta` | `Readonly<Ref<FlowMetadataResponse \| null>>` | The flow metadata. Always `null` in the Nuxt SDK. |
+| `isLoading` | `Readonly<Ref<boolean>>` | Whether flow metadata is loading. |
+| `error` | `Readonly<Ref<Error \| null>>` | The error from loading flow metadata, if any. |
+| `fetchFlowMeta()` | `() => Promise<void>` | Doesn't fetch in the Nuxt SDK. |
+| `switchLanguage(language)` | `(language: string) => Promise<void>` | Doesn't do anything in the Nuxt SDK. |
+{/* markdownlint-enable MD056 */}

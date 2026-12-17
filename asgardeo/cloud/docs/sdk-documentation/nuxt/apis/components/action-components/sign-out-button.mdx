@@ -1,0 +1,65 @@
+---
+title: "<AsgardeoSignOutButton />"
+description: <AsgardeoSignOutButton> renders a button that signs the user out with the WSO2 Identity Platform Nuxt SDK (@asgardeo/nuxt).  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 2
+slug: "/sdks/nuxt/components/action-components/sign-out-button"
+---
+
+`<AsgardeoSignOutButton>` renders a button that signs the user out with the {edition.productName} Nuxt SDK (`@asgardeo/nuxt`).
+
+## Overview
+
+When the user clicks the button, it calls `useAsgardeo().signOut()`, which:
+
+1. Sends a `POST` request to `/api/auth/signout`.
+2. The server clears the session cookies and returns the {edition.productName} sign-out URL.
+3. The browser navigates to that URL. {edition.productName} ends the session and redirects the user to `afterSignOutUrl`.
+
+If the user has no valid session, or the server can't build the sign-out URL, the server still clears the cookies and the browser navigates to `afterSignOutUrl` directly.
+
+## Usage
+
+The component is auto-registered, so you don't need to import it.
+
+### Basic usage
+
+```markup
+<template>
+  <AsgardeoSignedIn>
+    <AsgardeoSignOutButton />
+  </AsgardeoSignedIn>
+</template>
+```
+
+Without slot content, the button shows the text **Sign Out**.
+
+### Custom content
+
+```markup
+<template>
+  <AsgardeoSignOutButton class="btn btn-secondary">
+    <template #default="{ isLoading }">
+      {{ isLoading ? 'Signing out…' : 'Log out' }}
+    </template>
+  </AsgardeoSignOutButton>
+</template>
+```
+
+## Props
+
+`<AsgardeoSignOutButton>` has no props. The `class` and `style` attributes are applied to the button.
+
+## Slots
+
+| Slot | Slot props | Description |
+|------|------------|-------------|
+| `default` | `{ isLoading: boolean }` | Button content. Defaults to **Sign Out**. |
+
+## Events
+
+| Event | Payload | Description |
+|-------|---------|-------------|
+| `click` | `MouseEvent` | Emitted after sign-out starts the navigation. |
+| `error` | `unknown` | Emitted when sign-out fails. |

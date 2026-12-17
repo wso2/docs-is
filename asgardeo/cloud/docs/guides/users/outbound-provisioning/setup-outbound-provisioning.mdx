@@ -1,0 +1,159 @@
+---
+title: Set up outbound provisioning
+description: To start provisioning users, you must first create a provisioning connection and configure an outbound connector, then enable it at the organization or…  # generated from the first paragraph; a writer should improve it
+type: how-to
+sidebar_position: 2
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+To start provisioning users, you must first create a provisioning connection and configure an outbound connector, then enable it at the organization or application level.
+
+## Step 1: Create a provisioning connection
+
+1. On the {edition.productName} Console, go to **Connections** and click **New Connection**.
+
+2. Click **Create Connection** and select **Outbound Provisioning Connection**.
+
+    <img src={require("../../../../assets/img/guides/outbound-provisioning/create-connection.png").default} alt="Create an outbound provisioning connection" width="300" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} />
+
+<Edition only="cloud">
+
+3. Select a provisioning connector (e.g., SCIM2).
+
+    <img src={require("../../../../assets/cloud/img/guides/outbound-provisioning/select-connector-type.png").default} alt="Select a provisioning connector" width="600" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} />
+
+4. Provide the required properties for the selected connector and click **Finish**.
+
+    :::note
+    Learn about the required properties for each connector:
+    - [SCIM2](./outbound-connectors/scim2.mdx)
+    :::
+
+</Edition>
+
+<Edition only="self-hosted">
+
+3. Select a provisioning connector (e.g., Salesforce, Google, or SCIM2).
+
+    <img src={require("../../../../assets/self-hosted/img/guides/outbound-provisioning/select-connector-type.png").default} alt="Select a provisioning connector" width="600" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} />
+
+4. Provide the required properties for the selected connector and click **Finish**.
+
+    :::note
+    Learn about the required properties for each connector:
+    - [Google](docs:identity-and-access-management/latest/guides/users/provisioning/outbound-provisioning/outbound-connectors/google)
+    - [Salesforce](docs:identity-and-access-management/latest/guides/users/provisioning/outbound-provisioning/outbound-connectors/salesforce)
+    - [SCIM2](./outbound-connectors/scim2.mdx)
+    :::
+
+</Edition>
+
+## Step 2: Enable outbound provisioning
+
+Once the connection is created, enable outbound provisioning at the required level. Organization-level provisioning acts as the default for all applications, while application-level provisioning applies only to a specific application and overrides the organization-level configuration for that application.
+
+<Tabs groupId="tabs">
+<TabItem value="organization-level" label="Organization-level">
+
+Organization-level outbound provisioning acts as the default provisioner for all applications. Users are automatically provisioned to the external system when:
+
+- a user is provisioned in {edition.productName} over an API.
+- an administrator onboards a user from the {edition.productName} Console.
+- a user self-signs up from a {edition.productName} sign-in page.
+- a user is JIT (Just-In-Time) provisioned in {edition.productName}.
+
+To enable organization-level outbound provisioning in {edition.productName}:
+
+1. On the {edition.productName} Console, go to **Login & Registration**.
+
+2. Under **Provisioning Settings**, click **Outbound Provisioning Configuration** and click **New Provisioner**.
+
+3. Select the connection in which you have configured outbound provisioning as the **Connection** and the relevant outbound connector as the **Provisioning Connector**.
+
+    <img src={require("../../../../assets/img/guides/outbound-provisioning/set-provisioning-connection-org-wise.png").default} alt="Configure the org-wide outbound provisioner" width="700" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} />
+
+4. Enable any of the following.
+
+    <Edition only="self-hosted">
+
+    | Option | Description |
+    |---|---|
+    | **Blocking** | Makes the user onboarding process synchronous with the outbound provisioning process. {edition.productName} waits for the response from the external system before proceeding with the user creation. |
+    | **JIT Outbound** | Enables outbound provisioning for JIT provisioned users during authentication. |
+
+    </Edition>
+
+    <Edition only="cloud">
+
+    | Option | Description |
+    |---|---|
+    | **JIT Outbound** | Enables outbound provisioning for JIT provisioned users during authentication. |
+
+    </Edition>
+
+5. Click **Finish**.
+
+### Try it out
+
+1. On the {edition.productName} Console, do one of the following.
+    - Use a <Edition only="cloud">[SCIM API](../../../apis/organization-apis/scim2/scim2-org-user-mgt/index.mdx#op-createUser)</Edition><Edition only="self-hosted">[SCIM API](docs:identity-and-access-management/latest/apis/org-user-mgt#op-createUser)</Edition> to create a user.
+    - [Create a user from the Console](../users/manage-users.mdx)
+    - [Enable self-registration](../../guides/user-onboarding/self-registration.mdx) and let a user self-register to {edition.productName}.
+    - [Enable JIT-provisioning](../../authentication/jit-user-provisioning.mdx) and let a user sign in with an external identity provider.
+
+    :::note
+    Onboarding a user with any of the above methods automatically triggers outbound provisioning to the external system.
+    :::
+
+2. [Delete the user](../users/manage-users.mdx#delete-a-user). The user will be removed from the external system.
+
+</TabItem>
+<TabItem value="application-level" label="Application-level">
+
+Application-level outbound provisioning is specific to an individual application. If an application does not have its own outbound provisioner configured, it defaults to the organization-level configuration.
+
+To configure an application in {edition.productName}:
+
+1. On the {edition.productName} Console, go to **Applications**.
+
+2. Select your application from the list and navigate to its **Provisioning** tab.
+
+3. Under **Outbound Provisioning Configuration**, click **New Provisioner**.
+
+    <img src={require("../../../../assets/img/guides/outbound-provisioning/set-provisioning-connection-application-wise.png").default} alt="Configure application-level outbound provisioning" width="700" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} />
+
+4. Select the connection in which you have configured outbound provisioning as the **Connection** and the relevant outbound connector as the **Provisioning Connector**.
+
+5. Optionally, enable any of the following options.
+
+    <Edition only="self-hosted">
+
+    | Option | Description |
+    |---|---|
+    | **Blocking** | Makes the user onboarding process synchronous with the outbound provisioning process. {edition.productName} waits for the response from the outbound connector before proceeding with the user creation. |
+    | **JIT Outbound** | Enables outbound provisioning for JIT-provisioned users during authentication. |
+
+    </Edition>
+
+    <Edition only="cloud">
+
+    | Option | Description |
+    |---|---|
+    | **JIT Outbound** | Enables outbound provisioning for JIT-provisioned users during authentication. |
+
+    </Edition>
+
+6. Click **Add**.
+
+### Try it out {#try-it-out_1}
+
+Application-level outbound provisioning is triggered when a user is provisioned through the application. This can happen in the following ways:
+
+- **JIT provisioning**: Configure [JIT user provisioning](../../authentication/jit-user-provisioning.mdx) for the application. When a user signs in through a federated identity provider, the user is JIT provisioned in {edition.productName}, which triggers outbound provisioning to the external system.
+
+- **User creation via API**: Use a <Edition only="cloud">[SCIM API](../../../apis/organization-apis/scim2/scim2-org-user-mgt/index.mdx#op-createUser)</Edition><Edition only="self-hosted">[SCIM API](docs:identity-and-access-management/latest/apis/org-user-mgt#op-createUser)</Edition> with an access token obtained for the application to create a user. This triggers outbound provisioning to the external system.
+
+</TabItem>
+</Tabs>

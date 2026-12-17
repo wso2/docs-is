@@ -1,0 +1,44 @@
+---
+title: Flows
+description: Design and customize key user journeys in your application with Flows.  # generated from the first paragraph; a writer should improve it
+type: how-to
+sidebar_position: 1
+---
+
+Design and customize key user journeys in your application with Flows. A flow defines the step-by-step journey a user takes during a specific interaction, such as registering for your service or recovering a password.
+
+{edition.productName} lets you build fully customizable flows for the following user interactions.
+
+- **Self registration** - Create seamless registration experiences for new users, with support for multi-step forms, data validation, and identity verification checks. Users can also sign up through a supported connection such as Google, Apple, Facebook, Microsoft, or GitHub.
+
+- **Password recovery** - Build secure recovery processes to help users regain access, using steps such as email verification or one-time passwords (OTP).
+
+- **Invited user registration** - Let new users complete creating their accounts when administrators invite them. Design secure flows to verify their identities and set their passwords.
+
+<Edition selfHostedFrom="next">
+
+- **Profile update** - Let users manage their own profile information. Build secure flows that verify their identities before they update their profiles.
+
+</Edition>
+
+Use starter templates, widgets, and other components to control how users interact with your application. No complex coding required.
+
+<Edition only="cloud">
+
+Use [conditional branching](./conditional-branching.mdx) to send users down different paths, and [A/B testing](./conditional-branching.mdx#ab-testing) to try a new version of a flow on a share of your users.
+
+</Edition>
+
+## Start building flows
+
+<Edition selfHostedFrom="next">
+
+For specific examples of building flows, refer to [Self-registration](./self-registration.mdx), [Password recovery](./password-recovery.mdx), [Invited user registration](./invited-user-registration.mdx), and [Profile update](./profile-update.mdx).
+To execute the flows from a custom client application, see [Use the Flow Execution API](./flow-execution-api.mdx) and explore the view schema in [Understand Flow Execution Components](./flow-execution-components.mdx).
+
+- To learn the fundamentals of building a flow, refer to the [get started](./build-a-flow.mdx) guide.
+- For detailed examples of specific use cases, see the guides on [Self registration](./self-registration.mdx), [Password recovery](./password-recovery.mdx), [Invited user registration](./invited-user-registration.mdx) and [Profile update](./profile-update.mdx).
+
+</Edition>
+
+<img src={require("../../../assets/img/guides/flows/flow-builder-overview.png").default} alt="Flows" width="auto" style={{display: "block", margin: "0"}} />

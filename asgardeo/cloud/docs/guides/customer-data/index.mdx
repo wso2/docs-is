@@ -1,0 +1,124 @@
+---
+title: Customer data
+description: The Customer Data Directory (CDD) collects and unifies data about your end users across every interaction with your applications.  # generated from the first paragraph; a writer should improve it
+type: how-to
+sidebar_label: Overview
+sidebar_position: 1
+---
+
+The Customer Data Directory (CDD) collects and unifies data about your end users across every interaction with your applications. It gives each user a single profile that represents who they are and what they have done across your applications.
+
+:::note
+You need to enable the Customer Data Directory for your organization before you start. See [Enable Customer Data Directory](./get-started/enable-customer-data-directory.mdx).
+:::
+
+<Edition only="self-hosted">
+
+In {edition.productName}, the Customer Data Directory runs as a separate service beside the Identity Server. It has to be deployed and connected to the Identity Server before you enable it for an organization.
+
+:::tip[Try CDD]
+Follow the [quickstart](docs:identity-and-access-management/latest/guides/customer-data/get-started/unify-profiles) to save a trip as a guest and find it on your account after signing in.
+:::
+
+</Edition>
+
+## What you can do with it
+
+- **Capture anonymous activity:** Capture what a visitor favorites, submits, or browses, before they ever create an account or sign in.
+- **Keep the data when they sign up:** When the visitor signs up or signs in, CDD links the anonymous profile to the user. The link comes from the profile cookie or the link API. If the user already has a permanent profile, CDD merges the anonymous profile into it. Otherwise, the anonymous profile becomes the user's permanent profile. Either way, activity from before the account existed carries over.
+- **Unify a person across devices and applications:** Bring user data together into a single profile. After sign-in, the `user_id` links the data. Before sign-in, a matching identifier such as an email address does.
+- **Control what a profile holds and how it merges:** Define profile attributes, their data types, and merge strategies. When two profiles merge, the merge strategy decides whether the values of both profiles are combined or the incoming value replaces the existing one.
+
+## Where to start
+
+The guides are grouped by what you want to do.
+
+### Learn the concepts
+
+| Read | What it covers |
+| --- | --- |
+| [Profiles](./concepts/profiles.mdx) | The shape of a profile, how temporary and permanent profiles relate, and how a profile is linked to a user. |
+| [Profile attributes](./concepts/profile-attributes.mdx) | Attribute types, mutability, and merge strategies. |
+| [Profile unification](./concepts/profile-unification.mdx) | How unification rules find matching profiles, and what happens to a match. |
+| [Tolerant matching](./concepts/profile-unification.mdx#tolerant-matching) | How profiles match despite typos and spelling variations. |
+| [Consent](./concepts/consent.mdx) | Consent categories, and how consent decides which attributes an application reads. |
+| [Organizations](./concepts/organizations.mdx) | What child organizations inherit, and how their data is kept apart. |
+
+### Set up the Customer Data Directory
+
+| Read | What it covers |
+| --- | --- |
+| [Enable Customer Data Directory](./get-started/enable-customer-data-directory.mdx) | Turn the feature on from the **Customer Data** page. |
+| [Set up API access](./get-started/set-up-api-access.mdx) | Set up an application, get an access token, and choose scopes. |
+| [Manage profile attributes](./profile-data/manage-profile-attributes.mdx) | Add, edit, and delete the profile attributes of your organization. |
+| [Manage consent categories](./profile-data/manage-consent-categories.mdx) | Create, view, update, and delete consent categories. |
+| [Manage unification rules](./profile-unification/manage-unification-rules.mdx) | Create, reorder, disable, and delete unification rules. |
+| [Configure matching confidence](./profile-unification/configure-matching-confidence.mdx) | When matching profiles are unified automatically and when they wait for administrator review. |
+| [Configure application access and profile retention](./administration/configure-access-and-retention.mdx) | Allowed origins, applications with full profile access, and temporary profile retention. |
+| [Configure CDD access for child organizations](./administration/configure-child-organization-access.mdx) | Choose the child organizations that use the Customer Data Directory, and configure their access. |
+| [Share profile attributes and unification rules](./administration/share-profile-attributes-and-rules.mdx) | Share definitions with the child organizations that need them. |
+| [Best practices](./best-practices.mdx) | Which attributes to trust for unification, and how to keep unification safe. |
+
+### Integrate your applications
+
+| Read | What it covers |
+| --- | --- |
+| [Use cases](./use-cases/index.mdx) | Common integration patterns for unifying activity across sessions, devices, and applications. |
+| [API resources and scopes](./customer-data/api-resources-and-scopes.mdx) | Find the API resources and scopes for root and child organizations. |
+| [Customer Data Directory API](../../apis/customer-data-directory-rest-api/index.mdx) | The API reference. |
+
+### Work with profiles
+
+| Read | What it covers |
+| --- | --- |
+| [Manage profiles](./profiles/manage-profiles.mdx) | View, create, update, and delete profiles. |
+| [Search profiles](./profiles/search-profiles.mdx) | Find profiles by exact values, similar values, or both. |
+| [Link anonymous profiles to users](./profiles/link-anonymous-profiles-to-users.mdx) | Use the profile cookie or link API after the user authenticates. |
+| [Review profile matches](./profile-unification/review-profile-matches.mdx) | Merge or reject the profile pairs that wait for review. |
+| [Record and use profile consent](./profiles/record-and-use-profile-consent.mdx) | Record consent choices and read permitted profile attributes. |
+
+<Edition only="self-hosted">
+
+{edition.productName} also has a debugging guide:
+
+| Read | What it covers |
+| --- | --- |
+| [Troubleshoot CDD](docs:identity-and-access-management/latest/guides/customer-data/administration/troubleshoot-cdd) | Find the logs, and run the Customer Data Directory under a debugger. |
+
+</Edition>
+
+<Edition only="self-hosted">
+
+## Data sync with {edition.productName}
+
+{edition.productName} is the source of the users, user attributes, and organizations that CDD works with. It sends each change to CDD as it happens, so you don't copy this data yourself.
+
+| When this happens in {edition.productName} | CDD |
+| --- | --- |
+| A user is created. | Creates the user's permanent profile. |
+| The attribute values of a user change. | Updates the identity attributes of the user's permanent profile. If the profile is missing, CDD creates it with the user's current attributes. |
+| A user is deleted. | Deletes the user's permanent profile and the profiles merged into it. |
+| A user signs in with the profile cookie. | Links the temporary profile of the cookie to the user. See [Link a temporary profile to a user](./concepts/profiles.mdx#link-a-temporary-profile-to-a-user). |
+| A user attribute is added, updated, or deleted. | Updates the identity attributes of your organization. See [Profile attributes](./concepts/profile-attributes.mdx#staying-in-sync-with-wso2-identity-server). |
+| A child organization is created, updated, or deleted. | Updates its copy of the organization tree. See [Organizations](./concepts/organizations.mdx#the-organization-tree). |
+
+Changes made while CDD is disabled for your organization aren't synced, even after you enable it again.
+
+### If CDD is unavailable
+
+User registration, sign-in, and profile updates in {edition.productName} continue to work when CDD is unavailable.
+
+:::info[Automatic retry]
+{edition.productName} automatically retries synchronization for user creation, updates to user attribute values, and user deletion if CDD is unavailable.
+:::
+
+{edition.productName} logs a warning if it cannot synchronize a change.
+
+### Bring CDD back in sync
+
+- **A missing permanent profile:** the next change to the user's attributes in {edition.productName} creates it.
+- **A missed sign-in link:** link the temporary profile from your backend with the link API. See [Link from your backend](./profiles/link-anonymous-profiles-to-users.mdx#link-from-your-backend).
+- **Missed organization changes:** sync the organization tree again. See [Sync the organization tree](./administration/configure-child-organization-access.mdx#sync-the-organization-tree).
+
+</Edition>
+

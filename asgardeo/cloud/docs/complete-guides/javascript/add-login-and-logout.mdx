@@ -1,0 +1,95 @@
+---
+title: "Add login and logout to your app"
+description: Next, let’s add some code to implement login and logout links for our JavaScript app.  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: complete-guide
+read_time: 2 min
+sidebar_position: 6
+sidebar_label: "Add login and logout"
+---
+
+Next, let’s add some code to implement login and logout links for our JavaScript app. The `AsgardeoSPAClient` provides `signIn` and `signOut` methods, and `isSignedIn` to check the authentication state.
+
+```javascript title="src/main.js" {1,12-28,30-39,41-47}
+import { AsgardeoSPAClient, hasAuthParamsInUrl } from "@asgardeo/browser";
+
+const auth = AsgardeoSPAClient.getInstance();
+
+await auth.initialize({
+  afterSignInUrl: "http://localhost:5173",
+  afterSignOutUrl: "http://localhost:5173",
+  clientId: "<your-app-client-id>",
+  baseUrl: "{edition.sdkBaseUrl}"
+});
+
+(async () => {
+  if (hasAuthParamsInUrl()) {
+    // Complete the sign-in when {edition.productName} redirects back with an authorization code.
+    await auth.signIn({ callOnlyOnRedirect: true });
+  } else if (!(await auth.isSignedIn())) {
+    // Sign in silently if the user already has a session with {edition.productName}.
+    await auth.signInSilently();
+  }
+
+  if (await auth.isSignedIn()) {
+    document.getElementById("authenticated-view").style.display = "block";
+    document.getElementById("unauthenticated-view").style.display = "none";
+  } else {
+    document.getElementById("authenticated-view").style.display = "none";
+    document.getElementById("unauthenticated-view").style.display = "block";
+  }
+})();
+
+document.querySelector('#app').innerHTML = `
+  <div>
+    <div id="authenticated-view" style="display: none">
+      <button id="logout">Log Out</button>
+    </div>
+    <div id="unauthenticated-view" style="display: none">
+      <button id="login">Log In</button>
+    </div>
+  </div>
+`;
+
+document.getElementById("login").addEventListener("click", async () => {
+  auth.signIn();
+});
+
+document.getElementById("logout").addEventListener("click", async () => {
+  auth.signOut();
+});
+```
+
+Let’s look into the underlying details of what’s happening here.
+
+The `auth.initialize` call holds the configuration necessary for connecting the app to {edition.productName}. It includes properties like `afterSignInUrl` and `afterSignOutUrl`, which determine where users are redirected after signing in or out. The `clientId` identifies the application, and `baseUrl` specifies the {edition.productName} API endpoint specific to your organization.
+
+When the page loads, the app first checks whether {edition.productName} has just redirected the user back with an authorization code (`hasAuthParamsInUrl()`). If so, `signIn({ callOnlyOnRedirect: true })` exchanges the code for tokens. Otherwise, if the user isn't signed in yet, `signInSilently()` checks whether they already have a session with {edition.productName} and signs them in without a redirect.
+
+The app then uses `isSignedIn()` to decide which view to render in `main.js`. If the user is authenticated, a "Log Out" button is shown that triggers the `signOut` function. Otherwise, a "Log In" button appears, which initiates the `signIn` process.
+
+Save the changes and re-run the application in development mode if it is not running already.
+
+```bash
+npm run dev
+```
+
+Once the application is started, you will see the homepage of the application with the changes we made.
+
+<img src={require("../../../assets/img/complete-guides/javascript/image14.png").default} alt="Login screen" width="800" style={{display: "block", margin: "0"}} />
+
+Clicking on the login button will initiate an OIDC request. You will be able to observe the authorize request in the browser devtools as follows. To see this, right click on the application and click inspect and switch to the network tab. In the filter input, type “authorize”, and click on the sign in button.
+
+<img src={require("../../../assets/img/complete-guides/javascript/image15.png").default} alt="OIDC request" width="800" style={{display: "block", margin: "0"}} />
+
+:::tip
+The OpenID Connect specification offers several functions, known as grant types, to obtain an access token in exchange for user credentials. This example uses the authorization code grant type. In this process, the app first requests a unique code from the authentication server, which can later be used to obtain an access token. For more details on the authorization code grant type, please refer to the [{edition.productName} documentation.](../../guides/authentication/configure-oidc-flows/oidc/implement-auth-code-with-pkce.mdx)
+:::
+
+{edition.productName} will receive this authorization request and respond by redirecting the user to a login page to enter their credentials.
+
+At this stage, you should have already created a test user in {edition.productName}, as outlined in the [prerequisite](./prerequisite.mdx) section. Now you can enter the username and password of the test user to the login screen.
+
+If the login is successful, you should be able to see the application as shown below.
+
+<img src={require("../../../assets/img/complete-guides/javascript/image17.png").default} alt="Login flow" width="800" style={{display: "block", margin: "0"}} />

@@ -1,0 +1,135 @@
+---
+title: Overview
+description: The WSO2 Identity Platform Nuxt SDK (@asgardeo/nuxt) is a Nuxt module that adds authentication, user self-care, and organization management to Nuxt…  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 1
+sidebar_custom_props:
+  icon: octicons/file-16
+slug: "/sdks/nuxt/overview"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+The {edition.productName} Nuxt SDK (`@asgardeo/nuxt`) is a Nuxt module that adds authentication, user self-care, and organization management to Nuxt applications. It runs the OAuth 2.0 authorization code flow on the server, keeps the session in a signed, HTTP-only cookie, and gives your pages ready-made components and composables.
+
+When you add the module to `nuxt.config.ts`, it:
+
+- Registers server API routes under `/api/auth/*` that handle sign-in, the OAuth callback, sign-out, tokens, the user profile, organizations, and branding.
+- Resolves the session and prefetches the user, profile, organizations, and branding on every server-rendered page request, then hydrates that state on the client.
+- Auto-registers `<AsgardeoRoot>` and the UI components with an `Asgardeo` prefix, such as `<AsgardeoSignedIn>` and `<AsgardeoSignInButton>`.
+- Auto-imports composables such as `useAsgardeo()`, `useUser()`, and `useOrganization()`.
+- Registers a named route middleware, `auth`, that protects pages.
+
+## Installation
+
+Use one of the following options to install the {edition.productName} Nuxt SDK.
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm install @asgardeo/nuxt
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn add @asgardeo/nuxt
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm add @asgardeo/nuxt
+```
+
+</TabItem>
+</Tabs>
+
+Then add the module to `nuxt.config.ts`:
+
+```typescript title="nuxt.config.ts"
+export default defineNuxtConfig({
+  modules: ['@asgardeo/nuxt'],
+});
+```
+
+## Getting started
+
+Try out the [{edition.productName} Nuxt quickstart guide](../../quick-starts/connect-app/nuxt/quickstart.mdx).
+
+## Configuration
+
+- **[Module configuration](./configuration/module-configuration.mdx)** – The `asgardeo` options in `nuxt.config.ts` and the environment variables the module reads.
+
+## Root component
+
+- **[`<AsgardeoRoot>`](./apis/contexts/asgardeo-root.mdx)** – Wraps your app in `app.vue` and supplies the user, organization, theme, branding, flow, and i18n contexts that the components and composables read.
+
+## Components
+
+All components are auto-registered. Use them in any `<template>` without importing them.
+
+### Action components
+
+- **[`<AsgardeoSignInButton>`](./apis/components/action-components/sign-in-button.mdx)** – Starts the sign-in flow.
+- **[`<AsgardeoSignOutButton>`](./apis/components/action-components/sign-out-button.mdx)** – Signs the user out.
+- **[`<AsgardeoSignUpButton>`](./apis/components/action-components/sign-up-button.mdx)** – Starts the sign-up flow.
+
+### Control components
+
+- **[`<AsgardeoSignedIn>`](./apis/components/control-components/signed-in.mdx)** – Renders content only when the user is signed in.
+- **[`<AsgardeoSignedOut>`](./apis/components/control-components/signed-out.mdx)** – Renders content only when the user is signed out.
+- **[`<AsgardeoLoading>`](./apis/components/control-components/loading.mdx)** – Renders content while the authentication state is loading.
+
+### Authentication components
+
+- **[`<AsgardeoSignIn>`](./apis/components/authentication/sign-in.mdx)** – An embedded, app-native sign-in form.
+- **[`<AsgardeoSignUp>`](./apis/components/authentication/sign-up.mdx)** – An embedded, app-native sign-up form.
+- **[`<AsgardeoCallback>`](./apis/components/authentication/callback.mdx)** – A headless component that forwards OAuth callback parameters to the originating route.
+
+### User self-care components
+
+- **[`<AsgardeoUser>`](./apis/components/user-selfcare-components/user.mdx)** – Exposes the signed-in user through a scoped slot.
+- **[`<AsgardeoUserProfile>`](./apis/components/user-selfcare-components/user-profile.mdx)** – Displays and edits the user's profile.
+- **[`<AsgardeoUserDropdown>`](./apis/components/user-selfcare-components/user-dropdown.mdx)** – A dropdown menu with user details, a profile view, and sign-out.
+
+### Organization components (B2B)
+
+- **[`<AsgardeoOrganization>`](./apis/components/organization-components/organization.mdx)** – Exposes the current organization through a scoped slot.
+- **[`<AsgardeoOrganizationProfile>`](./apis/components/organization-components/organization-profile.mdx)** – Displays the current organization's details.
+- **[`<AsgardeoOrganizationSwitcher>`](./apis/components/organization-components/organization-switcher.mdx)** – Lets the user switch between organizations.
+- **[`<AsgardeoOrganizationList>`](./apis/components/organization-components/organization-list.mdx)** – Lists the user's organizations.
+- **[`<AsgardeoCreateOrganization>`](./apis/components/organization-components/create-organization.mdx)** – A form that creates a sub-organization.
+
+## Composables
+
+All composables are auto-imported.
+
+- **[`useAsgardeo()`](./apis/composables/use-asgardeo.mdx)** – Authentication state and the sign-in, sign-out, sign-up, and access token methods.
+- **[`useUser()`](./apis/composables/use-user.mdx)** – The user's SCIM2 profile and methods to update and refresh it.
+- **[`useOrganization()`](./apis/composables/use-organization.mdx)** – The current organization, the user's organizations, and organization switching.
+- **[`useTheme()`](./apis/composables/use-theme.mdx)** – The resolved theme and color scheme.
+- **[`useBranding()`](./apis/composables/use-branding.mdx)** – The organization's branding preference.
+- **[`useAsgardeoI18n()`](./apis/composables/use-asgardeo-i18n.mdx)** – Translations and the current language of the SDK's UI.
+- **[`useFlow()`](./apis/composables/use-flow.mdx)** – UI state of the embedded authentication flows.
+- **[`useFlowMeta()`](./apis/composables/use-flow-meta.mdx)** – Flow metadata used by the embedded authentication flows.
+
+## Route protection
+
+- **[`auth` middleware](./apis/middleware/auth.mdx)** – A named route middleware that redirects signed-out visitors to sign-in.
+- **[`defineAsgardeoMiddleware()`](./apis/middleware/define-asgardeo-middleware.mdx)** – Creates a route middleware with a custom redirect and extra checks.
+
+## Server
+
+- **[Server API routes](./apis/server/api-routes.mdx)** – The `/api/auth/*` routes that the module registers.
+- **[Server utilities](./apis/server/server-utilities.mdx)** – Helpers from `@asgardeo/nuxt/server` for your own server routes, such as `requireServerSession()` and `getValidAccessToken()`.
+
+## Guides
+
+- **[Protecting routes](./guides/protecting-routes.mdx)** – Protect pages and server routes.
+- **[Accessing protected APIs](./guides/accessing-protected-apis.mdx)** – Call APIs with the user's access token.

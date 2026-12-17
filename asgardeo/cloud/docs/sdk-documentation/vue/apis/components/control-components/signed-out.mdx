@@ -1,0 +1,59 @@
+---
+title: "<SignedOut />"
+description: The SignedOut component of the WSO2 Identity Platform Vue SDK (@asgardeo/vue) renders its content only when the user is signed out.  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 2
+slug: "/sdks/vue/components/control-components/signed-out"
+---
+
+The `SignedOut` component of the {edition.productName} Vue SDK (`@asgardeo/vue`) renders its content only when the user is signed out.
+
+## Overview
+
+`SignedOut` reads `isSignedIn` from the authentication context. When the user is not signed in, it renders its default slot. Otherwise, it renders the `fallback` slot, or nothing if you don't provide one. Use it for sign-in prompts and content for anonymous visitors.
+
+## Usage
+
+The following examples show how to use `SignedOut`.
+
+### Basic usage
+
+```markup title="SignedOut example"
+<script setup>
+import { SignedOut, SignInButton } from '@asgardeo/vue'
+</script>
+
+<template>
+  <SignedOut>
+    <p>Sign in to see your dashboard.</p>
+    <SignInButton />
+  </SignedOut>
+</template>
+```
+
+### With a fallback
+
+Use the `fallback` slot to show other content when the user is signed in.
+
+```markup title="With fallback"
+<template>
+  <SignedOut>
+    <SignInButton />
+    <template #fallback>
+      <p>You are already signed in.</p>
+    </template>
+  </SignedOut>
+</template>
+```
+
+## Props
+
+`SignedOut` has no props.
+
+## Slots
+
+| Slot | Description |
+|------|-------------|
+| `default` | Content to render when the user is not signed in. |
+| `fallback` | Content to render when the user is signed in. |

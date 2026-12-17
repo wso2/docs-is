@@ -1,0 +1,66 @@
+---
+title: "<User />"
+description: The User component of the WSO2 Identity Platform Vue SDK (@asgardeo/vue) gives your template access to the signed-in user through a scoped slot.  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 3
+slug: "/sdks/vue/components/user-selfcare-components/user"
+---
+
+The `User` component of the {edition.productName} Vue SDK (`@asgardeo/vue`) gives your template access to the signed-in user through a scoped slot.
+
+## Overview
+
+`User` reads `user` from the authentication context. When a user is available, it renders its default slot and passes the user as the slot prop `user`. Otherwise, it renders the `fallback` slot, or nothing if you don't provide one.
+
+The user object holds the attributes of the user's {edition.productName} profile, read from the SCIM 2.0 `/scim2/Me` endpoint, for example `userName`, `name.givenName` and `emails`. If the SDK can't read the profile, the object holds the claims of the user's ID token instead.
+
+## Usage
+
+The following examples show how to use `User`.
+
+### Basic usage
+
+```markup title="User example"
+<script setup>
+import { User } from '@asgardeo/vue'
+</script>
+
+<template>
+  <User v-slot="{ user }">
+    <p>Signed in as {{ user.userName }}</p>
+  </User>
+</template>
+```
+
+### With a fallback
+
+When you use more than one slot, use `<template>` tags.
+
+```markup title="With fallback"
+<template>
+  <User>
+    <template #default="{ user }">
+      <p>Hello, {{ user.name?.givenName }}!</p>
+    </template>
+    <template #fallback>
+      <p>Please sign in.</p>
+    </template>
+  </User>
+</template>
+```
+
+## Props
+
+`User` has no props.
+
+## Slots
+
+| Slot | Slot props | Description |
+|------|------------|-------------|
+| `default` | `{ user }` | Content to render when a user is available. |
+| `fallback` | — | Content to render when no user is available. |
+
+:::tip
+To read the user in your script, use `user` from [`useAsgardeo()`](../../composables/use-asgardeo.mdx), or the profile from [`useUser()`](../../composables/use-user.mdx).
+:::

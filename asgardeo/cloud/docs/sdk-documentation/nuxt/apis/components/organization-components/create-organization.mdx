@@ -1,0 +1,64 @@
+---
+title: "<AsgardeoCreateOrganization />"
+description: <AsgardeoCreateOrganization> renders a form that creates a sub-organization, using the WSO2 Identity Platform Nuxt SDK (@asgardeo/nuxt).  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 1
+slug: "/sdks/nuxt/components/organization-components/create-organization"
+---
+
+`<AsgardeoCreateOrganization>` renders a form that creates a sub-organization, using the {edition.productName} Nuxt SDK (`@asgardeo/nuxt`).
+
+## Overview
+
+`<AsgardeoCreateOrganization>` asks for an organization name. When the user submits the form, the component calls `createOrganization()` from [`useOrganization()`](../../composables/use-organization.mdx), which sends a `POST` request to `/api/auth/organizations`. On success, the form clears. On failure, the form shows the error.
+
+:::note
+The list of the user's organizations doesn't refresh automatically after a new organization is created. Call `useOrganization().revalidateMyOrganizations()` to refresh it.
+:::
+
+:::note
+`<AsgardeoCreateOrganization>` must render inside [`<AsgardeoRoot>`](../../contexts/asgardeo-root.mdx). It needs `preferences.user.fetchOrganizations` to be `true`, which is the default.
+:::
+
+## Usage
+
+The component is auto-registered, so you don't need to import it.
+
+### Basic usage
+
+```markup
+<template>
+  <AsgardeoCreateOrganization title="New team" description="Create a workspace for your team." />
+</template>
+```
+
+### Custom form
+
+```markup
+<template>
+  <AsgardeoCreateOrganization>
+    <template #default="{ orgName, setOrgName, handleSubmit, isSubmitting, error }">
+      <form @submit.prevent="handleSubmit">
+        <input :value="orgName" @input="setOrgName($event.target.value)" placeholder="Organization name" />
+        <button type="submit" :disabled="isSubmitting">Create</button>
+        <p v-if="error">{{ error }}</p>
+      </form>
+    </template>
+  </AsgardeoCreateOrganization>
+</template>
+```
+
+## Props
+
+| Prop | Type | Default | Description |
+|------|------|---------|-------------|
+| `title` | `string` | `'Create Organization'` | Title of the form. |
+| `description` | `string` | `'Create a new sub-organization.'` | Description shown below the title. |
+| `className` | `string` | `''` | CSS class for the root element. |
+
+## Slots
+
+| Slot | Slot props | Description |
+|------|------------|-------------|
+| `default` | `{ orgName, setOrgName, handleSubmit, isSubmitting, error }` | Replaces the built-in form. |

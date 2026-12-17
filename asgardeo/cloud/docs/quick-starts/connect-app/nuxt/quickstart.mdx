@@ -1,0 +1,419 @@
+---
+title: Nuxt quickstart
+description: Welcome to the Nuxt quickstart guide!  # generated from the first paragraph; a writer should improve it
+type: reference
+sidebar_label: Quickstart
+sidebar_position: 1
+slug: "/quick-starts/nuxt"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+Welcome to the Nuxt quickstart guide! In this document, you will learn to build a Nuxt app, add user login, and display user profile information using {edition.productName}.
+
+<Edition only="cloud">
+
+#### What You Will Learn
+
+- Create a new Nuxt app
+- Install [@asgardeo/nuxt](https://www.npmjs.com/package/@asgardeo/nuxt) module
+- Add user sign-in and sign-out
+- Display user profile information
+- Protect routes with route middleware
+
+#### Prerequisites
+
+Before you start, ensure you have the following:
+
+- About 15 minutes
+- [{edition.productName} account](../../create-identity-platform-account.mdx)
+- Install [Node.js](https://nodejs.org/en/download/package-manager) on your system.
+- Make sure you have a JavaScript package manager like `npm`, `yarn`, or `pnpm`.
+- A favorite text editor or IDE
+
+#### Example Source Code
+
+[Nuxt App Sample](https://github.com/asgardeo/web-ui-sdks/tree/main/samples/nuxt)
+
+</Edition>
+
+<Edition only="self-hosted">
+
+#### What You Will Learn
+
+- Create a new Nuxt app
+- Install [@asgardeo/nuxt](https://www.npmjs.com/package/@asgardeo/nuxt) module
+- Add user sign-in and sign-out
+- Display user profile information
+- Protect a page with middleware
+
+#### Prerequisites
+
+Before you start, ensure you have the following:
+
+- About 15 minutes
+- Set-up {edition.productName}
+- Install [Node.js](https://nodejs.org/en/download/package-manager) on your system.
+- Make sure you have a JavaScript package manager like `npm`, `yarn`, or `pnpm`.
+- A favorite text editor or IDE
+
+</Edition>
+
+<Steps>
+
+## Configure an application in {edition.productName}
+
+- Sign into the {edition.productName} Console and navigate to **Applications > New Application**.
+- Select **Traditional Web Application** and complete the wizard by providing a suitable name, the **OpenID Connect** protocol, and an authorized redirect URL.
+
+<Edition only="cloud">
+
+:::note[Example]
+**Name:** `asgardeo-nuxt`
+
+**Authorized redirect URL:** `http://localhost:3000/api/auth/callback`
+:::
+
+</Edition>
+
+<Edition only="self-hosted">
+
+:::note[Example]
+**Name:** `is-nuxt`
+
+**Authorized redirect URL:** `http://localhost:3000/api/auth/callback`
+:::
+
+</Edition>
+
+Once you finish creating the application, note down the following values from its **Info** tab. You will need them to configure the WSO2 Identity Platform Nuxt SDK.
+
+- **Client ID** - The unique identifier for your application.
+- **Client Secret** - The confidential secret generated for your application.
+- **Base URL** - The base URL of your {edition.productName} organization. This typically follows the format `{edition.sdkBaseUrl}`.
+
+:::info
+The authorized redirect URL is the address {edition.productName} sends the user back to after a successful sign-in. The SDK exposes this callback at `/api/auth/callback`, so for local development you must register `http://localhost:3000/api/auth/callback`.
+:::
+
+## Create a Nuxt app
+
+Create your new Nuxt app. When the CLI asks for a template, choose **minimal**. Nuxt 4 places your app source in the `app/` directory, so the files in this guide live under `app/`.
+
+<Edition only="cloud">
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm create nuxt@latest asgardeo-nuxt
+cd asgardeo-nuxt
+npm run dev
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn create nuxt@latest asgardeo-nuxt
+cd asgardeo-nuxt
+yarn dev
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm create nuxt@latest asgardeo-nuxt
+cd asgardeo-nuxt
+pnpm dev
+```
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+<Edition only="self-hosted">
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm create nuxt@latest is-nuxt
+cd is-nuxt
+npm run dev
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn create nuxt@latest is-nuxt
+cd is-nuxt
+yarn dev
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm create nuxt@latest is-nuxt
+cd is-nuxt
+pnpm dev
+```
+
+</TabItem>
+</Tabs>
+
+</Edition>
+
+## Install `@asgardeo/nuxt`
+
+The WSO2 Identity Platform Nuxt SDK is shipped as a Nuxt module. It registers a Nitro server plugin that runs the OAuth flow, a set of API routes under `/api/auth/*`, and auto-imported components and composables you can use anywhere in your app. Stop the dev server before installing the module.
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm install @asgardeo/nuxt
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn add @asgardeo/nuxt
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm add @asgardeo/nuxt
+```
+
+</TabItem>
+</Tabs>
+
+## Set up environment variables
+
+Create a `.env` file in the root of your Nuxt project. The Nuxt module reads `NUXT_PUBLIC_*` variables on the client and the unprefixed secrets on the server only.
+
+```bash title=".env"
+NUXT_PUBLIC_ASGARDEO_BASE_URL="{edition.sdkBaseUrl}"
+NUXT_PUBLIC_ASGARDEO_CLIENT_ID="<your-app-client-id>"
+NUXT_PUBLIC_ASGARDEO_AFTER_SIGN_OUT_URL="<after-sign-out-redirect-url>"
+ASGARDEO_CLIENT_SECRET="<your-app-client-secret>"
+ASGARDEO_SESSION_SECRET="<a-random-string-of-at-least-32-characters>"
+```
+
+<Edition only="self-hosted">
+
+:::note
+If you are running in a local development or testing environment using self-signed SSL certificates, the application may fail to connect to {edition.productName} due to TLS certificate validation errors. To bypass this check, add `NODE_TLS_REJECT_UNAUTHORIZED=0` to the `.env` file.
+:::
+
+</Edition>
+
+## Register the WSO2 Identity Platform Nuxt module
+
+Open `nuxt.config.ts` and add `@asgardeo/nuxt` to the `modules` array. The SDK reads the credentials you set in `.env` automatically — you only need to declare the module.
+
+```typescript title="nuxt.config.ts" {2}
+export default defineNuxtConfig({
+  modules: ['@asgardeo/nuxt'],
+});
+```
+
+The SDK reads your credentials from the environment variables automatically. You can optionally configure post sign-in / sign-out destinations in the `asgardeo` config block if needed.
+
+## Wrap your app with `<AsgardeoRoot />`
+
+`<AsgardeoRoot />` mounts the SDK's full provider tree (auth, user, organization, branding, theme) and exposes the SSR-hydrated state to every composable below it. The component is auto-registered by the module — you do not need to import it.
+
+Replace the contents of `app/app.vue` with the following.
+
+```markup title="app/app.vue" {2,4}
+<template>
+  <AsgardeoRoot>
+    <NuxtPage />
+  </AsgardeoRoot>
+</template>
+```
+
+:::info
+All SDK components are auto-registered with an `Asgardeo` prefix (for example, `AsgardeoSignedIn`, `AsgardeoSignInButton`, `AsgardeoUserDropdown`). You can use them directly in any `<template>` without an explicit import.
+:::
+
+## Add sign-in and sign-out to your app
+
+The WSO2 Identity Platform Nuxt SDK provides `<AsgardeoSignInButton />` and `<AsgardeoSignOutButton />` to start and end a session. Combine them with `<AsgardeoSignedIn />` and `<AsgardeoSignedOut />` to render content based on the user's authentication state.
+
+Create an `app/pages/index.vue` file (or replace its contents if it already exists) with the following.
+
+```markup title="app/pages/index.vue" {3-8}
+<template>
+  <header>
+    <AsgardeoSignedOut>
+      <AsgardeoSignInButton />
+    </AsgardeoSignedOut>
+    <AsgardeoSignedIn>
+      <AsgardeoSignOutButton />
+    </AsgardeoSignedIn>
+  </header>
+</template>
+```
+
+When the user clicks **Sign In**, the SDK calls `/api/auth/signin`, which redirects the browser to {edition.productName}'s sign-in page. After authentication, {edition.productName} sends the user back to `/api/auth/callback` where the SDK exchanges the authorization code for tokens and issues the session cookie.
+
+## Display the signed-in user's profile information
+
+The SDK provides several ways to access the signed-in user's profile information. You can use the `User`, `UserProfile`, or `UserDropdown` components to access and display user profile information in a declarative way.
+
+- `<AsgardeoUser />`: Component provides a scoped slot (v-slot) pattern to access user profile information:
+- `<AsgardeoUserProfile />` — Component provides a declarative way to display and update user profile information.
+- `<AsgardeoUserDropdown />` — Component provides a dropdown menu with built-in user information and sign-out functionality.
+
+Update `app/pages/index.vue` to render the dropdown and a personalized greeting.
+
+```markup title="app/pages/index.vue" {7,14-19}
+<template>
+  <header>
+    <AsgardeoSignedOut>
+      <AsgardeoSignInButton />
+    </AsgardeoSignedOut>
+    <AsgardeoSignedIn>
+      <AsgardeoUserDropdown />
+      <AsgardeoSignOutButton />
+    </AsgardeoSignedIn>
+  </header>
+
+  <main>
+    <AsgardeoSignedIn>
+      <AsgardeoUser v-slot="{ user }">
+        <div>
+          <p>Welcome back, {{ user.userName || user.username || user.sub }}</p>
+        </div>
+      </AsgardeoUser>
+      <AsgardeoUserProfile />
+    </AsgardeoSignedIn>
+  </main>
+</template>
+```
+
+## Protect a page with middleware
+
+The WSO2 Identity Platform Nuxt SDK provides a named route middleware called `auth` that you can use to gate any route behind authentication. Unauthenticated visitors are redirected to the sign-in flow automatically.
+
+Use `definePageMeta` to apply the `auth` middleware to any page. For example, create an `app/pages/dashboard.vue`:
+
+```markup title="app/pages/dashboard.vue" {2}
+<script setup lang="ts">
+  definePageMeta({ middleware: 'auth' });
+</script>
+
+<template>
+  <main>
+    <h1>Dashboard</h1>
+    <AsgardeoUserProfile />
+  </main>
+</template>
+```
+
+## Choose how users will sign in
+
+Before running the app, you need to decide how you want users to sign into your application:
+
+<ContentSwitch name="quickstart" label="Choose how users will sign in" hideLabel default="redirect">
+<SwitchOption value="redirect" label="Redirect to {edition.productName} (Default)" />
+<SwitchOption value="embedded" label="Show sign-in form in your app" />
+</ContentSwitch>
+
+<ShowFor switch="quickstart" values="redirect" label="Redirect to {edition.productName} (Default)">
+
+When users click `Sign In`, your app redirects them to {edition.productName}'s sign-in page. After they sign in, it redirects them back to your app. This default behavior works without extra configurations.
+
+</ShowFor>
+
+<ShowFor switch="quickstart" values="embedded" label="Show sign-in form in your app">
+
+The sign-in form appears directly inside your application using the `SignIn` component. Users never leave your app during the sign-in process.
+
+</ShowFor>
+
+<ShowFor switch="quickstart" values="embedded" label="Show sign-in form in your app">
+
+## Enable `App-Native Authentication`
+
+The embedded sign-in functionality depends on the **App-Native Authentication** feature. This feature allows your app to authenticate users without redirecting them to the {edition.productName} sign-in page.
+
+To enable this feature, follow these steps:
+
+- Navigate to {edition.productName} Console.
+- Go to **Applications > Your App > Advanced**.
+- Enable **App-Native Authentication** by checking the checkbox.
+
+:::info
+Read more about [App-Native Authentication](../../../guides/authentication/app-native-authentication/index.mdx) to understand how it works.
+:::
+
+</ShowFor>
+
+<ShowFor switch="quickstart" values="embedded" label="Show sign-in form in your app">
+
+## Set up the in-app sign-in form
+
+Create a dedicated sign-in page that renders the embedded form. Create `app/pages/sign-in.vue`:
+
+```markup title="app/pages/sign-in.vue" {2}
+<template>
+  <AsgardeoSignIn />
+</template>
+```
+
+Then, update the `.env` file with the route for the sign-in page. Add the following line to your `.env` file:
+
+```bash title=".env"
+NUXT_PUBLIC_ASGARDEO_SIGN_IN_URL="/sign-in"
+```
+
+</ShowFor>
+
+## Run the app
+
+Start the dev server.
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm run dev
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn dev
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm dev
+```
+
+</TabItem>
+</Tabs>
+
+Visit your app's homepage at [http://localhost:3000](http://localhost:3000).
+
+:::warning[Important]
+To try out sign-in and sign-out, create a test user in {edition.productName} by following this [guide](../../../guides/users/users/manage-users.mdx).
+:::
+
+</Steps>
+

@@ -1,0 +1,139 @@
+---
+title: Overview
+description: The WSO2 Identity Platform Vue SDK (@asgardeo/vue) adds authentication to Vue 3 single-page applications.  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 1
+sidebar_custom_props:
+  icon: octicons/file-16
+slug: "/sdks/vue/overview"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+The {edition.productName} Vue SDK (`@asgardeo/vue`) adds authentication to Vue 3 single-page applications. It gives you a Vue plugin, a root provider component, ready-made components for sign-in, sign-out, user profiles and organizations, and composables that expose the authentication state and methods to your own components.
+
+The SDK is built on the [{edition.productName} Browser SDK](../browser/overview.mdx). It uses the OpenID Connect authorization code flow with PKCE and keeps the session in the browser.
+
+## Installation
+
+Use one of the following options to install the {edition.productName} Vue SDK.
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm install @asgardeo/vue
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn add @asgardeo/vue
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm add @asgardeo/vue
+```
+
+</TabItem>
+</Tabs>
+
+## Getting started
+
+Try out the [{edition.productName} Vue quickstart guide.](../../quick-starts/connect-app/quick-starts/vue.mdx)
+
+A minimal setup installs the plugin and wraps your app with `<AsgardeoProvider>`:
+
+```javascript title="src/main.js"
+import { createApp } from 'vue'
+import { AsgardeoPlugin } from '@asgardeo/vue'
+import App from './App.vue'
+
+createApp(App).use(AsgardeoPlugin).mount('#app')
+```
+
+```markup title="src/App.vue"
+<script setup>
+import { SignedIn, SignedOut, SignInButton, SignOutButton, UserDropdown } from '@asgardeo/vue'
+</script>
+
+<template>
+  <AsgardeoProvider
+    client-id="<your-app-client-id>"
+    base-url="{edition.sdkBaseUrl}"
+  >
+    <SignedIn>
+      <UserDropdown />
+      <SignOutButton />
+    </SignedIn>
+    <SignedOut>
+      <SignInButton />
+    </SignedOut>
+  </AsgardeoProvider>
+</template>
+```
+
+## Plugin and provider
+
+- **[`AsgardeoPlugin`](./apis/plugins/asgardeo-plugin.mdx)** – The Vue plugin. Install it with `app.use()` to register `<AsgardeoProvider>` globally and add the SDK's styles.
+- **[`<AsgardeoProvider>`](./apis/contexts/asgardeo-provider.mdx)** – The root component that configures the SDK and shares the authentication state with every component inside it.
+
+## Components
+
+Import components from `@asgardeo/vue` in the components that use them. Only `<AsgardeoProvider>` is registered globally by the plugin.
+
+### Action components
+
+- **[`<SignInButton>`](./apis/components/action-components/sign-in-button.mdx)** – A button that starts the sign-in flow.
+- **[`<SignOutButton>`](./apis/components/action-components/sign-out-button.mdx)** – A button that signs the user out.
+- **[`<SignUpButton>`](./apis/components/action-components/sign-up-button.mdx)** – A button that starts the sign-up flow.
+
+### Control components
+
+- **[`<SignedIn>`](./apis/components/control-components/signed-in.mdx)** – Renders its content only when the user is signed in.
+- **[`<SignedOut>`](./apis/components/control-components/signed-out.mdx)** – Renders its content only when the user is signed out.
+- **[`<Loading>`](./apis/components/control-components/loading.mdx)** – Renders its content while the SDK is busy.
+
+### Authentication components
+
+- **[`<SignIn>`](./apis/components/authentication/sign-in.mdx)** – An embedded sign-in form rendered inside your app.
+- **[`<SignUp>`](./apis/components/authentication/sign-up.mdx)** – An embedded self-registration form rendered inside your app.
+
+### User self-care components
+
+- **[`<User>`](./apis/components/user-selfcare-components/user.mdx)** – Exposes the signed-in user through a scoped slot.
+- **[`<UserProfile>`](./apis/components/user-selfcare-components/user-profile.mdx)** – Displays the user's profile and lets them edit it.
+- **[`<UserDropdown>`](./apis/components/user-selfcare-components/user-dropdown.mdx)** – An avatar button that opens a menu with the user's details, a profile view and sign-out.
+
+### Organization components (B2B)
+
+- **[`<Organization>`](./apis/components/organization-components/organization.mdx)** – Exposes the current organization through a scoped slot.
+- **[`<OrganizationProfile>`](./apis/components/organization-components/organization-profile.mdx)** – Displays the details of the current organization.
+- **[`<OrganizationSwitcher>`](./apis/components/organization-components/organization-switcher.mdx)** – A dropdown to switch between the user's organizations.
+- **[`<OrganizationList>`](./apis/components/organization-components/organization-list.mdx)** – A list of the user's organizations.
+- **[`<CreateOrganization>`](./apis/components/organization-components/create-organization.mdx)** – A form that creates a new organization.
+
+### Internationalization components
+
+- **[`<LanguageSwitcher>`](./apis/components/i18n-components/language-switcher.mdx)** – A dropdown to change the language of the SDK's components.
+
+## Composables
+
+Call composables from components rendered inside `<AsgardeoProvider>`.
+
+- **[`useAsgardeo()`](./apis/composables/use-asgardeo.mdx)** – Authentication state and methods for sign-in, sign-out, tokens and HTTP requests.
+- **[`useUser()`](./apis/composables/use-user.mdx)** – The signed-in user's profile and the schemas that describe it.
+- **[`useOrganization()`](./apis/composables/use-organization.mdx)** – The current organization, the user's organizations and organization switching.
+- **[`useI18n()`](./apis/composables/use-i18n.mdx)** – The current language, language switching and translations.
+- **[`useTheme()`](./apis/composables/use-theme.mdx)** – The theme applied to the SDK's components and light or dark mode switching.
+
+## Guides
+
+- **[Accessing protected APIs](./guides/accessing-protected-apis.mdx)** – Call APIs that require the user's access token.
+- **[Protecting routes](./guides/protecting-routes.mdx)** – Keep signed-out users away from pages with a Vue Router guard.

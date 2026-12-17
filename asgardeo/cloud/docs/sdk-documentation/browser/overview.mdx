@@ -1,0 +1,70 @@
+---
+title: Overview
+description: The WSO2 Identity Platform Browser SDK (@asgardeo/browser) adds authentication to single-page applications built with plain JavaScript or any framework that…  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 1
+sidebar_custom_props:
+  icon: octicons/file-16
+slug: "/sdks/browser/overview"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+The {edition.productName} Browser SDK (`@asgardeo/browser`) adds authentication to single-page applications built with plain JavaScript or any framework that runs in the browser. It handles the OpenID Connect authorization code flow with PKCE, stores the session in the browser, and lets you call protected APIs with the user's access token.
+
+:::tip
+If you build with React, Vue, Next.js or Nuxt, use the framework SDK instead. Each one is built on this SDK and adds components and hooks for that framework.
+:::
+
+## Installation
+
+Use one of the following options to install the {edition.productName} Browser SDK.
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm install @asgardeo/browser
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn add @asgardeo/browser
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm add @asgardeo/browser
+```
+
+</TabItem>
+</Tabs>
+
+## Getting started
+
+Try out the [{edition.productName} JavaScript quickstart guide.](../../quick-starts/connect-app/javascript/quickstart.mdx)
+
+## APIs
+
+The SDK provides the following APIs.
+
+### AsgardeoSPAClient
+
+`AsgardeoSPAClient` is the entry point of the SDK. Get an instance with `AsgardeoSPAClient.getInstance()`, configure it with `initialize()`, and use it to sign users in and out, read tokens and user information, and call protected APIs.
+
+- **[`AsgardeoSPAClient`](./apis/asgardeo-spa-client.mdx)** – Methods for authentication, tokens, user information, HTTP requests and event hooks.
+- **[Configuration](./apis/configuration.mdx)** – The options that `initialize()` accepts.
+
+### Utilities
+
+- **`hasAuthParamsInUrl()`** – Returns `true` when the current URL carries an authorization code, which means {edition.productName} has redirected the user back to your app after sign-in.
+
+## Guides
+
+- **[Accessing protected APIs](./guides/accessing-protected-apis.mdx)** – Call APIs that require the user's access token.

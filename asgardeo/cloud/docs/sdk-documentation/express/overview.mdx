@@ -1,0 +1,144 @@
+---
+title: Overview
+description: The WSO2 Identity Platform Express SDK (@asgardeo/express) adds authentication to Express applications.  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 1
+sidebar_custom_props:
+  icon: octicons/file-16
+slug: "/sdks/express/overview"
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+The {edition.productName} Express SDK (`@asgardeo/express`) adds authentication to Express applications. It is built on the [{edition.productName} Node SDK](../node/overview.mdx) and runs the OpenID Connect authorization code flow on the server. It adds sign-in and sign-out routes to your app, keeps the user's session in a cookie, and gives you middleware to protect routes.
+
+:::tip
+Express apps should use this SDK rather than the Node SDK. Use the Node SDK only for Node.js apps that don't use Express.
+:::
+
+## Installation
+
+Use one of the following options to install the {edition.productName} Express SDK. The SDK reads the session cookie from `req.cookies`, so also install a cookie parser such as `cookie-parser`.
+
+<Tabs groupId="tabs">
+<TabItem value="npm" label="npm">
+
+```bash
+npm install @asgardeo/express cookie-parser
+```
+
+</TabItem>
+<TabItem value="yarn" label="yarn">
+
+```bash
+yarn add @asgardeo/express cookie-parser
+```
+
+</TabItem>
+<TabItem value="pnpm" label="pnpm">
+
+```bash
+pnpm add @asgardeo/express cookie-parser
+```
+
+</TabItem>
+</Tabs>
+
+The SDK works with Express 4.21.2 or later.
+
+## How it works
+
+1. `AsgardeoExpressClient.getInstance(config)` creates the client.
+2. `AsgardeoExpressClient.asgardeoExpressAuth()` returns a router that adds a sign-in route (`/login` by default) and a sign-out route (`/logout` by default).
+3. When the user opens the sign-in route, the SDK sets the `ASGARDEO_SESSION_ID` cookie and redirects them to {edition.productName}. {edition.productName} redirects them back to the same route, where the SDK gets the tokens, stores them against the session ID, and calls your `onSignIn` callback.
+4. `AsgardeoExpressClient.protectRoute()` returns middleware that only lets signed-in users through.
+5. In your routes, `req.asgardeoAuth` is the client. Pass it the session ID from `req.cookies.ASGARDEO_SESSION_ID` to read the user's information and tokens.
+
+## Example
+
+Register an application in {edition.productName} as a traditional web application, and add `http://localhost:3000/login` and `http://localhost:3000/logout` as authorized redirect URLs.
+
+```javascript title="app.js"
+import express from "express";
+import cookieParser from "cookie-parser";
+import { AsgardeoExpressClient } from "@asgardeo/express";
+
+const app = express();
+
+app.use(cookieParser());
+
+AsgardeoExpressClient.getInstance({
+  appURL: "http://localhost:3000",
+  baseUrl: "{edition.sdkBaseUrl}",
+  clientId: "<your-app-client-id>",
+  clientSecret: "<your-app-client-secret>"
+});
+
+// Adds the /login and /logout routes.
+app.use(
+  AsgardeoExpressClient.asgardeoExpressAuth(
+    (res, tokenResponse) => {
+      res.redirect("/profile");
+    },
+    (res) => {
+      res.redirect("/");
+    },
+    (res, error) => {
+      res.status(500).send(error.message);
+    }
+  )
+);
+
+// Only lets signed-in users through.
+const requireAuth = AsgardeoExpressClient.protectRoute((res, reason) => {
+  res.redirect("/login");
+
+  return true;
+});
+
+app.get("/", (req, res) => {
+  res.send(`<a href="/login">Sign in</a>`);
+});
+
+app.get("/profile", requireAuth, async (req, res) => {
+  const user = await req.asgardeoAuth.getUser(req.cookies.ASGARDEO_SESSION_ID);
+
+  res.send(`Hello ${user.username}. <a href="/logout">Sign out</a>`);
+});
+
+app.listen(3000);
+```
+
+The sign-in route is also the redirect URL that {edition.productName} sends the authorization code to, and the sign-out route is where {edition.productName} sends the user after sign-out. Both must be authorized redirect URLs of the application.
+
+## APIs
+
+The SDK provides the following APIs.
+
+### AsgardeoExpressClient
+
+`AsgardeoExpressClient` is the entry point of the SDK. Create the client with `AsgardeoExpressClient.getInstance()`, add its middleware to your app, and use it to read tokens and user information.
+
+- **[`AsgardeoExpressClient`](./apis/asgardeo-express-client.mdx)** – Methods for authentication, tokens and user information.
+- **[Configuration](./apis/configuration.mdx)** – The options that `getInstance()` accepts.
+- **[Session cookie](./apis/session-cookie.mdx)** – The cookie the SDK sets and how to change its options.
+
+### Middleware
+
+- **[`asgardeoExpressAuth()`](./apis/middleware/asgardeo-express-auth.mdx)** – Adds the sign-in and sign-out routes.
+- **[`protectRoute()`](./apis/middleware/protect-route.mdx)** – Lets only signed-in users reach a route.
+
+## Guides
+
+- **[Protecting routes](./guides/protecting-routes.mdx)** – Make routes available only to signed-in users.
+- **[Accessing protected APIs](./guides/accessing-protected-apis.mdx)** – Get the user's access token and call APIs with it.
+
+## Logging
+
+The SDK writes debug logs to the console when the `LOG_LEVEL` environment variable is set to `DEBUG`, `INFO`, `WARN` or `ERROR`. Logging is off by default.
+
+```bash
+LOG_LEVEL=DEBUG node app.js
+```

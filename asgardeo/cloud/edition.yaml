@@ -1,0 +1,16 @@
+# Identity Platform: cloud.
+# Written by tools/rebuild/edition-folders.mjs (Edition layout: folders).
+schemaVersion: 1
+docSpace: asgardeo
+id: cloud
+name: Identity Platform Cloud
+variables:
+  productName: WSO2 Identity Platform
+  productUrlFormat: https://api.asgardeo.io/t/{organization_name}
+  productUrlSample: https://api.asgardeo.io/t/bifrost
+  productUrl: https://api.asgardeo.io/t/{organization_name}
+  hostName: api.asgardeo.io
+  sdkBaseUrl: https://api.asgardeo.io/t/<your-organization-name>
+  consoleUrl: https://console.asgardeo.io/t/{organization_name}
+  apiBaseUrl: https://api.asgardeo.io/t/{organization_name}
+  displayName: Identity Platform

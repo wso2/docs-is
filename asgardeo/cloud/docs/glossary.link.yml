@@ -1,0 +1,7 @@
+# The site's Glossary of contract terms, at this product's section; last in
+# the sidebar. Written by the site rebuild (tools/rebuild), decided 2026-11-20.
+label: Glossary
+href: docs:/glossary/#identity-and-access-management
+position: 999
+icon: octicons/book-16
+divider: true

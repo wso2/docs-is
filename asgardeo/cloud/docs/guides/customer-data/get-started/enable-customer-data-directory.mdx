@@ -1,0 +1,58 @@
+---
+title: Enable Customer Data Directory
+description: The Customer Data Directory is disabled by default.  # generated from the first paragraph; a writer should improve it
+type: how-to
+sidebar_position: 1
+---
+
+# Enable Customer Data Directory
+
+The Customer Data Directory is disabled by default. Enable it for your organization from the **Customer Data** page in the Console.
+
+<Edition only="self-hosted">
+
+:::note[Before you begin]
+The Customer Data Directory has to be deployed and connected to {edition.productName}.
+:::
+
+</Edition>
+
+:::note
+Only a root organization can enable the Customer Data Directory. A child organization uses the Customer Data Directory when the root organization includes the child organization in **Organization Access Settings**. See [Configure CDD access for child organizations](../administration/configure-child-organization-access.mdx#choose-the-child-organizations-that-use-cdd).
+:::
+
+## Enable Customer Data Directory
+
+1. On the Console, go to **Customer Data** in the left navigation pane.
+2. Turn on the **Enable Customer Data Directory** toggle.
+
+Once enabled, the page shows the profiles collected for your organization, along with **Organization Access Settings**, **Profile Attributes**, **Unification Rules**, and **Review Tasks**. Select **Settings** at the top of the page to configure how the Customer Data Directory behaves for your organization.
+
+<Edition only="cloud"><img src={require("../../../../assets/cloud/img/guides/customer-data/enable-cdd-toggle.png").default} alt="Customer Data page with the Customer Data Directory enabled and its configuration sections" width="800" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} /></Edition><Edition only="self-hosted"><img src={require("../../../../assets/self-hosted/img/guides/customer-data/enable-cdd-toggle.png").default} alt="Customer Data page with the Customer Data Directory enabled and its configuration sections" width="800" style={{display: "block", margin: "0", border: "0.3px solid lightgrey"}} /></Edition>
+
+When you enable the Customer Data Directory for the first time, the service imports the attributes of your organization from {edition.productName} as [identity attributes](../concepts/profile-attributes.mdx), and creates the mandatory **Identity Data** consent category.
+
+## Disable Customer Data Directory
+
+To turn the feature off again,
+
+1. On the Console, go to **Customer Data** in the left navigation pane.
+2. Turn off the **Enable Customer Data Directory** toggle.
+
+The Customer Data Directory keeps existing profiles, profile attributes, and unification rules while the feature is disabled, with these exceptions:
+
+- Temporary profiles that reach the end of their retention period are still deleted. See [Temporary profile retention](../concepts/profiles.mdx#temporary-profile-retention).
+- Changes that you make in {edition.productName} while the feature is disabled, such as new or updated users, are not synced to the Customer Data Directory, even after you enable it again.
+
+## Next steps
+
+<Edition only="self-hosted">
+
+- [Try the quickstart](docs:identity-and-access-management/latest/guides/customer-data/get-started/unify-profiles) to save a trip as a guest and verify the unified profile.
+
+</Edition>
+
+- Learn how [profiles](../concepts/profiles.mdx) and [profile unification](../concepts/profile-unification.mdx) work.
+- [Set up API access](./set-up-api-access.mdx) for the applications that call the Customer Data Directory.
+- Define the [profile attributes](../profile-data/manage-profile-attributes.mdx) and the [unification rules](../profile-unification/manage-unification-rules.mdx) of your organization.
+- Choose when matching profiles are unified automatically in [Configure matching confidence](../profile-unification/configure-matching-confidence.mdx).

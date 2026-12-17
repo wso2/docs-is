@@ -1,0 +1,126 @@
+---
+title: Profiles
+description: A profile is the central entity in the Customer Data Directory.  # generated from the first paragraph; a writer should improve it
+type: how-to
+sidebar_position: 1
+---
+
+A **profile** is the central entity in the Customer Data Directory. It represents a single person's collected data, their identity attributes, behavioral traits, and per application data unified across all interactions.
+
+---
+
+## Temporary and permanent profiles
+
+Profiles are either **temporary** (anonymous) or **permanent** (identified).
+
+### Temporary profile
+
+- Created when an anonymous user first interacts (e.g. visits a website)
+- Has no `user_id`
+- Accumulates behavioral data during the anonymous session
+- Merges with a matching temporary profile into a new temporary profile, which gets a new `profile_id`. The `merged_to` field of both original profiles points to the new profile. If one of the two was already merged, the other joins that merged profile instead, and no new profile is created.
+- Expires after a period without updates, and the Customer Data Directory then deletes it. See [Temporary profile retention](#temporary-profile-retention).
+
+### Permanent profile
+
+- Has a `user_id`, set when the user is created in {edition.productName}, when the user signs in with the profile cookie, or when your backend links the profile. See [Link a temporary profile to a user](#link-a-temporary-profile-to-a-user).
+- Acts as the master record for that identity
+- May have one or more temporary profiles merged into it over time
+- Takes its `identity_attributes` from {edition.productName}, the source of truth for them. A request that changes them fails with `CDS-11018`. When a temporary profile merges into the permanent profile, the identity attributes of the temporary profile fill only the attributes that the permanent profile has no value for.
+
+---
+
+## Link a temporary profile to a user
+
+A temporary profile has no `user_id`. When the visitor registers or signs in, the temporary profile must be linked to the user. After the link, profiles that share the `user_id` merge into one permanent profile. You can link a profile in two ways:
+
+<Edition only="cloud">
+
+| Method | How it works | Requirement |
+| --- | --- | --- |
+| **Profile cookie** | Your backend sets the `cds_profile` cookie in the visitor's browser. {edition.productName} reads the cookie when the visitor registers or signs in, and links the profile. | The browser must send the cookie to {edition.productName}. Thus, your application and {edition.productName} must use the same parent domain. You must trust every host under that domain. In {edition.productName}, this needs [custom domains](../../customizations/branding/configure-custom-domains.mdx). Your application removes the cookie when the user signs out. |
+| **Link API** | After the user signs in, your backend calls `POST /t/<organization-handle>/cds/api/v1/profiles/link` with the `profile_id` and the user ID. | The `internal_cds_profile_link` scope. No domain requirement. |
+
+</Edition>
+
+<Edition only="self-hosted">
+
+| Method | How it works | Requirement |
+| --- | --- | --- |
+| **Profile cookie** | Your backend sets the `cds_profile` cookie in the visitor's browser. {edition.productName} reads the cookie when the visitor registers or signs in, and links the profile. | The browser must send the cookie to {edition.productName}. Thus, your application and {edition.productName} must use the same parent domain. You must trust every host under that domain. Your application removes the cookie when the user signs out. |
+| **Link API** | After the user signs in, your backend calls `POST /t/<organization-handle>/cds/api/v1/profiles/link` with the `profile_id` and the user ID. | The `internal_cds_profile_link` scope. No domain requirement. |
+
+</Edition>
+
+Choose the method that fits your setup. The profile cookie works only when your application and {edition.productName} use the same parent domain, and only when you trust every host under that domain. The link API works with any domain. For the steps, see [Link with the profile cookie](../profiles/link-anonymous-profiles-to-users.mdx#link-with-the-profile-cookie) and [Link from your backend](../profiles/link-anonymous-profiles-to-users.mdx#link-from-your-backend).
+
+The link API rejects the call when the profile is already linked to a different user, or when {edition.productName} has no user with the given ID.
+
+<Edition only="self-hosted">
+
+---
+
+## Profiles of {edition.productName} users
+
+{edition.productName} keeps the permanent profile of each user in step with the user:
+
+- When a user is created, the Customer Data Directory creates the user's permanent profile.
+- When the user's attributes change, the identity attributes of the profile change with them.
+- When the user is deleted, the Customer Data Directory deletes the user's permanent profile and the profiles merged into it.
+
+If the permanent profile of a user is missing, for example after someone deletes it, the Customer Data Directory creates a new one the next time the user's attributes change.
+
+For what happens when the Customer Data Directory can't be reached, see [Data sync with {edition.productName}](../index.mdx#data-sync-with-wso2-identity-server).
+
+</Edition>
+
+---
+
+## Profile structure
+
+| Field | Description |
+| --- | --- |
+| `profile_id` | System generated UUID. Immutable. |
+| `user_id` | The user's ID from {edition.productName}. Absent on anonymous profiles. |
+| `anonymous_profile_tracker` | The ID that the profile cookie carries. Returned when the profile is created. |
+| `identity_attributes` | Attributes sourced from the identity system (e.g. email, phone, name). Keyed by attribute name. |
+| `traits` | Behavioral or preference data (e.g. download count, segment tags). |
+| `application_data` | Per-application data, keyed by the application's ID. |
+| `meta.created_at` | When the profile was created. Read-only. |
+| `meta.updated_at` | When the profile was last modified. Read-only. |
+| `meta.location` | The URL of the profile in the Customer Data Directory API. Read-only. |
+| `merged_from` | References to profiles that were unified into this one. |
+| `merged_to` | Set on child profiles, points to the master profile they were merged into. |
+
+<Edition only="cloud">
+
+:::note[Application data]
+- `application_data` uses the application ID as its key.
+- `GET /profiles/{profileId}` returns `application_data` only when you pass `includeApplicationData=true`, and then returns only the entry of the calling application, filtered by consent. See [How consent filters a profile](./consent.mdx#how-consent-filters-a-profile).
+:::
+
+</Edition>
+
+<Edition only="self-hosted">
+
+:::note[Application data]
+- `application_data` uses the application ID as its key, or the OAuth client ID when `application_identifier_type` in `<CDD_HOME>/repository/conf/deployment.yaml` is `client_id`.
+- `GET /profiles/{profileId}` returns `application_data` only when you pass `includeApplicationData=true`, and then returns only the entry of the calling application, filtered by consent. See [How consent filters a profile](./consent.mdx#how-consent-filters-a-profile).
+:::
+
+</Edition>
+
+---
+
+## Temporary profile retention
+
+The Customer Data Directory deletes a temporary profile that has not been updated for the retention period, together with its cookies, application data, and consents. A visit that does not change the profile does not reset the period. Permanent profiles, and profiles that are part of a merge, are never deleted this way. Deletion is permanent.
+
+By default, a temporary profile is deleted after 90 days without an update, and the cleanup runs every 30 days. A child organization follows the settings of its root organization. To change them, see [Set temporary profile retention](../administration/configure-access-and-retention.mdx#set-temporary-profile-retention).
+
+---
+
+## Related
+
+- [Profile attributes](./profile-attributes.mdx)
+- [Profile unification](./profile-unification.mdx)

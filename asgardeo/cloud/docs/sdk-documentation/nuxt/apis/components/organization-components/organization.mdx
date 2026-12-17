@@ -1,0 +1,46 @@
+---
+title: "<AsgardeoOrganization />"
+description: <AsgardeoOrganization> exposes the organization that the user is currently acting in to your template through a scoped slot, using the WSO2 Identity…  # generated from the first paragraph; a writer should improve it
+type: reference
+layout: sdk
+sidebar_position: 5
+slug: "/sdks/nuxt/components/organization-components/organization"
+---
+
+`<AsgardeoOrganization>` exposes the organization that the user is currently acting in to your template through a scoped slot, using the {edition.productName} Nuxt SDK (`@asgardeo/nuxt`).
+
+## Overview
+
+`<AsgardeoOrganization>` reads `currentOrganization` from [`useOrganization()`](../../composables/use-organization.mdx). When the user is acting in an organization, it renders its `default` slot and passes the organization as the `organization` slot prop. Otherwise, it renders the `fallback` slot, or nothing if you don't provide one.
+
+:::note
+`<AsgardeoOrganization>` must render inside [`<AsgardeoRoot>`](../../contexts/asgardeo-root.mdx). It needs `preferences.user.fetchOrganizations` to be `true`, which is the default.
+:::
+
+## Usage
+
+The component is auto-registered, so you don't need to import it.
+
+```markup
+<template>
+  <AsgardeoOrganization>
+    <template #default="{ organization }">
+      <p>Current organization: {{ organization.name }}</p>
+    </template>
+    <template #fallback>
+      <p>No organization selected.</p>
+    </template>
+  </AsgardeoOrganization>
+</template>
+```
+
+## Props
+
+`<AsgardeoOrganization>` has no props.
+
+## Slots
+
+| Slot | Slot props | Description |
+|------|------------|-------------|
+| `default` | `{ organization }` | Content to render when the user is acting in an organization. |
+| `fallback` | – | Content to render when there's no current organization. |
