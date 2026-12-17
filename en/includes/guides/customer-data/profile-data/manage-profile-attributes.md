@@ -189,7 +189,11 @@ To use the API, [get an access token]({{base_path}}/guides/customer-data/get-sta
 
     Each of these requests needs the `internal_cds_profile_schema_view` scope.
 
+{% if product == "asgardeo" %}
+Identity attributes come from the user attributes of {{ product_name }} and are managed by the system. You can't add, edit, or delete them from **Profile Attributes**. To manage the user attributes, go to **User Attributes & Stores** > **Attributes**.
+{% else %}
 Attributes sourced from {{ product_name }} claims appear in the **Identity Attributes** section and are managed by the system. They are read-only here, so you can't add, edit, or delete them from **Profile Attributes**.
+{% endif %}
 
 ---
 
@@ -208,11 +212,7 @@ Attributes sourced from {{ product_name }} claims appear in the **Identity Attri
     - **Merge Strategy** — **Overwrite** or **Combine**. Determines how the values of the attribute from different profiles are merged when the profiles are unified. Choose **Combine** for attributes where both pre- and post-merge values should be kept (e.g. interest tags).
 4. Click **Finish**.
 
-    {% if product_name == "WSO2 Identity Server" %}
-
     ![Type & Configuration step with multiple values allowed and the Combine merge strategy]({{base_path}}/assets/img/guides/customer-data/add-profile-attribute-type-configuration.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
-
-    {% endif %}
 
 {% endset %}
 === "Console"

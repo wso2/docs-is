@@ -41,8 +41,6 @@ Choose the method that fits your setup. The profile cookie works only when your 
 
 The link API rejects the call when the profile is already linked to a different user, or when {{ product_name }} has no user with the given ID.
 
-{% if product_name == "WSO2 Identity Server" %}
-
 ---
 
 ## Profiles of {{ product_name }} users
@@ -55,8 +53,8 @@ The link API rejects the call when the profile is already linked to a different 
 
 If the permanent profile of a user is missing, for example after someone deletes it, the {{ cd_name }} creates a new one the next time the user's attributes change.
 
+{% if product_name == "WSO2 Identity Server" %}
 For what happens when the {{ cd_name }} can't be reached, see [Data sync with {{ product_name }}]({{base_path}}/guides/customer-data/#data-sync-with-wso2-identity-server).
-
 {% endif %}
 
 ---

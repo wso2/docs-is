@@ -18,11 +18,7 @@ Your backend and your administration tools call the [{{ cd_name }} API]({{base_p
     - Set **Token type** to **JWT**.
     - Add `iam-cds` to **Audience**. The client ID of the application remains an audience by default.
 
-    {% if product_name == "WSO2 Identity Server" %}
-
     ![Access Token settings with the JWT token type and the iam-cds audience]({{base_path}}/assets/img/guides/customer-data/m2m-access-token-audience.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
-
-    {% endif %}
 
 4. Click **Update**.
 
