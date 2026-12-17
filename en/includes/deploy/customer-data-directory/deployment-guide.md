@@ -241,6 +241,7 @@ While CDD, or the load balancer in front of its sync ports, is unavailable, sign
 - With more than one instance, restart the instances one at a time, so that the load balancers always have an instance to send requests to.
 - With the in-memory queue, a restart loses the unification work still in the queue. Use ActiveMQ to keep it.
 - After an outage, bring CDD back in sync with {{ product_name }}. See [Bring CDD back in sync]({{base_path}}/guides/customer-data/#bring-cdd-back-in-sync).
+- A user deleted in {{ product_name }} during an outage keeps a profile in CDD. Find the profile by the `user_id` of the user, and delete it with the API. See [Search profiles]({{base_path}}/guides/customer-data/profiles/search-profiles/) and [Delete a profile]({{base_path}}/guides/customer-data/profiles/manage-profiles/#delete-a-profile).
 
 ## Network flows
 

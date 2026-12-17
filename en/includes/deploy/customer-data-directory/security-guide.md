@@ -35,7 +35,9 @@ keytool -importcert -noprompt -alias cdd \
   -storetype {{content.default_keystore_type}} -storepass <truststore-password>
 ```
 
-If the sync port has a key pair of its own, import its certificate under a different alias:
+When you replace the certificate later, delete the old entry first: `keytool` refuses an alias that already exists. Run `keytool -delete -alias cdd` with the same `-keystore`, `-storetype` and `-storepass` options.
+
+If the sync port has a key pair of its own, import its certificate under a different alias, `cdd-sync`. Delete that alias in the same way before you replace it:
 
 ```bash
 keytool -importcert -noprompt -alias cdd-sync \
@@ -50,10 +52,12 @@ Put the certificate of {{ product_name }}, or its CA, in `trust_store.pem`, and 
 
 ```bash
 openssl s_client -connect is.example.com:9443 -servername is.example.com </dev/null 2>/dev/null \
-  | openssl x509 > <CDD_HOME>/repository/resources/security/trust_store.pem
+  | openssl x509 > is.pem \
+  && openssl x509 -in is.pem -noout -subject -issuer -enddate \
+  && mv is.pem <CDD_HOME>/repository/resources/security/trust_store.pem
 ```
 
-Check that the certificate you add matches the one you expect. If a private CA issued the certificate of the message broker, add that CA to the same file.
+The command writes to a temporary file first, so a failed fetch leaves `trust_store.pem` unchanged. Check that the subject and issuer it prints match the certificate you expect. If a private CA issued the certificate of the message broker, add that CA to the same file.
 
 CDD doesn't start when `trust_store.pem` holds no certificate. When a public CA issued the certificates of both {{ product_name }} and the broker, CDD needs no entry, since it trusts the CA certificates of the operating system. Then set `tls.trust_store` to `""` in `deployment.yaml` instead, so that CDD reads no trust store file.
 
@@ -110,7 +114,7 @@ A client certificate needs the extended key usage `clientAuth`, or no extended k
     | `alias` | The alias of the key pair. |
     | `key_password` | The password of the key. The keystore password by default. |
 
-    Keep the password out of the file. See [Set passwords using environment variables]({{base_path}}/deploy/security/set-passwords-using-environment-variables-or-system-properties/) and [Encrypt passwords with Cipher Tool]({{base_path}}/deploy/security/encrypt-passwords-with-cipher-tool/).
+    Set `CDD_CLIENT_KEYSTORE_PASSWORD` to the keystore password from step 1 in the environment of {{ product_name }}, on every node. Keep the password out of the file. See [Set passwords using environment variables]({{base_path}}/deploy/security/set-passwords-using-environment-variables-or-system-properties/) and [Encrypt passwords with Cipher Tool]({{base_path}}/deploy/security/encrypt-passwords-with-cipher-tool/).
 
     Without this block, {{ product_name }} presents the key pair of its primary keystore. It does so only when that certificate allows TLS client authentication.
 
@@ -124,7 +128,7 @@ A client certificate needs the extended key usage `clientAuth`, or no extended k
 
     CDD accepts every certificate that a CA in this file issued. Put a CA here only if it issues client certificates to {{ product_name }} alone.
 
-    In a {{ product_name }} cluster, every node presents a client certificate. The nodes can share one key pair, or each node can have its own. With a key pair for each node, put the certificate of every node in the file, one after another. Restart CDD when you add a node. A CA of your own that issues client certificates only to the nodes avoids that restart.
+    In a {{ product_name }} cluster, every node presents a client certificate. The nodes can share one key pair, or each node can have its own. With a key pair for each node, export the first certificate with `>` as above. Add the certificate of every other node with `>>`, so that the file holds them all. Restart CDD when you add a node. A CA of your own that issues client certificates only to the nodes avoids that restart.
 
 4. Turn the check on in `<CDD_HOME>/repository/conf/deployment.yaml`, and restart CDD.
 
