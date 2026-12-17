@@ -3,6 +3,7 @@
 WSO2 Identity Server secures user credentials by hashing passwords before storing them in JDBC user stores. By default, WSO2 Identity Server uses the SHA-256 algorithm for JDBC user stores, while also supporting other methods such as MD5, PBKDF2, and BCRYPT. Among these, PBKDF2 and BCRYPT are the recommended modern algorithms offering built-in salting, configurable computational cost, and strong resistance against brute-force and pre-computed attacks making them ideal choices for securing user credentials in production environments.
 
 ## Available Hashing Algorithms in WSO2 Identity Server
+
 WSO2 Identity Server provides several hashing algorithms for storing user passwords. These methods are configured by setting the **PasswordDigest** property in the user store configuration. While SHA-256 is the default for JDBC user stores, modern production environments should utilize PBKDF2 or BCRYPT due to their enhanced security features.
 
 The table below summarizes the available values for the PasswordDigest property:
@@ -51,24 +52,23 @@ This section guides you on how to configure BCRYPT and PBKDF2 hashing algorithms
 
 2. Add the following configurations under the `[user_store.properties]` section. If the section does not exist, you can add it.
 
+    PBKDF2 configuration:
 
-**PBKDF2 Configuration**
+    ```bash
+    [user_store.properties]
+    PasswordDigest = "PBKDF2"
+    "Hash.Algorithm.Properties" = "{pbkdf2.iteration.count:10000, pbkdf2.dkLength:256, pbkdf2.prf:PBKDF2WithHmacSHA256}"
+    ```
 
-   ```bash
-   [user_store.properties]
-   PasswordDigest = "PBKDF2"
-   "Hash.Algorithm.Properties" = "{pbkdf2.iteration.count:10000, pbkdf2.dkLength:256, pbkdf2.prf:PBKDF2WithHmacSHA256}"
-   ```
+    BCRYPT configuration:
 
-**BCRYPT Configuration**
+    ```bash
+    [user_store.properties]
+    PasswordDigest = "BCRYPT"
+    StoreSaltedPassword = "false"
+    "Hash.Algorithm.Properties" = "{bcrypt.version:2a,bcrypt.cost.factor:10}"
+    ```
 
-   ```bash
-   [user_store.properties]
-   PasswordDigest = "BCRYPT"
-   StoreSaltedPassword = "false"
-   "Hash.Algorithm.Properties" = "{bcrypt.version:2a,bcrypt.cost.factor:10}"
-   ```
-   
 ### For secondary JDBC user store
 
 To configure PBKDF2 or BCRYPT in secondary JDBC user store:
@@ -271,11 +271,13 @@ The following example moves a primary user store from SHA-256 to PBKDF2.
     - Keep `EnableSelfDescribingPasswordHash` enabled once it is enabled. If you disable it, passwords stored in the self-describing format can no longer be verified.
     - Keep `LegacyPasswordDigest` and `LegacyHashAlgorithmProperties` while any hash from before the format remains. Users who never sign in are not upgraded. To find them, count the hashes that are not in the format:
 
+        {% raw %}
         ```sql
         SELECT COUNT(*) FROM UM_USER WHERE UM_USER_PASSWORD NOT LIKE '{%';
         ```
+        {% endraw %}
 
-    - In a cluster, a node with `EnableSelfDescribingPasswordHash` disabled can't verify a password stored in the self-describing format. Until every node has been restarted with the format enabled, avoid operations that set a password: user creation (including self sign-up and invitations), password changes, and password resets. Alternatively, restart all nodes together.
+    - In a cluster, apply the same configuration to all nodes and restart them together.
     - The upgrade is skipped for read-only user stores and for user stores that don't store salts (`StoreSaltedPassword = false`).
     - A custom JDBC user store that stores passwords in its own scheme, for example by overriding `preparePassword`, must override `validateLegacyPassword` to verify those passwords before you enable `EnableSelfDescribingPasswordHash`. Otherwise, its existing users can't sign in. To store new passwords in the self-describing format, remove the `preparePassword` override. With `EnablePasswordHashUpgrade` enabled, existing passwords are rewritten in that format after a successful sign-in.
     - No database schema change is needed with the recommended parameters. A larger `pbkdf2.dkLength` produces a longer value, so before you increase it, confirm that `UM_USER_PASSWORD` can store it.
