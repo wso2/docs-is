@@ -11,7 +11,7 @@ The TLS material is in `<CDD_HOME>/repository/resources/security/`:
 | File | Holds |
 | --- | --- |
 | `server.crt`, `server.key` | The certificate CDD presents, and its private key, in PEM. |
-| `trust_store.pem` | The certificates of {{ product_name }}, or its CA, that CDD trusts when it calls {{ product_name }} or connects to the message broker. CDD trusts the CA certificates of the operating system as well. |
+| `trust_store.pem` | The certificates, or CA certificates, that CDD trusts for its outbound TLS connections: to {{ product_name }} and to the message broker. CDD trusts the CA certificates of the operating system as well. |
 | `client_trust_store.pem` | The client certificates the sync port accepts, when it [requires one](#require-a-client-certificate-on-the-sync-port). Never the CA certificates of the operating system. |
 
 !!! warning "Replace the default key pair"
@@ -46,14 +46,16 @@ keytool -importcert -noprompt -alias cdd-sync \
 
 ### Trust {{ product_name }} in CDD
 
-Add the certificate of {{ product_name }}, or its CA, to `trust_store.pem`, and restart CDD. For example, from a running server:
+Put the certificate of {{ product_name }}, or its CA, in `trust_store.pem`, and restart CDD. Replace the content of the file rather than adding to it: the file of the pack trusts the default certificate, whose private key is public. For example, from a running server:
 
 ```bash
 openssl s_client -connect is.example.com:9443 -servername is.example.com </dev/null 2>/dev/null \
-  | openssl x509 >> <CDD_HOME>/repository/resources/security/trust_store.pem
+  | openssl x509 > <CDD_HOME>/repository/resources/security/trust_store.pem
 ```
 
-Check that the certificate you add matches the one you expect. A certificate of {{ product_name }} from a public CA needs no entry, since CDD trusts the CA certificates of the operating system.
+Check that the certificate you add matches the one you expect. If a private CA issued the certificate of the message broker, add that CA to the same file.
+
+CDD doesn't start when `trust_store.pem` holds no certificate. When a public CA issued the certificates of both {{ product_name }} and the broker, CDD needs no entry, since it trusts the CA certificates of the operating system. Then set `tls.trust_store` to `""` in `deployment.yaml` instead, so that CDD reads no trust store file.
 
 ## Protect the sync endpoints
 
@@ -67,7 +69,7 @@ Check that the certificate you add matches the one you expect. A certificate of 
 | `POST` | `service-credentials/sync` |
 | `POST` | `config/sync` |
 
-CDD serves these endpoints on the sync port, `sync.addr`, and nowhere else. They authenticate {{ product_name }} with the sync credential over Basic authentication, and CDD accepts that credential on the sync port only. Protect the sync endpoints as follows:
+When `sync.addr` names an address other than `addr`, as in the pack, CDD serves these endpoints on the sync port and nowhere else. They authenticate {{ product_name }} with the sync credential over Basic authentication, and CDD accepts that credential on the sync port only. Without `sync.addr`, or with `sync.addr` the same as `addr`, CDD serves these endpoints on the public port and accepts the sync credential there. Protect the sync endpoints as follows:
 
 1. **Keep the sync port private.** Bind `sync.addr` to a private interface, and never route it through the load balancer or ingress that applications and browsers use. Point `sync_url` in the `[customer_data_service]` block of {{ product_name }} at that private address. Allow only {{ product_name }} to connect to the sync port, with a firewall rule or a network policy.
 
@@ -121,6 +123,8 @@ A client certificate needs the extended key usage `clientAuth`, or no extended k
     ```
 
     CDD accepts every certificate that a CA in this file issued. Put a CA here only if it issues client certificates to {{ product_name }} alone.
+
+    In a {{ product_name }} cluster, every node presents a client certificate. The nodes can share one key pair, or each node can have its own. With a key pair for each node, put the certificate of every node in the file, one after another. Restart CDD when you add a node. A CA of your own that issues client certificates only to the nodes avoids that restart.
 
 4. Turn the check on in `<CDD_HOME>/repository/conf/deployment.yaml`, and restart CDD.
 
@@ -177,7 +181,7 @@ Anything that can write to the CDD queues can make CDD unify profiles, so only C
 
 - Run the broker on a private network that only the CDD instances can reach.
 - Give CDD broker credentials of its own, limited to the CDD queues. Don't share them with other applications.
-- Connect over TLS: set `message_queue.broker.addr` to an `ssl://` address, and add the CA of the broker to `trust_store.pem` unless a public CA issued its certificate.
+- Connect over TLS: set `message_queue.broker.addr` to an `ssl://` address of the STOMP over TLS connector of the broker. Add the CA of the broker to `trust_store.pem` unless a public CA issued its certificate. See [Configure the message broker]({{base_path}}/deploy/customer-data-directory/deployment-guide/#configure-the-message-broker).
 
 ## Security guidelines
 
@@ -186,7 +190,7 @@ Apply these with the [security guidelines]({{base_path}}/deploy/security/securit
 ### Product level
 
 - Apply WSO2 updates to CDD and {{ product_name }} as they are released.
-- Replace the default key pair on both servers.
+- Replace the default key pair on both servers, and remove the default certificate from `trust_store.pem`.
 - Keep the sync port private, use a generated sync password, and require a client certificate on the sync port.
 - Keep every credential out of `deployment.yaml`, and set the encryption key.
 - Use an external database, not the inbuilt database.

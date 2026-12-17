@@ -19,7 +19,10 @@ This guide covers installing CDD, connecting it to {{ product_name }}, and plann
 CDD listens on two ports:
 
 - **The public port** (`addr`, 8900) serves the CDD APIs that applications and the **Customer Data** pages of the Console call.
-- **The sync port** (`sync.addr`, 8901) serves the sync endpoints. Only {{ product_name }} calls them, to send CDD its users, profile schema, organizations and per-organization credentials. The public port doesn't serve these endpoints.
+- **The sync port** (`sync.addr`, 8901) serves the sync endpoints. Only {{ product_name }} calls them, to send CDD its users, profile schema, organizations and per-organization credentials. With the settings of the pack, the public port doesn't serve these endpoints.
+
+!!! warning "Keep the sync port separate"
+    The two ports stay separate only while `sync.addr` names an address other than `addr`. Without it, or with `sync.addr` the same as `addr`, CDD serves the sync endpoints on the public port and accepts the sync credential there. Keep the `sync` block in every `deployment.yaml` you write.
 
 | From | To | For |
 | --- | --- | --- |
@@ -141,6 +144,9 @@ For production, use an external database:
 
     Keep the password out of the file. See [Set passwords using environment variables]({{base_path}}/deploy/security/set-passwords-using-environment-variables-or-system-properties/) and [Encrypt passwords with Cipher Tool]({{base_path}}/deploy/security/encrypt-passwords-with-cipher-tool/).
 
+    !!! note "{{ product_name }} clusters"
+        Every node of a {{ product_name }} cluster calls CDD. Add this block to the `deployment.toml` of every node, and import the CDD certificate into the client trust store of every node. With a client certificate on the sync port, give every node the `[customer_data_service.client_certificate]` block and its keystore as well. See [Require a client certificate on the sync port]({{base_path}}/deploy/customer-data-directory/security-guide/#require-a-client-certificate-on-the-sync-port).
+
 2. Match the settings in `<CDD_HOME>/repository/conf/deployment.yaml`, and restart CDD.
 
     | Setting | Value |
@@ -151,14 +157,14 @@ For production, use an external database:
     | `addr.host`, `addr.port` | The address of the public port. `127.0.0.1:8900` in the pack. |
     | `sync.addr.host`, `sync.addr.port` | The address of the sync port. `127.0.0.1:8901` in the pack. Bind it to a private interface only. |
     | `server_url` | The public base URL of CDD, the same as `server_url` above. |
-    | `auth.cors_allowed_origins` | The browser origins allowed on every request, for the apps that every organization uses, such as the Console. Include the origin of {{ product_name }}. Don't add the origins of an organization's own apps here: add them in the [**Allowed origins**]({{base_path}}/guides/customer-data/guides/configure-matching-confidence/#other-settings-on-this-page) setting of that organization, where they apply only to its requests. |
+    | `auth.cors_allowed_origins` | The browser origins allowed on every request, for the apps that every organization uses, such as the Console. Include the origin of {{ product_name }}. Don't add the origins of an organization's own apps here: add them in the [**Allowed origins**]({{base_path}}/guides/customer-data/administration/configure-access-and-retention/#allow-browser-origins) setting of that organization, where they apply only to its requests. |
     | `auth_server.cookieDomain` | A domain that covers the hosts of both CDD and {{ product_name }}, for anonymous profiles at sign-in. |
 
     {% if is_version == "7.3.0" %}The defaults of the pack match a default {{ product_name }} on the same host, except for the secrets.{% endif %}
 
 3. Make sure each server trusts the certificate of the other. See [Certificates]({{base_path}}/deploy/customer-data-directory/security-guide/#certificates).{% if is_version == "7.3.0" %} A pack and a default {{ product_name }} on the same host already trust each other.{% endif %}
 
-4. Enable CDD for each root organization. See [Enable Customer Data Directory]({{base_path}}/guides/customer-data/enable-customer-data-directory/).
+4. Enable CDD for each root organization. See [Enable Customer Data Directory]({{base_path}}/guides/customer-data/get-started/enable-customer-data-directory/).
 
     When an organization enables CDD, {{ product_name }} creates an application for CDD in the organization and sends CDD its client credentials. CDD verifies the credentials, stores them encrypted with `SERVICE_CREDENTIALS_ENCRYPTION_KEY`, and uses them for its calls to {{ product_name }} for that organization. CDD then synchronizes the profile attributes of the organization with its user attributes.
 
@@ -184,13 +190,57 @@ Two or more instances behind a load balancer, sharing:
 - the same `deployment.yaml`
 - the same secrets, including `SERVICE_CREDENTIALS_ENCRYPTION_KEY`
 - one external database
-- one ActiveMQ broker, with `message_queue.type: "activemq"`
+- one ActiveMQ broker. See [Configure the message broker](#configure-the-message-broker).
 
 The instances share nothing else, so any instance can serve any request. Make the database and the broker highly available as well.
 
-Put the sync ports of the instances behind an internal load balancer, separate from the public one, and set `sync_url` in {{ product_name }} to its address.
+Put the sync ports of the instances behind an internal load balancer, separate from the public one, and set `sync_url` in {{ product_name }} to its address. With `sync.require_client_cert`, the load balancer must pass the TCP connection through to CDD (layer 4) and not terminate TLS, or the client certificate of {{ product_name }} never reaches CDD. See [Require a client certificate on the sync port]({{base_path}}/deploy/customer-data-directory/security-guide/#require-a-client-certificate-on-the-sync-port).
 
 Each instance keeps short-lived caches of the profile schema, the unification rules and the allowed CORS origins. A change can take up to the cache lifetime, 30 seconds by default, to reach every instance. The cache that maps organization handles to organization IDs keeps entries for 300 seconds by default. Keep the lifetimes in `cache` short when you run more than one instance.
+
+## Configure the message broker
+
+CDD connects to ActiveMQ over STOMP. It can't use the OpenWire ports of the broker, such as 61616 and 61617.
+
+1. On the broker, add a STOMP over TLS transport connector, with an `sslContext` that holds the key pair of the broker. For example, in `conf/activemq.xml`:
+
+    ```xml
+    <transportConnector name="stomp+ssl" uri="stomp+ssl://0.0.0.0:61612"/>
+    ```
+
+2. Create a broker user for CDD, limited to the CDD queues. See [Message broker]({{base_path}}/deploy/customer-data-directory/security-guide/#message-broker).
+
+3. Set `message_queue` in the `deployment.yaml` of every instance, and set `BROKER_PASSWORD` in `secrets.env` or the environment.
+
+    ```yaml
+    message_queue:
+      type: "activemq"
+      broker:
+        addr: "ssl://broker.internal.example.com:61612"
+        username: "cdd"
+        password: "${BROKER_PASSWORD}"
+        profile_queue_name: "/queue/cds-profile-unification"
+        schema_sync_queue_name: "/queue/cds-schema-sync"
+    ```
+
+    | Setting | Description |
+    | --- | --- |
+    | `type` | `activemq`. `memory`, or no value, selects the in-memory queue of the instance. |
+    | `broker.addr` | The STOMP over TLS connector of the broker, as `ssl://<host>:<port>`. Use `ssl://`, not `stomp+ssl://`. `tcp://<host>:<port>` connects without TLS. |
+    | `broker.username`, `broker.password` | The broker user of CDD. Keep `${BROKER_PASSWORD}`. |
+    | `broker.profile_queue_name`, `broker.schema_sync_queue_name` | The queues CDD uses. Use the same names on every instance. |
+
+4. If a private CA issued the certificate of the broker, add that CA to `trust_store.pem`. See [Message broker]({{base_path}}/deploy/customer-data-directory/security-guide/#message-broker).
+
+5. Restart CDD. CDD doesn't start while it can't reach the broker.
+
+## Plan for outages
+
+While CDD, or the load balancer in front of its sync ports, is unavailable, sign-in, registration and profile updates in {{ product_name }} keep working. {{ product_name }} retries the sync of user creation, user attribute values and user deletion right away, and sends every other change once. It doesn't hold changes back to send later, so a change it can't deliver during an outage doesn't reach CDD when CDD is back. {{ product_name }} logs a warning for each change it can't sync.
+
+- With more than one instance, restart the instances one at a time, so that the load balancers always have an instance to send requests to.
+- With the in-memory queue, a restart loses the unification work still in the queue. Use ActiveMQ to keep it.
+- After an outage, bring CDD back in sync with {{ product_name }}. See [Bring CDD back in sync]({{base_path}}/guides/customer-data/#bring-cdd-back-in-sync).
 
 ## Network flows
 
@@ -201,7 +251,7 @@ Each instance keeps short-lived caches of the profile schema, the unification ru
 | Applications | CDD | 8900 | The public route | Access tokens with the `iam-cds` audience | The CDD APIs. |
 | Browsers | CDD | 8900 | The public route | Access tokens, or the profile cookie | The Console; anonymous profiles. |
 | CDD | The database | The port of the database | Private | User name and password, over TLS | The database. |
-| CDD | ActiveMQ | The STOMP port of the broker | Private | User name and password, over TLS | The queues. |
+| CDD | ActiveMQ | The STOMP over TLS port of the broker, for example 61612 | Private | User name and password, over TLS | The queues. |
 
 Expose only port 8900 through the load balancer or ingress that applications and browsers reach. Never route port 8901 from the public route. See [Protect the sync endpoints]({{base_path}}/deploy/customer-data-directory/security-guide/#protect-the-sync-endpoints).
 
@@ -213,7 +263,7 @@ CDD suits a container as it ships: one process in the foreground, logs on standa
 
 - Run `cdd start` as a non-root user. Set `addr.host` and `sync.addr.host` to `0.0.0.0`, so that both ports accept connections from outside the container.
 - Expose port 8900 to the public route. Expose port 8901 only on the internal network that {{ product_name }} uses, for example as a separate cluster-internal service.
-- Mount `deployment.yaml` and the TLS material, and pass secrets as environment variables. A variable set in the environment takes precedence over `secrets.env`.
+- Mount `deployment.yaml`, and mount the TLS material in the directory that `tls.cert_dir` names (`repository/resources/security` in the pack). Pass secrets as environment variables. A variable set in the environment takes precedence over `secrets.env`.
 - Probe `/cds/api/v1/health` for liveness and `/cds/api/v1/ready` for readiness.
 - On Kubernetes, set `terminationGracePeriodSeconds` above `shutdown.grace_period_seconds`.
 
@@ -222,9 +272,14 @@ CDD suits a container as it ships: one process in the foreground, logs on standa
 | Signal | Source |
 | --- | --- |
 | Liveness | `GET /cds/api/v1/health` |
-| Readiness, including the database | `GET /cds/api/v1/ready` |
+| Readiness: the database answers | `GET /cds/api/v1/ready` |
 | Configuration problems | The warnings that `cdd start` prints and CDD logs at start. |
 | Logs | The application, access and audit logs, on standard output or in `repository/logs/`. |
+
+Readiness doesn't cover the message broker. With ActiveMQ, watch the logs as well:
+
+- CDD doesn't start while it can't reach the broker. It logs `Failed to start the profile worker.` and exits. In a container, a restart loop at start can come from the broker.
+- When CDD loses the broker while it runs, `/cds/api/v1/ready` still answers. CDD logs errors that start with `activemq: connection lost`, and reconnects on its own at growing intervals. It logs `activemq: reconnected successfully` once the broker is back. Alert on `activemq: connection lost`.
 
 ## Backup and recovery
 
@@ -246,9 +301,9 @@ To restore, restore the database with the same encryption key, then the configur
 | Database | An external database, with TLS. Not the inbuilt database. |
 | Queue | ActiveMQ for more than one instance, on a private network, with TLS. |
 | Hostnames | `addr`, `sync.addr` and `server_url` are set for the names of the deployment. |
-| Sync endpoints | On the sync port, reached by {{ product_name }} on a private address only, with a generated sync password and a client certificate. |
+| Sync endpoints | `sync.addr` is set to an address other than `addr`. The sync endpoints are reached by {{ product_name }} on a private address only, with a generated sync password and a client certificate. |
 | Public port | Behind a gateway or proxy that limits requests, body size and connections. |
-| Certificates | The default key pair is replaced on both sides, each side trusts the other, and `cdd start` prints no certificate warning. |
+| Certificates | The default key pair is replaced on both sides, each side trusts the other, `trust_store.pem` no longer trusts the default certificate, and `cdd start` prints no certificate warning. |
 | Secrets | Out of `deployment.yaml`; the encryption key is set, identical on every instance, and backed up. |
 | Hardening | The [security guidelines]({{base_path}}/deploy/customer-data-directory/security-guide/#security-guidelines) are applied. |
 | Operations | Health checks, log collection and backups are in place. |
