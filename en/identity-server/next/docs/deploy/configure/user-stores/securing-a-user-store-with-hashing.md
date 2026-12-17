@@ -237,7 +237,7 @@ The following example moves a primary user store from SHA-256 to PBKDF2.
     LegacyPasswordDigest = "SHA-256"
     ```
 
-    If the existing hashes use non-default parameters, declare them too. For example, if the existing hashes are PBKDF2 with 5000 iterations, declare both:
+    If the existing hashes were made with another algorithm or with non-default parameters, set `LegacyPasswordDigest` to that algorithm and add `LegacyHashAlgorithmProperties` to the same section. For example, if the existing hashes are PBKDF2 with 5000 iterations, use these lines in place of `LegacyPasswordDigest = "SHA-256"`:
 
     ```toml
     LegacyPasswordDigest = "PBKDF2"
@@ -246,7 +246,7 @@ The following example moves a primary user store from SHA-256 to PBKDF2.
 
 3. Restart the server. Existing users sign in as before, and new passwords are stored in the self-describing format.
 
-4. Change `PasswordDigest` to the new algorithm and enable the upgrade.
+4. Change `PasswordDigest` to the new algorithm and enable the upgrade. Keep the `LegacyPasswordDigest` and `LegacyHashAlgorithmProperties` values from step 2.
 
     ```toml
     [user_store.properties]
@@ -260,7 +260,7 @@ The following example moves a primary user store from SHA-256 to PBKDF2.
 5. Restart the server. Each user's hash is rewritten with PBKDF2 the next time they sign in successfully. Users don't need to take any action.
 
 !!! tip "Secondary JDBC user stores"
-    The console doesn't show these properties. To set them on a secondary JDBC user store, add them to the user store's configuration file in the `<IS_HOME>/repository/deployment/server/userstores/` directory, for example:
+    The console doesn't show these properties. To set them on a secondary JDBC user store, add them to the user store's configuration file. For the super tenant, the file is in the `<IS_HOME>/repository/deployment/server/userstores/` directory. For a tenant, it is in the `<IS_HOME>/repository/tenants/<tenant-id>/userstores/` directory. For example:
 
     ```xml
     <Property name="EnableSelfDescribingPasswordHash">true</Property>
