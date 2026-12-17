@@ -15,7 +15,7 @@ Install Customer Data Directory (CDD) as a separate service and connect it to {{
 ## Before you begin
 
 - {% if is_version != "7.3.0" %}Use a {{ product_name }} release that includes the CDD integration. {% endif %}For {{ product_name }} 7.3.0, use update level 27 or later. See [Update WSO2 products](https://updates.docs.wso2.com/en/latest/).
-- Download `choreo-cdd-<os>-<arch>-<version>.zip` and its `.sha256` file from the [CDD releases](https://github.com/wso2/identity-customer-data-directory/releases). Choose `amd64` or `arm64` for Linux or macOS (`darwin`). For Windows, choose `amd64`.
+- Go to the [Customer Data Directory product page](https://choreolabs.com/customer-identity/customer-data-directory/) to download `choreo-cdd-<os>-<arch>-<version>.zip` and its `.sha256` file. Choose `amd64` or `arm64` for Linux or macOS (`darwin`). For Windows, choose `amd64`.
 - For production, provision PostgreSQL, MySQL 8.0.17 or later, SQL Server 2022, or Oracle Database 21c or 23ai.
 
 ## Install CDD
