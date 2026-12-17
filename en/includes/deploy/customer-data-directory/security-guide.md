@@ -146,7 +146,7 @@ Generate a unique `SERVICE_CREDENTIALS_ENCRYPTION_KEY` for each deployment:
 openssl rand -base64 32
 ```
 
-Use the same key on every CDD instance in the deployment. Back it up separately from the database. CDD needs the original key to decrypt stored credentials. If you lose the key, set a new one and disable and re-enable CDD for each affected organization to provision new credentials.
+Use the same key on every CDD instance in the deployment. Back it up separately from the database. CDD needs the original key to decrypt stored credentials. If you lose the key, set a new one and disable and re-enable CDD for each affected organization to provision new credentials. CDD doesn't sync changes made in {{ product_name }} while it's disabled, so re-enable it right away, ideally in a maintenance window. See [Disable Customer Data Directory]({{base_path}}/guides/customer-data/get-started/enable-customer-data-directory/#disable-customer-data-directory).
 
 ## Security guidelines
 

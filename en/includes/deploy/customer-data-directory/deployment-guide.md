@@ -62,7 +62,7 @@ The pack defaults to an embedded SQLite database. For production, configure an e
     | `type` | `postgres`, `mysql`, `mssql`, or `oracle`. The pack uses `sqlite` by default. |
     | `hostname`, `port` | The address of the database server. |
     | `username` | The database user. |
-    | `password` | Keep `${DB_PASSWORD}`, and set `DB_PASSWORD` in `secrets.env` or the environment. |
+    | `password` | Keep `${DB_PASSWORD}`, and set `DB_PASSWORD` in `secrets.env` or the environment. For PostgreSQL, use a password without spaces or backslashes that doesn't start with a single quote. |
     | `name` | The database name. For Oracle, the service name of the pluggable database. |
     | `sslmode` | `disable`, `require`, `verify-ca`, or `verify-full`. In production, use `verify-full` and configure the database client's CA trust. For PostgreSQL with a private CA, set `PGSSLROOTCERT` in the CDD environment to the CA certificate's path. |
 
@@ -244,7 +244,7 @@ With ActiveMQ, monitor broker connectivity in the logs. Readiness checks only th
 | What | How |
 | --- | --- |
 | An external database | Its own backups, for example `pg_dump` or continuous archiving for PostgreSQL. |
-| The embedded database | Back up `repository/database/cds.db` with CDD stopped. |
+| The embedded database | Stop CDD, then back up the file at `datasource.sqlite.path` (by default `repository/database/cds.db`) and any `-wal` file beside it. |
 | `SERVICE_CREDENTIALS_ENCRYPTION_KEY` | In your secret manager, separately from the database backups. |
 | `deployment.yaml`, `secrets.env` and the TLS material | With the rest of your configuration. |
 
