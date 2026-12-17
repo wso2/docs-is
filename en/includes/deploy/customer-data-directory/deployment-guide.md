@@ -261,9 +261,27 @@ Put the public port behind a gateway or reverse proxy that limits requests per c
 
 CDD suits a container as it ships: one process in the foreground, logs on standard output, stopped with SIGTERM.
 
-- Run `cdd start` as a non-root user. Set `addr.host` and `sync.addr.host` to `0.0.0.0`, so that both ports accept connections from outside the container.
-- Expose port 8900 to the public route. Expose port 8901 only on the internal network that {{ product_name }} uses, for example as a separate cluster-internal service.
-- Mount `deployment.yaml`, and mount the TLS material in the directory that `tls.cert_dir` names (`repository/resources/security` in the pack). Pass secrets as environment variables. A variable set in the environment takes precedence over `secrets.env`.
+The CDD image is on Docker Hub as [`wso2/customer-data-directory`](https://hub.docker.com/r/wso2/customer-data-directory). It runs CDD as a non-root user (UID 10001), with `/app` as the CDD home. It holds no key pair and no secrets, so you provide them:
+
+- Mount your `deployment.yaml` at `/app/repository/conf/deployment.yaml`. Set `addr.host` and `sync.addr.host` to `0.0.0.0`, so that both ports accept connections from outside the container.
+- Mount the TLS material at `/etc/certs`, and set `tls.cert_dir` to `/etc/certs`. The directory holds `server.crt`, `server.key` and `trust_store.pem`, and `client_trust_store.pem` when the sync port requires a client certificate. UID 10001 must be able to read the files.
+- Pass secrets as environment variables. The image doesn't read `repository/conf/secrets.env`.
+- Publish port 8900 to the public route. The image declares only port 8900, so publish port 8901 yourself, and only on the internal network that {{ product_name }} uses, for example as a separate cluster-internal service.
+
+For example, with Docker:
+
+```bash
+docker run -d --name cdd \
+  -p 8900:8900 \
+  -p <private_ip>:8901:8901 \
+  -v /opt/cdd/deployment.yaml:/app/repository/conf/deployment.yaml:ro \
+  -v /opt/cdd/certs:/etc/certs:ro \
+  --env-file /opt/cdd/cdd.env \
+  wso2/customer-data-directory:<version>
+```
+
+On any container platform:
+
 - Probe `/cds/api/v1/health` for liveness and `/cds/api/v1/ready` for readiness.
 - On Kubernetes, set `terminationGracePeriodSeconds` above `shutdown.grace_period_seconds`.
 
