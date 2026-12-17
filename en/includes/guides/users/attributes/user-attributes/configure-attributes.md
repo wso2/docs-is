@@ -346,6 +346,7 @@ By default, {{product_name}} stores identity attributes internally in the user s
 {% endif %}
 
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version >= "7.1.0") %}
+
 ### Select storage location for selected attributes
 
 {% if product_name == "WSO2 Identity Server" and is_version in ["7.1.0", "7.2.0"] %}
