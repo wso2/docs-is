@@ -58,6 +58,13 @@ Follow the steps given below to configure the application login to prompt the us
 
 To set preferred MFA options for users:
 
+{% if product_name == "WSO2 Identity Platform" %}
+1. Edit the `PreferredMFAOption` attribute and clear **Display** and **Read-only** for **End-User Profile** in the [Attribute profile settings]({{base_path}}/guides/users/attributes/user-attributes/configure-attributes/#attribute-profile-settings).
+
+    !!! Danger "Warning"
+        When you clear **Read-only**, make sure to also clear **Display** for **End-User Profile** so that the attribute doesn't appear in My Account.
+
+{% endif %}
 1. Collect information from your application users on their preferred MFA option.
 
     !!! note "Available authenticators"
@@ -84,7 +91,7 @@ To set preferred MFA options for users:
 2. Set the preferred MFA option for each user using a [SCIM2/Me patch API]({{base_path}}/{{ patch_me_path }}) call.
 
     !!! note
-        Update the `preferredMFAOption.authenticationOption` value for each user according to their choice in step 1.
+        Update the `preferredMFAOption.authenticationOption` value for each user according to their choice in step {% if product_name == "WSO2 Identity Platform" %}2{% else %}1{% endif %}.
 
 
     ??? note "Sample API call to add the user's preferred MFA option"
