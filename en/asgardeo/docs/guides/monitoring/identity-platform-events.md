@@ -7,7 +7,6 @@ WSO2 Identity Platform publishes the following events under three main categorie
 !!! Important
     All events published by WSO2 Identity Platform are end-to-end encrypted until WSO2 Developer Platform processes and decrypts them.
 
-
 - <a href="#login-events">**Login events**</a> - Events related to login flows.
 
     - **[Login success event](#login-success-event)**: Published when a user successfully logs in to an application.
@@ -43,17 +42,17 @@ Follow the steps below to configure event publishing for WSO2 Identity Platform.
     ![WSO2 Identity Platform Console UI for events]({{base_path}}/assets/img/guides/asgardeo-events/asgardeo-events-ui.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
     !!! info
-        Alternatively, you can invoke the **Event Configuration Management** API to configure event publishing. See the <a :href="$withBase('/apis/event-configuration/')">API Documentation</a> to learn more.
+        Alternatively, you can invoke the **Event Configuration Management** API to configure event publishing. See the <a href="{{base_path}}/apis/event-configuration/">API Documentation</a> to learn more.
 
 ## Implement business use cases for WSO2 Identity Platform events
 
 Follow the steps below to define business logic that responds to events in your WSO2 Identity Platform organization.
 
 ### Prerequisite
+
 - You need to have a GitHub repository to host the business logic.
 
 - Download [Ballerina](https://ballerina.io/downloads/){:target="_blank"}, the programming language used to define business logic for WSO2 Identity Platform events.
-
 
 ### Define the business logic
 
@@ -71,7 +70,6 @@ Follow the steps below to programmatically define the business logic.
     <p class="admonition-title">New to Ballerina?</p>
     <p>Learn more about the **WSO2 Identity Platform trigger** module and how to program business logic for different types of events in the <a href="https://central.ballerina.io/ballerinax/trigger.asgardeo/latest" target="_blank">Ballerina documentation</a>.</p>
     </div>
-
 
     The following is a sample code that logs the event in the WSO2 Developer Platform console, when a registration event is generated in WSO2 Identity Platform.
 
@@ -109,7 +107,6 @@ Follow the steps below to programmatically define the business logic.
 
 4. Commit your changes and push the code to your remote GitHub repository.
 
-
 ### Create a webhook in WSO2 Developer Platform
 
 Follow the steps below to create and deploy a webhook in WSO2 Developer Platform.
@@ -119,7 +116,6 @@ Follow the steps below to create and deploy a webhook in WSO2 Developer Platform
     !!! info
         Organizations in WSO2 Identity Platform and WSO2 Developer Platform synchronize based on their names.
 
-
 2. Select a project from the **Project** dropdown.
 
 3. Go to **Components**, and click **Create**.
@@ -128,17 +124,17 @@ Follow the steps below to create and deploy a webhook in WSO2 Developer Platform
 
     ![Create a Webhook in WSO2 Developer Platform]({{base_path}}/assets/img/guides/asgardeo-events/asgardeo-events-create-webhook-in-choreo.png){: style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
-4. Enter a name and a description for your webhook.
+5. Enter a name and a description for your webhook.
 
-5. Click **Authorize with GitHub** and connect the relevant organization, repository and the branch of the GitHub repository you created in the above section.
+6. Click **Authorize with GitHub** and connect the relevant organization, repository and the branch of the GitHub repository you created in the above section.
 
-6. Select **Ballerina** to be the Buildpack and select the **Ballerina Project Directory** from your GitHub repository.
+7. Select **Ballerina** to be the Buildpack and select the **Ballerina Project Directory** from your GitHub repository.
 
-7. Select the **Access Mode** as External and click **Create**.
+8. Select the **Access Mode** as External and click **Create**.
 
     ![Connect GitHub repository to WSO2 Developer Platform]({{base_path}}/assets/img/guides/asgardeo-events/choreo-webhook-authorize-github.png){: style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
-8. Follow the WSO2 Developer Platform documentation and [deploy your webhook](https://wso2.com/engineering-platform/developer-platform/docs/develop-components/develop-a-webhook/#step-2-deploy){:target="_blank"}.
+9. Follow the WSO2 Developer Platform documentation and [deploy your webhook](https://wso2.com/engineering-platform/developer-platform/docs/develop-components/develop-a-webhook/#step-2-deploy){:target="_blank"}.
 
     !!! note
         If the callback URL fails to populate, it is advised to manually copy the invoke URL and paste it into the designated field. This step ensures seamless continuity in the process.
@@ -160,10 +156,10 @@ Once the webhook is deployed in WSO2 Developer Platform, follow the steps below 
 
     ![WSO2 Developer Platform logs for WSO2 Identity Platform events]({{base_path}}/assets/img/guides/asgardeo-events/choreo-logs-for-asgardeo-events.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
-
 ## Payload of a WSO2 Identity Platform event
 
 The payload of a WSO2 Identity Platform event that is sent to WSO2 Developer Platform consists of the following data objects:
+
 - **Security Data** object - The security data object is common to all WSO2 Identity Platform events. This contains the following security metadata about the event.
 
   <table>
@@ -715,7 +711,6 @@ Example User account lock event payload:
    "userStoreName": "DEFAULT"
 }
 ```
-
 
 ### Registration events
 
