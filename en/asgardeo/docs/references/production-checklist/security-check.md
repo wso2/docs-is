@@ -14,6 +14,13 @@ To ensure the accounts are securely configured in your organizations:
 - When updating email templates, follow best practices related to `HTML`.
 - Disable preview features provided by WSO2 Identity Platform.
 
+## Administrator access
+To ensure administrative permissions are granted securely in your organizations:
+
+- Grant role management and group management permissions only to trusted administrators. {{product_name}} does not restrict which roles a user with these permissions can manage. Such a user can assign any role, including the **Administrator** role, to any user, including themselves, and can add any available permission to a role.
+- Do not add role or group management permissions to roles meant for limited tasks, such as help desk or support roles.
+- Regularly review which users and groups are assigned roles that include these permissions. [Learn more]({{base_path}}/guides/users/manage-roles/)
+
 ## Application and connection security
 To ensure the applications and connections are securely configured in your organizations:
 

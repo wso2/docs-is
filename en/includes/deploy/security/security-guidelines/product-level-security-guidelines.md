@@ -124,6 +124,21 @@ The majority of users only need to sign in to connected service providers via WS
 
 Make sure that the permission for signing in to the WSO2 Identity Server Console is granted only to users that need to use the Console. Instead of granting all permissions to one administrator, distribute the responsibilities among multiple administrators by assigning different permissions. For instructions, see [Manage User Roles]({{base_path}}/guides/users/manage-roles/).
 
+### Role management permissions
+
+{{product_name}} does not restrict which roles a user with role management permissions can manage. Such a user can:
+
+- assign any role in the organization, including the **Administrator** role, to any user, including themselves.
+- add any available permission to any role, including the roles assigned to themselves.
+
+A user who can update groups can reach the same result by adding users to a group that is assigned to a role.
+
+Treat these permissions as equal to administrator access. This applies to role and group management permissions in the root organization and in each child organization.
+
+- Grant role and group management permissions only to trusted administrators.
+- Do not add these permissions to roles meant for limited tasks, such as help desk or support roles.
+- Regularly review which users and groups are assigned roles that include these permissions.
+
 ### API invocation
 
 Do not use the super admin or any high-privileged user credentials when invoking WSO2 Identity Server REST APIs. Instead, create a user with the least privileges required to invoke the API and use that user's credentials.
