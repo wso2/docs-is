@@ -14,7 +14,7 @@ In {{product_name}}, roles play a crucial role in controlling access to APIs and
         - Applications can be set to work with application roles or organization roles. Learn how to [select the role audience for an application]({{base_path}}/guides/authorization/api-authorization/api-authorization/#set-the-role-audience-for-apps).
 
 !!! warning "Grant role management permissions with care"
-    A user with role management permissions can assign any role, including the **Administrator** role, to any user, including themselves, and can add any available permission to a role. Grant role management permissions only to trusted administrators.{% if product_name == "WSO2 Identity Server" %} Learn more in [Product-level security guidelines]({{base_path}}/deploy/security/security-guidelines/product-level-security-guidelines/#role-management-permissions).{% endif %}
+    A user with role management permissions can assign any role, including the **Administrator** role, to any user, including themselves, and can add any available permission to a role. Grant role management permissions only to trusted administrators.{% if product_name == "WSO2 Identity Server" %} Learn more in [Product-level security guidelines]({{base_path}}/deploy/security/security-guidelines/product-level-security-guidelines/#role-management-permissions).{% elif product_name == "WSO2 Identity Platform" %} Learn more in the [security checklist]({{base_path}}/references/production-checklist/security-check/#administrator-access).{% endif %}
 
 ## Create a role
 
