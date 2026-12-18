@@ -43,7 +43,7 @@ Follow the steps given below to install the SAML agent.
     </repositories>
     ```
 
-See the [reference documentation](https://github.com/asgardeo/asgardeo-tomcat-saml-agent/blob/master/README/) to learn more.
+See the [reference documentation](https://github.com/asgardeo/asgardeo-tomcat-saml-agent/blob/master/README.md) to learn more.
 
 ## Initialize the SDK
 
@@ -169,7 +169,7 @@ Find the configuration information below:
    </tbody>
 </table>
 
-See the complete list of [configuration properties](https://github.com/asgardeo/asgardeo-tomcat-saml-agent/blob/master/io.asgardeo.tomcat.saml.agent.sample/src/main/resources/configuration-catalog/).
+See the complete list of [configuration properties](https://github.com/asgardeo/asgardeo-tomcat-saml-agent/blob/master/io.asgardeo.tomcat.saml.agent.sample/src/main/resources/configuration-catalog.md).
 
 ### Configure the keystore
 
