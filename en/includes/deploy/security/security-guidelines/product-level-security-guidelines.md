@@ -126,7 +126,7 @@ Make sure that the permission for signing in to the WSO2 Identity Server Console
 
 ### Role management permissions
 
-WSO2 Identity Server does not restrict which roles a user with role management permissions can manage. Such a user can:
+{{product_name}} does not restrict which roles a user with role management permissions can manage. Such a user can:
 
 - assign any role in the organization, including the **Administrator** role, to any user, including themselves.
 - add any available permission to any role, including the roles assigned to themselves.
