@@ -1,6 +1,6 @@
 # Doc space manifest (schemas/docspace.schema.json in the Platform).
-# The Other Clouds Doc space Identity Platform, formerly Asgardeo (.scratch/new-cloud-model decisions 5, 10,
-# 14 and 25): the old Cloud of Identity & Access Management (wso2/docs-is
+# The Other Clouds Doc space Identity Platform, formerly Asgardeo: the old
+# Cloud of Identity & Access Management (wso2/docs-is
 # master en/asgardeo, live at wso2.com/identity-platform/docs/), split out of
 # the IAM main line by tools/onboard-mkdocs/split-edition.mjs when Choreo
 # Identity & Access Management replaced it. The new Cloud is private, so this
@@ -14,7 +14,7 @@ displayName: Identity Platform
 listed: false
 owners:
   team: identity-management-docs
-repo: hevayo/docs-is
+repo: wso2/docs-is
 editLinks: true
 issues:
   repo: wso2/docs-is
