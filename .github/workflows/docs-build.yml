@@ -1,0 +1,58 @@
+# Builds each Edition of this repo with the public package @choreolabs/docs
+# and runs the release build's blocking checks. It makes no release.
+name: Docs build
+on:
+  push:
+    branches: [docs-v2]
+  pull_request:
+    branches: [docs-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: docs-build-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  # The site's manifest, as a copy in this repo: choreolabs.com answers a
+  # workflow's request with a Cloudflare challenge (wso2-enterprise/choreolabs-docs#147).
+  # The site build replaces this file by a pull request; do not edit it by hand.
+  WSO2_DOCS_PUBLISHED_MANIFEST: ${{ github.workspace }}/.docs/published-manifest.json
+jobs:
+  editions:
+    runs-on: ubuntu-latest
+    outputs:
+      list: ${{ steps.find.outputs.list }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: find
+        name: Find the Edition folders
+        run: |
+          list=$(find . -name edition.yaml -not -path './node_modules/*' -exec dirname {} \; | sed 's|^\./||' | sort | jq -R . | jq -sc .)
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+  build:
+    needs: editions
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJson(needs.editions.outputs.list) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install @choreolabs/docs
+        run: |
+          npm install --global --ignore-scripts "@choreolabs/docs@${{ vars.DOCS_PLATFORM_VERSION || 'latest' }}"
+          wso2-docs help | head -1
+      - name: Build ${{ matrix.edition }}
+        run: |
+          wso2-docs build "${{ matrix.edition }}" --env production --branch docs-v2 --out "dist/${{ matrix.edition }}"
+          echo "- built \`${{ matrix.edition }}\`: $(find "dist/${{ matrix.edition }}" -name index.html | wc -l) pages" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check ${{ matrix.edition }}
+        run: wso2-docs check "${{ matrix.edition }}" --release --build-dir "dist/${{ matrix.edition }}" --annotate "${{ matrix.edition }}/"

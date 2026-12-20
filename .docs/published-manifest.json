@@ -1,0 +1,1645 @@
+{
+  "schema": 1,
+  "environment": "production",
+  "schemaVersion": 1,
+  "families": [
+    "Cloud Console",
+    "AI & Agent Management",
+    "API Management",
+    "Identity & Access Management",
+    "Integration",
+    "Solutions",
+    "Support"
+  ],
+  "docSpaces": {
+    "cloud-console": {
+      "displayName": "Cloud Console",
+      "family": "Cloud Console",
+      "model": "cloud-only",
+      "status": "live",
+      "latest": "cloud",
+      "editions": [
+        {
+          "id": "cloud",
+          "name": "Cloud Console",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-wso2cloud",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-wso2cloud"
+      },
+      "listed": true,
+      "home": "cloud-console",
+      "sections": [
+        "cloud-console"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "cloud-console-docs"
+      },
+      "deployments": {
+        "cloud": {
+          "edition": "cloud"
+        }
+      }
+    },
+    "ai-agent-management": {
+      "displayName": "AI & Agent Management",
+      "family": "AI & Agent Management",
+      "model": "cloud-plus-self-hosted",
+      "status": "live",
+      "latest": "self-hosted",
+      "editions": [
+        {
+          "id": "cloud",
+          "name": "AI & Agent Management Cloud",
+          "status": "live"
+        },
+        {
+          "id": "self-hosted",
+          "name": "AI & Agent Management Self-hosted",
+          "status": "live"
+        }
+      ],
+      "formerNames": [
+        "Agent Management"
+      ],
+      "repo": "wso2/docs-agent-platform",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-agent-platform"
+      },
+      "listed": true,
+      "home": "agent-platform",
+      "sections": [
+        "agent-platform"
+      ],
+      "subDocSpaces": [
+        "agent-manager",
+        "ai-agent-control-plane",
+        "ai-gateway"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "agent-platform-docs"
+      },
+      "deployments": {
+        "cloud": {
+          "edition": "cloud"
+        },
+        "self-hosted": {
+          "edition": "self-hosted"
+        }
+      }
+    },
+    "agent-manager": {
+      "displayName": "Agent Manager",
+      "family": "AI & Agent Management",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.0.0",
+      "editions": [
+        {
+          "id": "2026.11.0",
+          "name": "Agent Manager 2026.11.0",
+          "status": "live"
+        },
+        {
+          "id": "1.0.0",
+          "name": "Agent Manager 1.0.0",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-agent-platform",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-agent-platform"
+      },
+      "listed": true,
+      "home": "agent-platform",
+      "sections": [
+        "agent-platform"
+      ],
+      "in": "ai-agent-management",
+      "notices": [
+        {
+          "editions": [
+            "2026.11.0"
+          ],
+          "level": "info",
+          "text": "Agent Manager 2026.11.0 is a short-term support (STS) release. For long-term support, use Agent Manager 1.0.0."
+        }
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "agent-platform-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "2026.11.0": {
+          "edition": "2026.11.0"
+        },
+        "latest": {
+          "edition": "1.0.0"
+        }
+      }
+    },
+    "ai-agent-control-plane": {
+      "displayName": "AI & Agent Control Plane",
+      "family": "AI & Agent Management",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.0.0",
+      "editions": [
+        {
+          "id": "1.0.0",
+          "name": "AI & Agent Control Plane 1.0.0",
+          "status": "live"
+        }
+      ],
+      "formerNames": [
+        "AI Workspace"
+      ],
+      "repo": "wso2/docs-agent-platform",
+      "editLinks": false,
+      "issues": {
+        "repo": "wso2/docs-api-platform"
+      },
+      "listed": true,
+      "home": "agent-platform",
+      "sections": [
+        "agent-platform",
+        "api-management"
+      ],
+      "in": "ai-agent-management",
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "api-management-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "latest": {
+          "edition": "1.0.0"
+        }
+      }
+    },
+    "ai-gateway": {
+      "displayName": "AI Gateway",
+      "family": "AI & Agent Management",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.2.0",
+      "editions": [
+        {
+          "id": "1.2.0",
+          "name": "AI Gateway 1.2.0",
+          "status": "live",
+          "support": "lts"
+        },
+        {
+          "id": "2026.10.0",
+          "name": "AI Gateway 2026.10.0",
+          "status": "live",
+          "support": "sts"
+        },
+        {
+          "id": "2026.09.24",
+          "name": "AI Gateway 2026.09.24",
+          "status": "live",
+          "support": "sts"
+        },
+        {
+          "id": "1.1.0",
+          "name": "AI Gateway 1.1.0",
+          "status": "live",
+          "support": "lts"
+        },
+        {
+          "id": "1.0.0",
+          "name": "AI Gateway 1.0.0",
+          "status": "live",
+          "support": "lts"
+        }
+      ],
+      "repo": "wso2/docs-agent-platform",
+      "editLinks": false,
+      "issues": {
+        "repo": "wso2/docs-api-platform"
+      },
+      "listed": true,
+      "home": "agent-platform",
+      "sections": [
+        "agent-platform",
+        "api-management"
+      ],
+      "in": "ai-agent-management",
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "api-management-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "1.1.0": {
+          "edition": "1.1.0"
+        },
+        "1.2.0": {
+          "edition": "1.2.0"
+        },
+        "2026.09.24": {
+          "edition": "2026.09.24"
+        },
+        "2026.10.0": {
+          "edition": "2026.10.0"
+        },
+        "latest": {
+          "edition": "1.2.0"
+        }
+      }
+    },
+    "api-management": {
+      "displayName": "API Management",
+      "family": "API Management",
+      "model": "cloud-plus-self-hosted",
+      "status": "live",
+      "latest": "self-hosted",
+      "editions": [
+        {
+          "id": "cloud",
+          "name": "API Management Cloud",
+          "status": "live"
+        },
+        {
+          "id": "self-hosted",
+          "name": "API Management Self-hosted",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-api-platform",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-api-platform"
+      },
+      "listed": true,
+      "home": "api-management",
+      "sections": [
+        "api-management"
+      ],
+      "subDocSpaces": [
+        "api-gateway",
+        "api-portal-ai-hub"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "api-management-docs"
+      },
+      "deployments": {
+        "cloud": {
+          "edition": "cloud"
+        },
+        "self-hosted": {
+          "edition": "self-hosted"
+        }
+      }
+    },
+    "api-gateway": {
+      "displayName": "API Gateway",
+      "family": "API Management",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.2.0",
+      "editions": [
+        {
+          "id": "1.2.0",
+          "name": "API Gateway 1.2.0",
+          "status": "live",
+          "support": "lts"
+        },
+        {
+          "id": "2026.10.0",
+          "name": "API Gateway 2026.10.0",
+          "status": "live",
+          "support": "sts"
+        },
+        {
+          "id": "1.1.0",
+          "name": "API Gateway 1.1.0",
+          "status": "live",
+          "support": "lts"
+        },
+        {
+          "id": "1.0.0",
+          "name": "API Gateway 1.0.0",
+          "status": "live",
+          "support": "lts"
+        }
+      ],
+      "repo": "wso2/docs-api-platform",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-api-platform"
+      },
+      "listed": true,
+      "home": "api-management",
+      "sections": [
+        "api-management"
+      ],
+      "in": "api-management",
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "api-management-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "1.1.0": {
+          "edition": "1.1.0"
+        },
+        "1.2.0": {
+          "edition": "1.2.0"
+        },
+        "2026.10.0": {
+          "edition": "2026.10.0"
+        },
+        "latest": {
+          "edition": "1.2.0"
+        }
+      }
+    },
+    "api-portal-ai-hub": {
+      "displayName": "API Portal & AI Hub",
+      "family": "API Management",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.0.0",
+      "editions": [
+        {
+          "id": "1.0.0",
+          "name": "API Portal & AI Hub 1.0.0",
+          "status": "live"
+        }
+      ],
+      "formerNames": [
+        "API Portal"
+      ],
+      "repo": "wso2/docs-api-platform",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-api-platform"
+      },
+      "listed": true,
+      "home": "api-management",
+      "sections": [
+        "api-management",
+        "agent-platform"
+      ],
+      "in": "api-management",
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "api-management-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "latest": {
+          "edition": "1.0.0"
+        }
+      }
+    },
+    "identity-and-access-management": {
+      "displayName": "Identity & Access Management",
+      "family": "Identity & Access Management",
+      "model": "cloud-plus-versions",
+      "status": "live",
+      "latest": "7.3.0",
+      "editions": [
+        {
+          "id": "cloud",
+          "name": "Identity & Access Management",
+          "status": "live"
+        },
+        {
+          "id": "7.3.0",
+          "name": "Identity Server 7.3.0",
+          "status": "live"
+        },
+        {
+          "id": "7.2.0",
+          "name": "Identity Server 7.2.0",
+          "status": "live"
+        },
+        {
+          "id": "7.1.0",
+          "name": "Identity Server 7.1.0",
+          "status": "live"
+        },
+        {
+          "id": "7.0.0",
+          "name": "Identity Server 7.0.0",
+          "status": "live"
+        },
+        {
+          "id": "6.1.0",
+          "name": "Identity Server 6.1.0",
+          "status": "legacy",
+          "legacyUrl": "https://is.docs.wso2.com/en/6.1.0/"
+        },
+        {
+          "id": "6.0.0",
+          "name": "Identity Server 6.0.0",
+          "status": "legacy",
+          "legacyUrl": "https://is.docs.wso2.com/en/6.0.0/"
+        },
+        {
+          "id": "5.11.0",
+          "name": "Identity Server 5.11.0",
+          "status": "legacy",
+          "legacyUrl": "https://is.docs.wso2.com/en/5.11.0/"
+        },
+        {
+          "id": "5.10.0",
+          "name": "Identity Server 5.10.0",
+          "status": "legacy",
+          "legacyUrl": "https://is.docs.wso2.com/en/5.10.0/"
+        },
+        {
+          "id": "5.9.0",
+          "name": "Identity Server 5.9.0",
+          "status": "legacy",
+          "legacyUrl": "https://is.docs.wso2.com/en/5.9.0/"
+        },
+        {
+          "id": "5.8.0",
+          "name": "Identity Server 5.8.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS580/overview"
+        },
+        {
+          "id": "5.7.0",
+          "name": "Identity Server 5.7.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS570/overview"
+        },
+        {
+          "id": "5.6.0",
+          "name": "Identity Server 5.6.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS560/overview"
+        },
+        {
+          "id": "5.5.0",
+          "name": "Identity Server 5.5.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS550/overview"
+        },
+        {
+          "id": "5.4.1",
+          "name": "Identity Server 5.4.1",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS541/overview"
+        },
+        {
+          "id": "5.4.0",
+          "name": "Identity Server 5.4.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS540/overview"
+        },
+        {
+          "id": "5.3.0",
+          "name": "Identity Server 5.3.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS530/overview"
+        },
+        {
+          "id": "5.2.0",
+          "name": "Identity Server 5.2.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS520/overview"
+        },
+        {
+          "id": "5.1.0",
+          "name": "Identity Server 5.1.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS510/overview"
+        },
+        {
+          "id": "5.0.0",
+          "name": "Identity Server 5.0.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/IS500/overview"
+        }
+      ],
+      "formerNames": [
+        "Identity Management"
+      ],
+      "repo": "wso2-enterprise/identity-platform-cloud",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-is"
+      },
+      "listed": true,
+      "home": "identity-management",
+      "sections": [
+        "identity-management"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "identity-management-docs"
+      },
+      "deployments": {
+        "7.0.0": {
+          "edition": "7.0.0"
+        },
+        "7.1.0": {
+          "edition": "7.1.0"
+        },
+        "7.2.0": {
+          "edition": "7.2.0"
+        },
+        "7.3.0": {
+          "edition": "7.3.0"
+        },
+        "cloud": {
+          "edition": "cloud"
+        },
+        "latest": {
+          "edition": "7.3.0"
+        }
+      }
+    },
+    "integration": {
+      "displayName": "Integration",
+      "family": "Integration",
+      "model": "cloud-plus-versions",
+      "status": "live",
+      "latest": "5.1.0",
+      "editions": [
+        {
+          "id": "cloud",
+          "name": "Integration Cloud",
+          "status": "live"
+        },
+        {
+          "id": "5.1.0",
+          "name": "Integrator 5.1.0",
+          "status": "live"
+        },
+        {
+          "id": "5.0.0",
+          "name": "Integrator 5.0.0",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-integrator",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-integrator"
+      },
+      "listed": true,
+      "home": "integration",
+      "sections": [
+        "integration"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "integration-docs"
+      },
+      "deployments": {
+        "5.0.0": {
+          "edition": "5.0.0"
+        },
+        "5.1.0": {
+          "edition": "5.1.0"
+        },
+        "cloud": {
+          "edition": "cloud"
+        },
+        "latest": {
+          "edition": "5.1.0"
+        }
+      }
+    },
+    "agent-builder": {
+      "displayName": "Agent Builder",
+      "family": "Integration",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.0.0",
+      "editions": [
+        {
+          "id": "1.0.0",
+          "name": "Agent Builder 1.0.0",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-integrator",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-integrator"
+      },
+      "listed": true,
+      "home": "integration",
+      "sections": [
+        "integration"
+      ],
+      "notices": [
+        {
+          "text": "Agent Builder is in beta.",
+          "level": "info"
+        }
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "integration-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "latest": {
+          "edition": "1.0.0"
+        }
+      }
+    },
+    "healthcare": {
+      "displayName": "Open Healthcare",
+      "family": "Solutions",
+      "model": "unversioned",
+      "status": "live",
+      "latest": null,
+      "editions": [],
+      "formerNames": [
+        "Accelerator for Healthcare",
+        "WSO2 Open Healthcare Accelerator",
+        "Healthcare Solution"
+      ],
+      "repo": "wso2/open-healthcare-docs",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/open-healthcare-docs"
+      },
+      "listed": true,
+      "home": "solutions",
+      "sections": [
+        "solutions"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "open-healthcare-docs"
+      },
+      "deployments": {
+        "_": {
+          "edition": "_"
+        }
+      }
+    },
+    "financial-services": {
+      "displayName": "Open Banking",
+      "family": "Solutions",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "4.0.0",
+      "editions": [
+        {
+          "id": "4.0.0",
+          "name": "Open Banking 4.0.0",
+          "status": "live"
+        },
+        {
+          "id": "3.0.0",
+          "status": "live"
+        },
+        {
+          "id": "2.0.0",
+          "name": "Open Banking 2.0.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/OB200/"
+        },
+        {
+          "id": "1.5.0",
+          "name": "Open Banking 1.5.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/OB150/"
+        },
+        {
+          "id": "1.4.0",
+          "name": "Open Banking 1.4.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/OB140/"
+        },
+        {
+          "id": "1.3.0",
+          "name": "Open Banking 1.3.0",
+          "status": "legacy",
+          "legacyUrl": "https://wso2docs.atlassian.net/wiki/spaces/OB130/"
+        }
+      ],
+      "formerNames": [
+        "Accelerator for Financial Services",
+        "Open Banking Accelerator",
+        "WSO2 Open Banking"
+      ],
+      "repo": "wso2/docs-open-banking",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-open-banking"
+      },
+      "listed": true,
+      "home": "solutions",
+      "sections": [
+        "solutions"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "open-banking-docs"
+      },
+      "deployments": {
+        "3.0.0": {
+          "edition": "3.0.0"
+        },
+        "4.0.0": {
+          "edition": "4.0.0"
+        },
+        "latest": {
+          "edition": "4.0.0"
+        }
+      }
+    },
+    "open-banking-uk-toolkit": {
+      "displayName": "Open Banking UK Toolkit",
+      "family": "Solutions",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.0.0",
+      "editions": [
+        {
+          "id": "1.0.0",
+          "name": "Open Banking UK Toolkit 1.0.0",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-ob-toolkit-uk",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-ob-toolkit-uk"
+      },
+      "listed": true,
+      "home": "solutions",
+      "sections": [
+        "solutions"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "open-banking-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "latest": {
+          "edition": "1.0.0"
+        }
+      }
+    },
+    "open-banking-cds-toolkit": {
+      "displayName": "Open Banking CDS Toolkit",
+      "family": "Solutions",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.0.0",
+      "editions": [
+        {
+          "id": "1.0.0",
+          "name": "Open Banking CDS Toolkit 1.0.0",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-ob-toolkit-cds",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-ob-toolkit-cds"
+      },
+      "listed": true,
+      "home": "solutions",
+      "sections": [
+        "solutions"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "open-banking-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "latest": {
+          "edition": "1.0.0"
+        }
+      }
+    },
+    "nextgenpsd2-reference-toolkit": {
+      "displayName": "NextGenPSD2 Reference Toolkit",
+      "family": "Solutions",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "1.0.0",
+      "editions": [
+        {
+          "id": "1.0.0",
+          "name": "NextGenPSD2 Reference Toolkit 1.0.0",
+          "status": "live"
+        }
+      ],
+      "formerNames": [
+        "Open Banking Berlin Toolkit",
+        "Berlin Toolkit"
+      ],
+      "repo": "wso2/docs-ob-toolkit-berlin",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-ob-toolkit-berlin"
+      },
+      "listed": true,
+      "home": "solutions",
+      "sections": [
+        "solutions"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "open-banking-docs"
+      },
+      "deployments": {
+        "1.0.0": {
+          "edition": "1.0.0"
+        },
+        "latest": {
+          "edition": "1.0.0"
+        }
+      }
+    },
+    "updates": {
+      "displayName": "Updates",
+      "family": "Support",
+      "model": "versions-only",
+      "status": "live",
+      "latest": "2.0.0",
+      "editions": [
+        {
+          "id": "2.0.0",
+          "name": "Updates 2.0.0",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-updates",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-updates"
+      },
+      "listed": true,
+      "home": "support",
+      "sections": [
+        "support"
+      ],
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "updates-docs"
+      },
+      "deployments": {
+        "2.0.0": {
+          "edition": "2.0.0"
+        },
+        "latest": {
+          "edition": "2.0.0"
+        }
+      }
+    },
+    "asgardeo": {
+      "displayName": "Identity Platform",
+      "family": null,
+      "model": "cloud-only",
+      "status": "live",
+      "latest": "cloud",
+      "editions": [
+        {
+          "id": "cloud",
+          "name": "Identity Platform Cloud",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-is",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-is"
+      },
+      "listed": false,
+      "home": null,
+      "sections": [],
+      "cta": {
+        "icon": "oxygen/bolt",
+        "label": "Try it",
+        "url": "https://console.asgardeo.io/"
+      },
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "identity-management-docs"
+      },
+      "deployments": {
+        "cloud": {
+          "edition": "cloud"
+        }
+      }
+    },
+    "bijira": {
+      "displayName": "API Platform",
+      "family": null,
+      "model": "cloud-only",
+      "status": "live",
+      "latest": "cloud",
+      "editions": [
+        {
+          "id": "cloud",
+          "name": "API Platform Cloud",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-api-platform",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-api-platform"
+      },
+      "listed": false,
+      "home": null,
+      "sections": [],
+      "cta": {
+        "icon": "oxygen/bolt",
+        "label": "Try it",
+        "url": "https://console.bijira.dev/login/"
+      },
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "api-management-docs"
+      },
+      "deployments": {
+        "cloud": {
+          "edition": "cloud"
+        }
+      }
+    },
+    "devant": {
+      "displayName": "Integration Platform",
+      "family": null,
+      "model": "cloud-only",
+      "status": "live",
+      "latest": "cloud",
+      "editions": [
+        {
+          "id": "cloud",
+          "name": "Integration Platform Cloud",
+          "status": "live"
+        }
+      ],
+      "repo": "wso2/docs-integrator",
+      "editLinks": true,
+      "issues": {
+        "repo": "wso2/docs-integrator"
+      },
+      "listed": false,
+      "home": null,
+      "sections": [],
+      "cta": {
+        "icon": "oxygen/bolt",
+        "label": "Try it",
+        "url": "https://console.devant.dev/signup"
+      },
+      "mainBranch": "docs-v2",
+      "owners": {
+        "team": "integration-docs"
+      },
+      "deployments": {
+        "cloud": {
+          "edition": "cloud"
+        }
+      }
+    }
+  },
+  "sections": {
+    "agent-platform": {
+      "title": "AI & Agent Management Documentation",
+      "in": "agent-platform",
+      "family": "AI & Agent Management",
+      "opens": {
+        "docSpace": "ai-agent-management"
+      },
+      "menu": [
+        {
+          "docSpace": "ai-agent-management"
+        },
+        {
+          "docSpace": "agent-manager"
+        },
+        {
+          "docSpace": "ai-agent-control-plane"
+        },
+        {
+          "docSpace": "ai-gateway"
+        },
+        {
+          "docSpace": "api-portal-ai-hub"
+        }
+      ],
+      "products": [
+        {
+          "label": "Cloud",
+          "opens": {
+            "docSpace": "ai-agent-management",
+            "edition": "cloud"
+          }
+        },
+        {
+          "label": "Agent Manager",
+          "opens": {
+            "docSpace": "agent-manager"
+          }
+        },
+        {
+          "label": "AI & Agent Control Plane",
+          "opens": {
+            "docSpace": "ai-agent-control-plane"
+          }
+        },
+        {
+          "label": "AI Gateway",
+          "opens": {
+            "docSpace": "ai-gateway"
+          }
+        },
+        {
+          "label": "API Portal & AI Hub",
+          "opens": {
+            "docSpace": "api-portal-ai-hub"
+          }
+        }
+      ],
+      "owners": {
+        "team": "agent-platform-docs"
+      }
+    },
+    "api-management": {
+      "title": "API Management Documentation",
+      "in": "api-management",
+      "family": "API Management",
+      "opens": {
+        "docSpace": "api-management"
+      },
+      "menu": [
+        {
+          "docSpace": "api-management"
+        },
+        {
+          "docSpace": "api-gateway"
+        },
+        {
+          "docSpace": "ai-gateway"
+        },
+        {
+          "docSpace": "api-portal-ai-hub"
+        },
+        {
+          "docSpace": "ai-agent-control-plane"
+        }
+      ],
+      "products": [
+        {
+          "label": "Cloud",
+          "opens": {
+            "docSpace": "api-management",
+            "edition": "cloud"
+          }
+        },
+        {
+          "label": "API Manager",
+          "opens": {
+            "docSpace": "api-management",
+            "edition": "self-hosted",
+            "page": "api-manager/overview/"
+          }
+        },
+        {
+          "label": "API Gateway",
+          "opens": {
+            "docSpace": "api-gateway"
+          }
+        },
+        {
+          "label": "AI Gateway",
+          "opens": {
+            "docSpace": "ai-gateway"
+          }
+        },
+        {
+          "label": "API Portal & AI Hub",
+          "opens": {
+            "docSpace": "api-portal-ai-hub"
+          }
+        },
+        {
+          "label": "AI & Agent Control Plane",
+          "opens": {
+            "docSpace": "ai-agent-control-plane"
+          }
+        }
+      ],
+      "owners": {
+        "team": "api-management-docs"
+      }
+    },
+    "cloud-console": {
+      "title": "Cloud Console Documentation",
+      "in": "cloud-console",
+      "family": "Cloud Console",
+      "opens": {
+        "docSpace": "cloud-console"
+      },
+      "menu": [
+        {
+          "docSpace": "cloud-console"
+        }
+      ],
+      "products": [],
+      "owners": {
+        "team": "cloud-console-docs"
+      }
+    },
+    "identity-management": {
+      "title": "Identity & Access Management Documentation",
+      "in": "identity-management",
+      "family": "Identity & Access Management",
+      "opens": {
+        "docSpace": "identity-and-access-management"
+      },
+      "menu": [
+        {
+          "docSpace": "identity-and-access-management"
+        }
+      ],
+      "products": [
+        {
+          "label": "Cloud",
+          "opens": {
+            "docSpace": "identity-and-access-management",
+            "edition": "cloud"
+          }
+        },
+        {
+          "label": "Identity Server",
+          "opens": {
+            "docSpace": "identity-and-access-management",
+            "selfHosted": "latest"
+          }
+        }
+      ],
+      "owners": {
+        "team": "identity-management-docs"
+      }
+    },
+    "integration": {
+      "title": "Integration Documentation",
+      "in": "integration",
+      "family": "Integration",
+      "opens": {
+        "docSpace": "integration"
+      },
+      "menu": [
+        {
+          "docSpace": "integration"
+        },
+        {
+          "docSpace": "agent-builder"
+        }
+      ],
+      "products": [
+        {
+          "label": "Cloud",
+          "opens": {
+            "docSpace": "integration",
+            "edition": "cloud"
+          }
+        },
+        {
+          "label": "Self-hosted",
+          "opens": {
+            "docSpace": "integration",
+            "selfHosted": "latest"
+          }
+        },
+        {
+          "label": "Agent Builder",
+          "opens": {
+            "docSpace": "agent-builder"
+          }
+        }
+      ],
+      "owners": {
+        "team": "integration-docs"
+      }
+    },
+    "solutions": {
+      "title": "Solutions",
+      "in": "solutions",
+      "family": "Solutions",
+      "menu": [
+        {
+          "docSpace": "healthcare"
+        },
+        {
+          "docSpace": "financial-services"
+        },
+        {
+          "docSpace": "open-banking-uk-toolkit"
+        },
+        {
+          "docSpace": "open-banking-cds-toolkit"
+        },
+        {
+          "docSpace": "nextgenpsd2-reference-toolkit"
+        }
+      ],
+      "products": [
+        {
+          "label": "Open Healthcare",
+          "opens": {
+            "docSpace": "healthcare"
+          }
+        },
+        {
+          "label": "Open Banking",
+          "opens": {
+            "docSpace": "financial-services"
+          }
+        }
+      ],
+      "owners": {
+        "team": "docs-platform"
+      }
+    },
+    "support": {
+      "title": "Support",
+      "in": "other",
+      "family": "Support",
+      "menu": [
+        {
+          "docSpace": "updates"
+        },
+        {
+          "label": "Subscription",
+          "url": "https://wso2.com/subscription/"
+        },
+        {
+          "label": "Consulting",
+          "url": "https://wso2.com/consulting/"
+        }
+      ],
+      "products": [
+        {
+          "label": "Updates",
+          "opens": {
+            "docSpace": "updates"
+          }
+        }
+      ],
+      "owners": {
+        "team": "docs-platform"
+      }
+    }
+  },
+  "productsMenu": [
+    {
+      "id": "cloud-console",
+      "name": "Cloud Console",
+      "kind": "family",
+      "description": "Sign up for Choreo Cloud, set up your organization, and manage its users, access and subscription.",
+      "cta": {
+        "cloud": {
+          "icon": "oxygen/bolt",
+          "label": "Try it",
+          "url": "https://console.cloud.choreolabs.com/"
+        }
+      },
+      "opens": {
+        "docSpace": "cloud-console"
+      },
+      "sections": [
+        "cloud-console"
+      ],
+      "entries": []
+    },
+    {
+      "id": "agent-platform",
+      "name": "AI & Agent Management",
+      "kind": "family",
+      "description": "Build, run and govern AI agents and the tools they call.",
+      "address": {
+        "slug": "ai-agent-management"
+      },
+      "cta": {
+        "cloud": {
+          "icon": "oxygen/bolt",
+          "label": "Try it",
+          "url": "https://console.cloud.choreolabs.com/agent-management/"
+        },
+        "selfHosted": {
+          "icon": "oxygen/download",
+          "label": "Download",
+          "url": "https://choreolabs.com/products/downloads/?product=wso2agentmanager"
+        }
+      },
+      "opens": {
+        "docSpace": "ai-agent-management"
+      },
+      "sections": [
+        "agent-platform"
+      ],
+      "entries": [
+        {
+          "label": "Cloud",
+          "opens": {
+            "docSpace": "ai-agent-management",
+            "edition": "cloud"
+          },
+          "section": "agent-platform"
+        },
+        {
+          "label": "Agent Manager",
+          "opens": {
+            "docSpace": "agent-manager"
+          },
+          "section": "agent-platform"
+        },
+        {
+          "label": "AI & Agent Control Plane",
+          "opens": {
+            "docSpace": "ai-agent-control-plane"
+          },
+          "section": "agent-platform"
+        },
+        {
+          "label": "AI Gateway",
+          "opens": {
+            "docSpace": "ai-gateway"
+          },
+          "section": "agent-platform"
+        },
+        {
+          "label": "API Portal & AI Hub",
+          "opens": {
+            "docSpace": "api-portal-ai-hub"
+          },
+          "section": "agent-platform"
+        }
+      ]
+    },
+    {
+      "id": "api-management",
+      "name": "API Management",
+      "kind": "family",
+      "description": "Design, secure, publish and govern APIs, in Cloud or on your own infrastructure.",
+      "address": {
+        "slug": "api-management"
+      },
+      "cta": {
+        "cloud": {
+          "icon": "oxygen/bolt",
+          "label": "Try it",
+          "url": "https://console.cloud.choreolabs.com/api-management/"
+        },
+        "selfHosted": {
+          "icon": "oxygen/download",
+          "label": "Download",
+          "url": "https://choreolabs.com/products/downloads/?product=wso2am"
+        }
+      },
+      "opens": {
+        "docSpace": "api-management"
+      },
+      "sections": [
+        "api-management"
+      ],
+      "entries": [
+        {
+          "label": "Cloud",
+          "opens": {
+            "docSpace": "api-management",
+            "edition": "cloud"
+          },
+          "section": "api-management"
+        },
+        {
+          "label": "API Manager",
+          "opens": {
+            "docSpace": "api-management",
+            "edition": "self-hosted",
+            "page": "api-manager/overview/"
+          },
+          "section": "api-management"
+        },
+        {
+          "label": "API Gateway",
+          "opens": {
+            "docSpace": "api-gateway"
+          },
+          "section": "api-management"
+        },
+        {
+          "label": "AI Gateway",
+          "opens": {
+            "docSpace": "ai-gateway"
+          },
+          "section": "api-management"
+        },
+        {
+          "label": "API Portal & AI Hub",
+          "opens": {
+            "docSpace": "api-portal-ai-hub"
+          },
+          "section": "api-management"
+        },
+        {
+          "label": "AI & Agent Control Plane",
+          "opens": {
+            "docSpace": "ai-agent-control-plane"
+          },
+          "section": "api-management"
+        }
+      ]
+    },
+    {
+      "id": "identity-management",
+      "name": "Identity & Access Management",
+      "kind": "family",
+      "description": "Sign-in, access control and identity management for customers, workforce and AI agents.",
+      "address": {
+        "slug": "identity-and-access-management"
+      },
+      "cta": {
+        "cloud": {
+          "icon": "oxygen/bolt",
+          "label": "Try it",
+          "url": "https://console.cloud.choreolabs.com/iam/"
+        },
+        "selfHosted": {
+          "icon": "oxygen/download",
+          "label": "Download",
+          "url": "https://choreolabs.com/products/downloads/?product=wso2is"
+        }
+      },
+      "opens": {
+        "docSpace": "identity-and-access-management"
+      },
+      "sections": [
+        "identity-management"
+      ],
+      "entries": [
+        {
+          "label": "Cloud",
+          "opens": {
+            "docSpace": "identity-and-access-management",
+            "edition": "cloud"
+          },
+          "section": "identity-management"
+        },
+        {
+          "label": "Identity Server",
+          "opens": {
+            "docSpace": "identity-and-access-management",
+            "selfHosted": "latest"
+          },
+          "section": "identity-management"
+        }
+      ]
+    },
+    {
+      "id": "integration",
+      "name": "Integration",
+      "kind": "family",
+      "description": "Build and connect agents, workflows and systems, with built-in governance and architectural freedom.",
+      "address": {
+        "slug": "integration"
+      },
+      "cta": {
+        "cloud": {
+          "icon": "oxygen/bolt",
+          "label": "Try it",
+          "url": "https://console.cloud.choreolabs.com/"
+        },
+        "selfHosted": {
+          "icon": "oxygen/download",
+          "label": "Download",
+          "url": "https://choreolabs.com/products/downloads/?product=wso2integrator"
+        }
+      },
+      "opens": {
+        "docSpace": "integration"
+      },
+      "sections": [
+        "integration"
+      ],
+      "entries": [
+        {
+          "label": "Cloud",
+          "opens": {
+            "docSpace": "integration",
+            "edition": "cloud"
+          },
+          "section": "integration"
+        },
+        {
+          "label": "Self-hosted",
+          "opens": {
+            "docSpace": "integration",
+            "selfHosted": "latest"
+          },
+          "section": "integration"
+        },
+        {
+          "label": "Agent Builder",
+          "opens": {
+            "docSpace": "agent-builder"
+          },
+          "section": "integration"
+        }
+      ]
+    },
+    {
+      "id": "solutions",
+      "name": "Solutions",
+      "kind": "group",
+      "description": "Industry accelerators that bring WSO2 products together for healthcare and financial services.",
+      "sections": [
+        "solutions"
+      ],
+      "entries": [
+        {
+          "label": "Open Healthcare",
+          "opens": {
+            "docSpace": "healthcare"
+          },
+          "section": "solutions"
+        },
+        {
+          "label": "Open Banking",
+          "opens": {
+            "docSpace": "financial-services"
+          },
+          "section": "solutions"
+        }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Support",
+      "kind": "group",
+      "description": "Product updates, security advisories, subscriptions and help from WSO2.",
+      "sections": [
+        "support"
+      ],
+      "entries": [
+        {
+          "label": "Updates",
+          "opens": {
+            "docSpace": "updates"
+          },
+          "section": "support"
+        }
+      ]
+    }
+  ],
+  "environments": [
+    "production"
+  ],
+  "icons": {
+    "oxygen/bolt": {
+      "viewBox": "0 0 16 16",
+      "width": 16,
+      "height": 16,
+      "body": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M8.75005 7.25223L12.456 7.2523L7.25105 13.3053L7.25194 9.74367H3.41205L8.75005 2.90338V7.25223ZM9.75005 6.25576L14.6303 6.25611L6.25261 16L6.25205 10.7402H1.36938L9.75005 0V6.25576Z\" fill=\"\"></path>"
+    },
+    "oxygen/download": {
+      "viewBox": "0 0 16 16",
+      "width": 16,
+      "height": 16,
+      "body": "<path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M8 0C8.25773 0 8.46667 0.209867 8.46667 0.46875V10.1183L12.3367 6.23104C12.5189 6.04799 12.8144 6.04799 12.9966 6.23104C13.1789 6.4141 13.1789 6.7109 12.9966 6.89396L8 11.9129L3.00335 6.89396C2.82111 6.7109 2.82111 6.4141 3.00335 6.23104C3.1856 6.04799 3.48107 6.04799 3.66332 6.23104L7.53333 10.1183V0.46875C7.53333 0.209867 7.74227 0 8 0ZM1.46667 12.6562C1.7244 12.6562 1.93333 12.8661 1.93333 13.125C1.93333 13.6428 2.3512 14.0625 2.86667 14.0625H13.1333C13.6488 14.0625 14.0667 13.6428 14.0667 13.125C14.0667 12.8661 14.2756 12.6562 14.5333 12.6562C14.7911 12.6562 15 12.8661 15 13.125C15 14.1605 14.1643 15 13.1333 15H2.86667C1.83574 15 1 14.1605 1 13.125C1 12.8661 1.20893 12.6562 1.46667 12.6562Z\" fill=\"\"></path>"
+    }
+  },
+  "site": {
+    "prefix": "/documentation"
+  }
+}
