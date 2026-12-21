@@ -1,0 +1,71 @@
+# Doc space releases: copied from the Platform's templates/content-repo/
+# (spec/releases-and-deployments.md, Doc space releases). A person starts it:
+# Actions > Doc space release > Run workflow, on docs-v2, with the Doc space's
+# slug. Nothing starts it by itself.
+#
+# A Doc space release holds the Doc space's docspace.yaml at this commit,
+# tagged <doc space>/docspace.<n>. It decides which Editions staging and
+# production list (the dev site reads docspace.yaml from docs-v2). So a new
+# Edition, a removed one or a new order reaches production only with a Doc
+# space release; a page change needs none. `wso2-docs release-docspace`
+# refuses when a listed Edition has no production release yet: make that
+# first (docs-production-release.yml). It makes a draft release, uploads
+# docspace.yaml and release.json, then publishes it. A number, and so a tag,
+# is never used again.
+#
+# On the Releases page a Doc space release is a full release among the
+# Edition releases, newest first. The commands ask GitHub not to mark it
+# "Latest", but in a repo with no full release yet GitHub gives the first one
+# that label and it stays there. The label means nothing for the docs: the
+# site build takes the Doc space release with the highest number.
+#
+# Runs the public package @choreolabs/docs at the version you give, else the
+# repo's DOCS_PLATFORM_VERSION variable, else latest. Needs: immutable
+# releases on (Settings > General > Releases). No secret and nothing from
+# another repo: the job's own token, with Contents: write.
+name: Doc space release
+on:
+  workflow_dispatch:
+    inputs:
+      doc-space:
+        description: "The Doc space to release: its slug, such as agent-manager"
+        type: string
+        required: true
+      platform-version:
+        description: "The Platform version to run: a version of @choreolabs/docs or an npm dist-tag (left empty: the repo's DOCS_PLATFORM_VERSION variable, else latest)"
+        type: string
+        required: false
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  VERSION: ${{ inputs.platform-version || vars.DOCS_PLATFORM_VERSION || 'latest' }}
+jobs:
+  release:
+    name: ${{ inputs.doc-space }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: docs-docspace-release-${{ inputs.doc-space }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Platform (@choreolabs/docs)
+        run: npm install --global --ignore-scripts "@choreolabs/docs@$VERSION"
+      - id: release
+        name: Publish the Doc space release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DOC_SPACE: ${{ inputs.doc-space }}
+        run: |
+          wso2-docs release-docspace "$DOC_SPACE" --github-output "$GITHUB_OUTPUT" > "$RUNNER_TEMP/release.json"
+          jq -r '"Released `\(.tag)`: the Editions \(.editions // [] | join(", "))"' "$RUNNER_TEMP/release.json" >> "$GITHUB_STEP_SUMMARY"

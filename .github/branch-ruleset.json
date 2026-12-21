@@ -1,10 +1,10 @@
 {
-  "name": "Docs: protect main and release branches",
+  "name": "Docs: protect docs-v2",
   "target": "branch",
   "enforcement": "active",
   "conditions": {
     "ref_name": {
-      "include": ["refs/heads/main", "refs/heads/release/*", "refs/heads/*/release/*", "refs/heads/*/main", "refs/heads/*/*/release/*"],
+      "include": ["refs/heads/docs-v2"],
       "exclude": []
     }
   },
