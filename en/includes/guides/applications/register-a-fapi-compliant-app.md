@@ -351,9 +351,9 @@ If you have applications that need to dynamically register with {{product_name}}
 
     1. On the {{product_name}} Console, go to **Applications**.
 
-    2. Click the gear icon at the top to open **Dynamic Client Registration** settings.
+    2. Click the gear icon at the top to open **Application Settings**.
 
-    3. Configure the following properties:
+    3. Under **Dynamic Client Registration**, configure the following properties:
 
         ![DCR settings]({{base_path}}/assets/img/guides/applications/fapi-compliant-apps/fapi-dcr-settings.png){width="600px"}
 
