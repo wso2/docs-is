@@ -1,0 +1,147 @@
+# Docs checks: copied from the Platform's templates/content-repo/
+# (spec/releases-and-deployments.md, Content repo workflows). A pull request
+# to docs-v2 builds only the Editions that have no dev release for their
+# inputs key: the Editions a Doc space's docspace.yaml lists whose built site
+# this pull request would change. There is no path filter: `wso2-docs changes`
+# works out the key of every Edition and reads the repo's dev releases; a
+# change that moves no key (a README, a workflow, a folder no Doc space lists)
+# builds nothing. Each of those Editions is built as a release builds it and
+# gets the release build's blocking checks; the output is thrown away.
+# "docs / checks" sums them up: branch protection requires that one name.
+# Nothing is released here; the merge makes the dev releases
+# (docs-dev-release.yml). The AI review ("Check my changes" as pull request
+# comments) never blocks, skips bot pull requests and is off until cutover
+# (vars.DOCS_AI_REVIEW_ENABLED; secret ANTHROPIC_API_KEY).
+#
+# Runs the public package @choreolabs/docs at DOCS_PLATFORM_VERSION (a
+# variable: a version or an npm dist-tag; default latest). The published
+# manifest is the live site's, else this repo's copy of it
+# (.docs/published-manifest.json); the variable DOCS_PUBLISHED_MANIFEST names
+# another one. Needs no secret and nothing from another repo.
+name: Docs checks
+on:
+  pull_request:
+    branches: [docs-v2]
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  MAIN_LINE: docs-v2
+  WSO2_DOCS_PUBLISHED_MANIFEST: ${{ vars.DOCS_PUBLISHED_MANIFEST }}
+jobs:
+  plan:
+    name: the Editions to build
+    runs-on: ubuntu-latest
+    outputs:
+      editions: ${{ steps.plan.outputs.editions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Platform (@choreolabs/docs)
+        env:
+          VERSION: ${{ vars.DOCS_PLATFORM_VERSION || 'latest' }}
+        run: npm install --global --ignore-scripts "@choreolabs/docs@$VERSION"
+      - id: plan
+        name: Work out the Editions with no dev release for their inputs key
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          wso2-docs changes . --branch "$MAIN_LINE" --github-output "$GITHUB_OUTPUT" > "$RUNNER_TEMP/changes.json"
+          {
+            echo "To build: $(jq -r '[.editions[].folder] | join(", ") | if . == "" then "nothing" else . end' "$RUNNER_TEMP/changes.json")"
+            echo
+            echo "A dev release already has the inputs key of: $(jq -r '[.released[] | "\(.folder) (\(.tag))"] | join(", ") | if . == "" then "none" else . end' "$RUNNER_TEMP/changes.json")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: ${{ matrix.edition.folder }}
+    needs: plan
+    if: needs.plan.outputs.editions != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.plan.outputs.editions) }}
+    concurrency:
+      group: docs-check-${{ github.event.pull_request.number }}-${{ matrix.edition.docSpace }}-${{ matrix.edition.edition }}
+      cancel-in-progress: true
+    env:
+      FOLDER: ${{ matrix.edition.folder }}
+      EDITION: ${{ matrix.edition.edition }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Platform (@choreolabs/docs)
+        env:
+          VERSION: ${{ vars.DOCS_PLATFORM_VERSION || 'latest' }}
+        run: npm install --global --ignore-scripts "@choreolabs/docs@$VERSION"
+      - id: build
+        name: Build the Edition as a release builds it
+        run: |
+          # An unversioned Doc space's one Edition (_) has no id to pass.
+          edition=(); [ "$EDITION" = _ ] || edition=(--edition "$EDITION")
+          wso2-docs build "$FOLDER" "${edition[@]}" --env production --branch "$MAIN_LINE" --out "$RUNNER_TEMP/site"
+          echo "Built \`$FOLDER\`: $(find "$RUNNER_TEMP/site" -name index.html | wc -l) pages" >> "$GITHUB_STEP_SUMMARY"
+      - id: check
+        name: The release build's blocking checks
+        run: |
+          edition=(); [ "$EDITION" = _ ] || edition=(--edition "$EDITION")
+          wso2-docs check "$FOLDER" "${edition[@]}" --release --build-dir "$RUNNER_TEMP/site" --annotate "$FOLDER/"
+
+  checks:
+    name: docs / checks
+    needs: [plan, build]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every Edition this pull request changes builds and passes
+        env:
+          PLAN: ${{ needs.plan.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "plan: $PLAN; builds: $BUILD"
+          [ "$PLAN" = success ] || exit 1
+          [ "$BUILD" = success ] || [ "$BUILD" = skipped ] || exit 1
+
+  review:
+    name: docs / AI review
+    if: vars.DOCS_AI_REVIEW_ENABLED == 'true' && github.event.pull_request.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Platform (@choreolabs/docs)
+        env:
+          VERSION: ${{ vars.DOCS_PLATFORM_VERSION || 'latest' }}
+        run: |
+          npm install --global --ignore-scripts "@choreolabs/docs@$VERSION"
+          echo "SKILL=$(npm root --global)/@choreolabs/docs/skills/check-my-changes/SKILL.md" >> "$GITHUB_ENV"
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Follow ${{ env.SKILL }} on this pull request's changed pages,
+            using `wso2-docs check <the Edition folder of each changed page> --base origin/${{ github.base_ref }} --no-build`
+            as the check command. Post your findings as review comments with suggested edits on the changed lines.
+            Do not approve or request changes, and do not push commits.

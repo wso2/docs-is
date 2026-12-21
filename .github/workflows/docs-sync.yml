@@ -1,0 +1,113 @@
+# Docs sync (optional): copied from the Platform's templates/content-repo/.
+# Generated content (Extension points for product teams) is made upstream,
+# in the product's own CI, and committed here as data by a bot pull request;
+# the build reads only what is committed. This workflow runs the OpenAPI
+# sync of the public package @choreolabs/docs (`wso2-docs api sync`, at
+# DOCS_PLATFORM_VERSION, default latest): it validates a spec from a product
+# repo, copies it over its copy in a Doc space and opens, or updates, one PR
+# per API with the diff. Writers keep editing descriptions here; the PR is
+# where they spot wording the product repo would overwrite. A private
+# product repo needs a token that can read it in the secret
+# DOCS_PRODUCT_REPO_TOKEN.
+#
+# As written it runs only when started by hand (Actions > Docs sync > Run
+# workflow), so it does nothing until a team uses it. To sync one API every
+# night, uncomment `schedule` and fill in the API's paths in the `nightly`
+# defaults below.
+# Delete this file if the repo has no generated content.
+name: Docs sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      product-repo:
+        description: Product repo with the original spec, e.g. wso2/carbon-apimgt
+        type: string
+        required: true
+      product-ref:
+        description: Its branch or tag
+        type: string
+        default: main
+      product-spec-path:
+        description: The spec's path in the product repo
+        type: string
+        required: true
+      content-spec-path:
+        description: "The spec's path here, in an Edition folder: <doc space>/<edition folder>/docs/reference/apis/<api>/openapi.yaml"
+        type: string
+        required: true
+      base-branch:
+        description: "The branch the PR targets: docs-v2"
+        type: string
+        default: docs-v2
+  # schedule:
+  #   - cron: '0 3 * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-sync-${{ github.event_name }}-${{ inputs.base-branch }}-${{ inputs.content-spec-path }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # By hand: the inputs. On the schedule: one API's paths (fill these in).
+      PRODUCT_REPO: ${{ inputs.product-repo || 'wso2/carbon-apimgt' }}
+      PRODUCT_REF: ${{ inputs.product-ref || 'main' }}
+      PRODUCT_SPEC: ${{ inputs.product-spec-path || 'components/apimgt/org.wso2.carbon.apimgt.rest.api.publisher.v1/src/main/resources/publisher-api.yaml' }}
+      TO: ${{ inputs.content-spec-path || 'api-manager/4.7.0/docs/reference/apis/publisher/openapi.yaml' }}
+      BASE: ${{ inputs.base-branch || 'docs-v2' }}
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BASE }}
+      - name: Check out the product repo's spec
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.PRODUCT_REPO }}
+          ref: ${{ env.PRODUCT_REF }}
+          path: _product
+          token: ${{ secrets.DOCS_PRODUCT_REPO_TOKEN || github.token }}
+          sparse-checkout: ${{ env.PRODUCT_SPEC }}
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Compare and copy
+        id: sync
+        env:
+          VERSION: ${{ vars.DOCS_PLATFORM_VERSION || 'latest' }}
+        run: |
+          npx --yes "@choreolabs/docs@$VERSION" api sync --from "_product/$PRODUCT_SPEC" --to "$TO" --summary "$RUNNER_TEMP/pr-body.md"
+          rm -rf _product
+          if git diff --quiet -- "$TO"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Open or update the PR
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          api="$(basename "$(dirname "$TO")")"
+          branch="spec-sync/${BASE//\//-}/$api"
+          title="Sync the $api API spec from $PRODUCT_REPO@$PRODUCT_REF"
+          git config user.name "wso2-docs-bot"
+          git config user.email "wso2-docs-bot@users.noreply.github.com"
+          git switch -C "$branch"
+          git add -- "$TO"
+          git commit -m "$title"
+          git push --force origin "$branch"
+          if gh pr view "$branch" --json state --jq .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md"
+          else
+            gh pr create --base "$BASE" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md"
+          fi

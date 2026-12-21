@@ -1,0 +1,117 @@
+# Dev releases: copied from the Platform's templates/content-repo/
+# (spec/releases-and-deployments.md, Edition releases). Every merge to
+# docs-v2 makes a dev release of each Edition that has none for its inputs
+# key: the Editions a Doc space's docspace.yaml lists whose built site the
+# merge changes. There is no path filter: `wso2-docs changes` works out each
+# Edition's key and reads the repo's dev releases; a merge that moves no key
+# (a README, a workflow, a folder no Doc space lists) releases nothing.
+#
+# A dev release is the built site of one Edition, tagged
+# <doc space>/<edition>-dev.<n>: `wso2-docs release-edition --kind dev`
+# builds the Edition, makes a draft release, uploads the archive, its
+# checksum and release.json, then publishes it. The dev site takes it from
+# there; staging and production take production releases, which a person
+# makes (docs-production-release.yml) and which take this archive when the
+# key is the same. One Edition is released by one run at a time; a number,
+# and so a tag, is never used again. The site build deletes old releases:
+# nothing here does.
+#
+# On the Releases page a dev release shows as "Pre-release", newest first.
+#
+# Run by hand (Actions > Docs dev release > Run workflow, on docs-v2) it does
+# the same with the Platform version you give: after a Platform release every
+# key is new, so every listed Edition gets a dev release.
+#
+# Runs the public package @choreolabs/docs at DOCS_PLATFORM_VERSION (a
+# variable: a version or an npm dist-tag; default latest). The published
+# manifest is the live site's, else this repo's copy of it
+# (.docs/published-manifest.json); the variable DOCS_PUBLISHED_MANIFEST names
+# another one. Needs: immutable releases on (Settings > General > Releases).
+# No secret and nothing from another repo: the job's own token, with
+# Contents: write.
+name: Docs dev release
+on:
+  push:
+    branches: [docs-v2]
+  workflow_dispatch:
+    inputs:
+      platform-version:
+        description: "The Platform version to build with: a version of @choreolabs/docs or an npm dist-tag (left empty: the repo's DOCS_PLATFORM_VERSION variable, else latest)"
+        type: string
+        required: false
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  MAIN_LINE: docs-v2
+  VERSION: ${{ inputs.platform-version || vars.DOCS_PLATFORM_VERSION || 'latest' }}
+  WSO2_DOCS_PUBLISHED_MANIFEST: ${{ vars.DOCS_PUBLISHED_MANIFEST }}
+jobs:
+  plan:
+    name: the Editions to release
+    # Only the main line makes dev releases, started by hand too.
+    if: github.ref == 'refs/heads/docs-v2'
+    runs-on: ubuntu-latest
+    outputs:
+      editions: ${{ steps.plan.outputs.editions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Platform (@choreolabs/docs)
+        run: npm install --global --ignore-scripts "@choreolabs/docs@$VERSION"
+      - id: plan
+        name: Work out the Editions with no dev release for their inputs key
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          wso2-docs changes . --branch "$MAIN_LINE" --github-output "$GITHUB_OUTPUT" > "$RUNNER_TEMP/changes.json"
+          {
+            echo "To release: $(jq -r '[.editions[].folder] | join(", ") | if . == "" then "nothing" else . end' "$RUNNER_TEMP/changes.json")"
+            echo
+            echo "A dev release already has the inputs key of: $(jq -r '[.released[] | "\(.folder) (\(.tag))"] | join(", ") | if . == "" then "none" else . end' "$RUNNER_TEMP/changes.json")"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    name: ${{ matrix.edition.folder }}
+    needs: plan
+    if: needs.plan.outputs.editions != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.plan.outputs.editions) }}
+    concurrency:
+      group: docs-dev-release-${{ matrix.edition.docSpace }}-${{ matrix.edition.edition }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Platform (@choreolabs/docs)
+        run: npm install --global --ignore-scripts "@choreolabs/docs@$VERSION"
+      - id: release
+        name: Build the Edition and publish its dev release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FOLDER: ${{ matrix.edition.folder }}
+          EDITION: ${{ matrix.edition.edition }}
+        run: |
+          # An exact version is checked against the installed one; a dist-tag (latest, next) cannot be.
+          version=(); [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] && version=(--platform-version "$VERSION")
+          wso2-docs release-edition "$FOLDER" --edition "$EDITION" --kind dev --branch "$MAIN_LINE" "${version[@]}" \
+            --github-output "$GITHUB_OUTPUT" > "$RUNNER_TEMP/release.json"
+          jq -r 'if .skipped then "`\(.tag)` already has the inputs key of `\(.folder)`: nothing built, nothing released"
+            else "Released `\(.tag)`: `\(.folder)` built with Platform \(.platformVersion)" end' "$RUNNER_TEMP/release.json" >> "$GITHUB_STEP_SUMMARY"

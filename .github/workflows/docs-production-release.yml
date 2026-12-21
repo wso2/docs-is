@@ -1,0 +1,127 @@
+# Production releases: copied from the Platform's templates/content-repo/
+# (spec/releases-and-deployments.md, Edition releases). A person starts it:
+# Actions > Docs production release > Run workflow, on docs-v2, for one
+# Edition (its folder, such as agent-manager/1.0.0) or for every Edition the
+# repo's Doc spaces list (all). Nothing starts it by itself.
+#
+# A production release is the built site of one Edition, tagged
+# <doc space>/<edition>-edition.<n>: what staging and production serve, once
+# the site build takes it. `wso2-docs release-edition --kind production`:
+#   - a production release already has the Edition's inputs key: nothing is
+#     built and nothing is released;
+#   - a dev release has the key: its archive is taken, the same bytes under
+#     the production tag's name, and nothing is built;
+#   - otherwise the Edition is built here.
+# It makes a draft release, uploads the archive, its checksum and
+# release.json, then publishes it. One Edition is released by one run at a
+# time; a number, and so a tag, is never used again. The site build deletes
+# old releases: nothing here does. A new Edition also needs a Doc space
+# release (docs-docspace-release.yml) before staging and production list it.
+#
+# The Platform version is the one you give, else the repo's
+# DOCS_PLATFORM_VERSION variable, else latest: a version of @choreolabs/docs
+# or an npm dist-tag. The site build takes only releases built with the
+# version the Site repo pins: give that version when the pin is behind latest.
+#
+# On the Releases page: production releases are full releases, newest first.
+# The commands ask GitHub not to mark them "Latest", but in a repo with no
+# full release yet GitHub gives the first one that label and it stays there.
+# The label means nothing for the docs: the site build takes the highest
+# number of each Edition, or the number a Hold names.
+#
+# The published manifest is the live site's, else this repo's copy of it
+# (.docs/published-manifest.json); the variable DOCS_PUBLISHED_MANIFEST names
+# another one. Needs: immutable releases on (Settings > General > Releases).
+# No secret and nothing from another repo: the job's own token, with
+# Contents: write.
+name: Docs production release
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "The Edition to release: its folder, such as agent-manager/1.0.0, or all for every Edition the repo's Doc spaces list"
+        type: string
+        required: true
+        default: all
+      platform-version:
+        description: "The Platform version to build with: a version of @choreolabs/docs or an npm dist-tag (left empty: the repo's DOCS_PLATFORM_VERSION variable, else latest)"
+        type: string
+        required: false
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+env:
+  MAIN_LINE: docs-v2
+  VERSION: ${{ inputs.platform-version || vars.DOCS_PLATFORM_VERSION || 'latest' }}
+  WSO2_DOCS_PUBLISHED_MANIFEST: ${{ vars.DOCS_PUBLISHED_MANIFEST }}
+jobs:
+  plan:
+    name: the Editions to release
+    runs-on: ubuntu-latest
+    outputs:
+      editions: ${{ steps.plan.outputs.editions }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Platform (@choreolabs/docs)
+        run: npm install --global --ignore-scripts "@choreolabs/docs@$VERSION"
+      - id: plan
+        name: Find the Edition, or every Edition the Doc spaces list
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          WANTED: ${{ inputs.edition }}
+        run: |
+          # Every listed Edition: with a dev release for its key, or without one.
+          wso2-docs changes . --branch "$MAIN_LINE" > "$RUNNER_TEMP/changes.json"
+          wanted="${WANTED%/}"
+          editions=$(jq -c --arg w "$wanted" '[.editions[], .released[]] | map(select($w == "all" or .folder == $w)) | sort_by(.folder) | map({folder, docSpace, edition})' "$RUNNER_TEMP/changes.json")
+          if [ "$editions" = '[]' ]; then
+            echo "::error::No Edition folder \"$wanted\" that a Doc space lists. The Editions: $(jq -r '[.editions[], .released[]] | map(.folder) | sort | join(", ")' "$RUNNER_TEMP/changes.json")"
+            exit 1
+          fi
+          echo "editions=$editions" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: ${{ matrix.edition.folder }}
+    needs: plan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.plan.outputs.editions) }}
+    concurrency:
+      group: docs-production-release-${{ matrix.edition.docSpace }}-${{ matrix.edition.edition }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the Platform (@choreolabs/docs)
+        run: npm install --global --ignore-scripts "@choreolabs/docs@$VERSION"
+      - id: release
+        name: Publish the Edition's production release
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FOLDER: ${{ matrix.edition.folder }}
+          EDITION: ${{ matrix.edition.edition }}
+        run: |
+          # An exact version is checked against the installed one; a dist-tag (latest, next) cannot be.
+          version=(); [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]] && version=(--platform-version "$VERSION")
+          wso2-docs release-edition "$FOLDER" --edition "$EDITION" --kind production --branch "$MAIN_LINE" "${version[@]}" \
+            --github-output "$GITHUB_OUTPUT" > "$RUNNER_TEMP/release.json"
+          jq -r 'if .skipped then "`\(.tag)` already has the inputs key of `\(.folder)`: nothing built, nothing released"
+            elif .from then "Released `\(.tag)` with the archive of `\(.from)` (the same inputs key, Platform \(.platformVersion)): nothing built"
+            else "Released `\(.tag)`: `\(.folder)` built with Platform \(.platformVersion)" end' "$RUNNER_TEMP/release.json" >> "$GITHUB_STEP_SUMMARY"
