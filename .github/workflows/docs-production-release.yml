@@ -28,5 +28,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "::error::Nothing was released. Start this workflow again and choose docs-v2 in 'Use workflow from' (this run used ${{ github.ref_name }})."
+          echo "::error::Nothing was released. Start this workflow again and choose docs-v2 in 'Use workflow from' (this run used $GITHUB_REF_NAME)."
           exit 1
