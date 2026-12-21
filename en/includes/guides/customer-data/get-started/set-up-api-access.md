@@ -18,11 +18,7 @@ Your backend and your administration tools call the [{{ cd_name }} API]({{base_p
     - Set **Token type** to **JWT**.
     - Add `iam-cds` to **Audience**. The client ID of the application remains an audience by default.
 
-    {% if product_name == "WSO2 Identity Server" %}
-
     ![Access Token settings with the JWT token type and the iam-cds audience]({{base_path}}/assets/img/guides/customer-data/m2m-access-token-audience.png){: width="600" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
-
-    {% endif %}
 
 4. Click **Update**.
 
@@ -175,13 +171,9 @@ Authorize only the resources and scopes that each task needs. See [API resources
 
 For child-organization operations, see [Scopes of child organizations]({{base_path}}/references/customer-data/api-resources-and-scopes/#scopes-of-child-organizations).
 
-{% if product_name == "WSO2 Identity Server" %}
-
 ## Next steps
 
 [Try the quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/) to see profile unification in a sample application.
-
-{% endif %}
 
 ## Related
 

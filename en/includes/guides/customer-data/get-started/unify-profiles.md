@@ -1,4 +1,12 @@
-{% if product_name == "WSO2 Identity Server" and is_version > "7.2.0" %}
+{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0") %}
+{% set release = "0.2.0" %}
+{% if product_name == "WSO2 Identity Server" %}
+{% set idp = "Identity Server" %}
+{% set placeholders = "Replace `<CDD_HOME>` with the CDD installation path. If your servers don't run on the default localhost URLs, change them." %}
+{% else %}
+{% set idp = product_name %}
+{% set placeholders = "Replace `<your-organization-name>` with the name of your organization." %}
+{% endif %}
 
 # Unify anonymous and registered profiles
 
@@ -6,44 +14,50 @@ Save a trip as a guest in Wayfinder, a sample travel application. Then sign in a
 
 ## Before you begin
 
-- Use an isolated local test environment with fictional data. Run {{ product_name }} 7.3.0 at update level 7.3.0.27 or later. [Install and connect CDD](https://github.com/wso2/identity-customer-data-service/blob/wayfinder-sample-v0.1.0/docs/guides/on-prem-installation.md), then [enable CDD]({{base_path}}/guides/customer-data/get-started/enable-customer-data-directory/) for the root organization.
-- Use an Identity Server administrator account for setup. After you enable CDD, [create a separate test user and set a password for them]({{base_path}}/guides/users/onboard-users/#onboard-single-user). Identity Server synchronizes the new user to CDD, which creates a permanent profile. Use the test account to sign in to Wayfinder.
+{% if product_name == "WSO2 Identity Server" -%}
+
+- Use an isolated local test environment with fictional data. Run {{ product_name }} 7.3.0 at update level 7.3.0.27 or later. [Install and connect CDD](https://github.com/wso2/identity-customer-data-service/blob/wayfinder-sample-v{{ release }}/docs/guides/on-prem-installation.md), then [enable CDD]({{base_path}}/guides/customer-data/get-started/enable-customer-data-directory/) for the root organization.
+{%- else -%}
+- Use a test organization with fictional data. [Enable CDD]({{base_path}}/guides/customer-data/get-started/enable-customer-data-directory/) for it.
+{%- endif %}
+- [Register a machine-to-machine application]({{base_path}}/guides/applications/register-machine-to-machine-app/) for setup, such as **Wayfinder setup**. On its **Authorization** tab, authorize these API resources:
+    - **Application Management API**, with all scopes.
+    - **API Resource Management API**, with **View API Resource**.
+    - **Identity Governance Management API**, with **View Identity Governance**.
+- After you enable CDD, [create a test user and set a password for them]({{base_path}}/guides/users/onboard-users/#onboard-single-user). {{ idp }} synchronizes the new user to CDD, which creates a permanent profile. Use the test account to sign in to Wayfinder.
 - Install Node.js 22.12 or later with npm. Run the commands in Bash.
 
 ## Download, set up, and run Wayfinder
 
-1. On the Wayfinder release page, select `sample-app-wayfinder-0.1.0.zip` under **Assets**. Extract the ZIP and install the dependencies from the extracted directory. [Wayfinder release](https://github.com/wso2/identity-customer-data-service/releases/tag/wayfinder-sample-v0.1.0) · [View source](https://github.com/wso2/identity-customer-data-service/tree/wayfinder-sample-v0.1.0/samples/apps/wayfinder-sample)
+1. On the Wayfinder release page, select `sample-app-wayfinder-{{ release }}.zip` under **Assets**. Extract the ZIP and install the dependencies from the extracted directory. [Wayfinder release](https://github.com/wso2/identity-customer-data-service/releases/tag/wayfinder-sample-v{{ release }}) · [View source](https://github.com/wso2/identity-customer-data-service/tree/wayfinder-sample-v{{ release }}/samples/apps/wayfinder-sample)
 
     ```bash
     npm ci
     ```
 
-2. If both services use the bundled localhost certificate, replace `<CDD_HOME>` with the CDD installation path and run the following command.
+2. Run setup with the setup application. {{ placeholders }} Keep `backend/.env` private because it contains the application credentials.
+
+    !!! note "If port 3000 is in use"
+
+        Export `APP_BASE_URL` before your first setup with an available localhost HTTP URL such as `http://localhost:3015`.
 
     ```bash
-    export NODE_EXTRA_CA_CERTS="<CDD_HOME>/repository/resources/security/server.crt"
-    ```
-
-    If Node.js needs to trust different certificates for the two services, point `NODE_EXTRA_CA_CERTS` to a PEM bundle containing both. Your browser must also trust the Identity Server certificate.
-
-3. Run setup with the administrator account. Keep `backend/.env` private because it contains the application credentials.
-
-    !!! note "If you use different URLs"
-
-        The defaults are `https://localhost:9443` for Identity Server and `https://localhost:8900/t/carbon.super/cds/api/v1` for CDD. Export `IS_BASE_URL` or `CDD_BASE_URL` before setup if either URL differs. Include the organization path and `/cds/api/v1` in the CDD URL.
-
-        If port 3000 is in use, export `APP_BASE_URL` before your first setup with an available localhost HTTP URL such as `http://localhost:3015`.
-
-    ```bash
-    read -r -p 'Identity Server administrator username: ' IS_ADMIN_USERNAME
-    read -r -s -p 'Identity Server administrator password: ' IS_ADMIN_PASSWORD
+    {% if product_name == "WSO2 Identity Server" %}export NODE_EXTRA_CA_CERTS="<CDD_HOME>/repository/resources/security/server.crt"
+    {% endif %}export IS_BASE_URL='{{ content.sdkconfig.baseUrl }}'
+    export CDD_BASE_URL='{{ content.cds.baseUrl }}/cds/api/v1'
+    read -r -p 'Client ID of the setup application: ' IS_ADMIN_CLIENT_ID
+    read -r -s -p 'Client secret of the setup application: ' IS_ADMIN_CLIENT_SECRET
     printf '\n'
-    export IS_ADMIN_USERNAME IS_ADMIN_PASSWORD
+    export IS_ADMIN_CLIENT_ID IS_ADMIN_CLIENT_SECRET
     npm run setup
-    unset IS_ADMIN_PASSWORD
+    unset IS_ADMIN_CLIENT_SECRET
     ```
 
-    Setup creates or reuses two applications in Identity Server. **Wayfinder sample - web** signs users in with OpenID Connect. **Wayfinder sample - CDD access** gives the Wayfinder backend scoped access to manage profiles and record consent.
+{% if product_name == "WSO2 Identity Server" %}
+    `NODE_EXTRA_CA_CERTS` makes Node.js trust the bundled localhost certificate that both services use. If they use different certificates, point it to a PEM bundle that contains both. Your browser must also trust the Identity Server certificate.
+
+{% endif %}
+    Setup creates or reuses two applications in {{ idp }}. **Wayfinder sample - web** signs users in with OpenID Connect. **Wayfinder sample - CDD access** gives the Wayfinder backend scoped access to manage profiles and record consent.
 
     In CDD, setup defines the travel attributes and the **Travel personalization** consent category. The category covers **Viewed destinations**, **Saved destinations**, **Explored destinations**, and **Preferred cabin**. Setup also provisions a separate **Newsletter** category and its **Newsletter email** attribute for another feature in the sample.
 
@@ -57,7 +71,7 @@ Save a trip as a guest in Wayfinder, a sample travel application. Then sign in a
         - In **Customer Data** > **Profile Attributes**, look for the sample attributes. The three destination attributes use **Combine** and allow multiple values. **Preferred cabin** and **Newsletter email** use **Overwrite** and hold one value each. [Merge strategies]({{base_path}}/guides/customer-data/concepts/profile-attributes/#merge-strategies)
         - Use the CDD API to see which attributes each consent category covers. [Manage consent categories]({{base_path}}/guides/customer-data/profile-data/manage-consent-categories/)
 
-4. When setup reports `Done`, start Wayfinder in the same terminal.
+3. When setup reports `Done`, start Wayfinder in the same terminal.
 
     ```bash
     npm run dev
@@ -99,7 +113,7 @@ Save a trip as a guest in Wayfinder, a sample travel application. Then sign in a
   <figcaption>Wayfinder after a merge into an existing account profile.</figcaption>
 </figure>
 
-If **Bringing your trips over…** persists, reload the page in the same window. If it stays pending, check [user synchronization]({{base_path}}/guides/customer-data/#data-sync-with-wso2-identity-server).
+If **Bringing your trips over…** persists, reload the page in the same window.{% if product_name == "WSO2 Identity Server" %} If it stays pending, check [user synchronization]({{base_path}}/guides/customer-data/#data-sync-with-wso2-identity-server).{% endif %}
 
 To check the merge in the Console, open **Customer Data**, find the account profile by its ID, and select **Unified Profiles**. [View a profile]({{base_path}}/guides/customer-data/profiles/manage-profiles/#view-a-profile)
 
@@ -107,7 +121,7 @@ To check the merge in the Console, open **Customer Data**, find the account prof
 
 ## Clean up
 
-1. Stop Wayfinder. In the extracted directory, export the administrator credentials as you did for setup, run `npm run cleanup`, and unset `IS_ADMIN_PASSWORD`. The script removes the applications it created and lists any sample profile attributes and consent categories it created.
+1. Stop Wayfinder. In the extracted directory, export the URLs and the credentials of the setup application as you did for setup, run `npm run cleanup`, and unset `IS_ADMIN_CLIENT_SECRET`. The script removes the applications it created and lists any sample profile attributes and consent categories it created. It doesn't remove the setup application. Delete it from **Applications** when you no longer need it.
 2. Delete the test user from **User Management** > **Users**. CDD removes the user's permanent profile and any profiles merged into it. If you stopped before linking, [delete the temporary profile]({{base_path}}/guides/customer-data/profiles/manage-profiles/#delete-a-profile) using the ID you recorded.
 3. If you no longer need the sample configuration, remove the listed attributes from **Customer Data** > **Profile Attributes** and delete the listed consent categories through the CDD API. [Delete a consent category]({{base_path}}/guides/customer-data/profile-data/manage-consent-categories/#delete-a-consent-category)
 
