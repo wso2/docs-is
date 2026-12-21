@@ -1,0 +1,32 @@
+# The start file of "Docs production release" on this repo's default branch.
+#
+# GitHub shows the "Run workflow" button only for a workflow file that is on
+# the default branch. The workflow itself is on docs-v2
+# (.github/workflows/docs-production-release.yml there, copied from the Platform's
+# templates/content-repo/). A run uses the file of the branch you choose:
+# choose docs-v2 in "Use workflow from", and that file runs. This file does
+# no release; a run on another branch stops here and says so.
+#
+# Delete this file when docs-v2 becomes the default branch.
+name: Docs production release
+on:
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: "The Edition to release: its folder, such as agent-manager/1.0.0, or all for every Edition the repo's Doc spaces list"
+        type: string
+        required: true
+        default: all
+      platform-version:
+        description: "The Platform version to build with: a version of @choreolabs/docs or an npm dist-tag (left empty: the repo's DOCS_PLATFORM_VERSION variable, else latest)"
+        type: string
+        required: false
+permissions: {}
+jobs:
+  choose-docs-v2:
+    name: Choose the branch docs-v2
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Nothing was released. Start this workflow again and choose docs-v2 in 'Use workflow from' (this run used $GITHUB_REF_NAME)."
+          exit 1
