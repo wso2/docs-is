@@ -50,7 +50,9 @@ Follow the steps given below to configure branding preferences:
 3. Update the [UI branding options](#ui-branding-preferences) in the **General**, **Design**, **Advanced**, and **Text** tabs.
 
     !!! note
+        {% if product_name == "WSO2 Identity Server" and not (is_version == "7.1.0" or is_version > "7.3.0") %}
         - Text branding is currently not available for application-specific branding. You can still configure text branding at the organization level, and it will apply to all applications unless overridden by application-specific branding in other areas.
+        {% endif %}
         - If you leave any of the branding preferences empty, {{ product_name }} defaults will be used.
         - The real-time preview will show you a sample view as you update the values.
 
@@ -699,6 +701,24 @@ These placeholders provide flexibility in constructing URLs that adapt to differ
 
 You can add text branding to screens of your organization in a language listed under the `Locale` list of **Text** branding.
 
+{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and (is_version == "7.1.0" or is_version > "7.3.0")) %}
+
+You can set text preferences for the whole organization or for a single application:
+
+- **Organization**: The text preferences apply to all applications of the organization.
+- **Application**: Select the application and open the **Text** tab. The text preferences apply only to that application and override the text preferences of the organization.
+
+![{{ product_name }} Console - Application text branding]({{base_path}}/assets/img/guides/branding/application-text-branding.png){: width="800" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
+
+{% if product_name == "WSO2 Identity Server" and is_version == "7.1.0" %}
+!!! note
+    Text preferences for a single application are available from **update level 7.1.0.100** onwards. See the instructions on [updating WSO2 products](https://updates.docs.wso2.com/en/latest/).
+{% endif %}
+
+An application without its own text preferences inherits them. For more information, see [UI branding inheritance]({{base_path}}/guides/organization-management/inheritance-in-organizations/ui-branding-inheritance/#application-specific-branding).
+
+{% endif %}
+
 Listed below are the text branding preferences you can apply to the screens in your organization.
 
 <table>
@@ -765,7 +785,9 @@ Listed below are the text branding preferences you can apply to the screens in y
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version != "7.0.0") %}
 !!! note
     - Adding custom fields to the text preferences is not supported.
+    {% if product_name == "WSO2 Identity Server" and not (is_version == "7.1.0" or is_version > "7.3.0") %}
     - Text branding is currently not available for application-specific branding.
+    {% endif %}
 
 {% else %}
 !!! note
