@@ -47,7 +47,7 @@ The following API contract defines the request and response structures that your
 <tbody>
 <tr>
 <td>grantType</td>
-<td>The OAuth2 grant type used for the token request, such as `authorization_code`, `password`, `refresh_token`, `organization_switch` or `urn:ietf:params:oauth:grant-type:device_code`.</td>
+<td>The OAuth2 grant type used for the token request, such as `authorization_code`, `password`, `refresh_token`, `organization_switch` or `urn:ietf:params:oauth:grant-type:device_code`.{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.3.0") %} For token exchange, the value is `urn:ietf:params:oauth:grant-type:token-exchange`.{% endif %}</td>
 </tr>
 <tr>
 <td>responseType</td>
