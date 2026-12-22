@@ -24,7 +24,7 @@ Before you begin, ensure you have the following:
 2. Create a flow for sign-in and enable the verification methods you want to offer, such as passkeys or authenticator apps. Take note of the flow's **action code**, for example, `sign-in`.
 
     !!! tip
-        You can create separate flows for different situations, for example, one for sign-in and another for registration. Each flow has its own action code.
+        If you plan to [add Authsignal to registration or password recovery](#add-authsignal-to-registration-and-password-recovery), create a separate flow for each of them, for example, a `sign-up` flow for registration. Each flow has its own action code.
 
 3. Go to **Settings** > **API keys** and take note of the following:
 
@@ -41,7 +41,7 @@ Before you begin, ensure you have the following:
 
     - **Secret key**: The Server API secret key from the Authsignal Portal.
     - **Region**: The region of your Authsignal tenant.
-    - **Action code**: The action code of your sign-in flow. {{ product_name }} runs this flow unless you choose a different one for a specific step.
+    - **Action code for login**: The action code of your sign-in flow. {{ product_name }} runs this flow when users sign in to applications. Registration and password recovery don't use it, because each Authsignal step in those flows has its own action code.
 
     ![Authsignal settings]({{base_path}}/assets/img/guides/mfa/authsignal/connector-configuration.png){: width="700" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
@@ -84,7 +84,7 @@ To do so, add a [conditional authentication]({{base_path}}/guides/authentication
 var onLoginRequest = function (context) {
     executeStep(1, {
         onSuccess: function (context) {
-            var isAdmin = hasAnyOfTheRoles(context.currentKnownSubject, ["admin"]);
+            var isAdmin = hasAnyOfTheRolesV2(context, ["admin"]);
             executeStep(2, {
                 authenticatorParams: {
                     local: {
@@ -107,12 +107,12 @@ You can also ask users to verify themselves with Authsignal when they register, 
 
 2. Drag the **Authsignal** step into the flow:
 
-    - **Self registration**: Place it after the form that collects the user's details. The form must ask for an email address or a mobile number.
+    - **Self registration**: Place it after the form that collects the user's details and before the end of the flow, where the account gets created. The form must ask for an email address or a mobile number. Ask users to enter mobile numbers with the country code, for example, `+14155550123`.
     - **Invited user registration** and **password recovery**: Place it after the user is identified and before the password step.
 
     ![Registration flow with the Authsignal step]({{base_path}}/assets/img/guides/mfa/authsignal/registration-flow.png){: width="800" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
-3. Optionally, select the Authsignal step and enter an **Action code** to run a different Authsignal flow for this step, for example, a `sign-up` flow for registration. If you leave it empty, the step uses the action code from the Authsignal settings.
+3. Select the Authsignal step and enter the **Action code** of the Authsignal flow to run, for example, `sign-up` for registration. The action code is required. The step doesn't use the **Action code for login** from the Authsignal settings.
 
     ![Action code of the Authsignal step]({{base_path}}/assets/img/guides/mfa/authsignal/action-code-property.png){: width="300" style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
 
@@ -121,14 +121,15 @@ You can also ask users to verify themselves with Authsignal when they register, 
 When a user registers, the verification methods they set up in Authsignal, such as a passkey, are saved to their new account, so they can use them the next time they sign in.
 
 !!! note
-    - For registration, the Authsignal flow must verify the email address or mobile number the user entered, for example, with an email or SMS one-time password.
-    - For password recovery, use an Authsignal flow that only verifies methods the user already has, and doesn't let them add new ones.
+    - For registration, the Authsignal flow must verify an email address or a mobile number, for example, with an email or SMS one-time password. If the user entered an email address or a mobile number in the registration form, the one Authsignal verifies must match it.
+    - If the registration form doesn't ask for an email address or a mobile number, and Authsignal verifies one, {{ product_name }} adds it to the new account. For example, if the form asks only for a mobile number and the Authsignal flow verifies an email address, the account gets both.
+    - For password recovery, enter the action code of an Authsignal flow that only verifies methods the user already has, and doesn't let them add new ones.
 
 ## What Authsignal updates in user profiles
 
 Authsignal updates the following details in a user's profile in {{ product_name }}.
 
-- **Verified email address and mobile number**: After a user registers, {{ product_name }} marks their email address as verified only if the user verified the same email address in Authsignal. The same applies to the mobile number. {{ product_name }} never copies an email address or mobile number from Authsignal to the user's profile.
+- **Verified email address and mobile number**: After a user registers, {{ product_name }} marks their email address as verified only if the user verified the same email address in Authsignal. The same applies to the mobile number. {{ product_name }} copies an email address or a mobile number from Authsignal to the user's profile only if the user didn't enter one during registration.
 
 - **Passkey status**: Each time a user completes an Authsignal flow, {{ product_name }} records whether the user has a passkey in Authsignal. It saves this in the `passkeyManagedExternally` attribute (`http://wso2.org/claims/identity/passkeyManagedExternally`) of the user. If saving it fails, the user can still sign in or register.
 
