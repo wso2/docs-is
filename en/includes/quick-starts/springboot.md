@@ -17,7 +17,7 @@ Welcome to the Spring Boot Quickstart guide! In this document, you will learn to
 
 !!! Info
 
-    The authorized redirect URL determines where {{product_name}} should send users after they successfully log in. Typically, this will be the web address where your app is hosted. For this guide, we'll use ` http://localhost:8080/login/oauth2/code/asgardeo`, as the authorized redirect URL .
+    The authorized redirect URL determines where {{product_name}} should send users after they successfully log in. Typically, this will be the web address where your app is hosted. For this guide, we'll use `http://localhost:8080/login/oauth2/code/asgardeo`, as the authorized redirect URL.
   
 
 Make a note of the following values from the **Protocol** and **Info** tabs of the registered application. You will need them during the **Step 4**
@@ -62,7 +62,7 @@ public class GreetingController {
 
 ```
 
-Create Thymeleaf template to generate the view for GreetingController in the `src/main/resources/templates/` location.   
+Create a Thymeleaf template to generate the view for GreetingController in the `src/main/resources/templates/` location.   
 
 
 ```html title="greeting.html"
@@ -133,9 +133,7 @@ To auto-configure Spring Security OAuth2 Client in your project, add spring-boot
 
 ## Configure Spring OAuth2 Client
 
-Add the following configuration parameters to `application.properties` file. 
-
-Add following configuration parameters to `application.properties` file, and make sure to replace the placeholders in the following code with the **`client-id`**, **`client-secret`** and **`issuer`** values you copied in **Step-1** during the application registration in the {{product_name}} console. 
+Add following configuration parameters to `application.properties` file, and make sure to replace the placeholders in the following code with the **`client-id`**, **`client-secret`** and **`issuer`** values you copied in **Step 1** during the application registration in the {{product_name}} console. 
 
 
 
@@ -184,7 +182,7 @@ To add the logout link modify `greeting.html` page as given below.
 
 ## Display logged in user details
 
-Modified the code as below to see logged in user details.
+Modify the code as below to see logged in user details.
 
 ```html title="greeting.html" hl_lines="18"
 
