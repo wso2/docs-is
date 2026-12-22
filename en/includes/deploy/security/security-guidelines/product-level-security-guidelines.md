@@ -69,6 +69,25 @@ HSTS is disabled by default to avoid interrupting development workflows that rel
 
 Make sure to enable HSTS for all the applications that are deployed in WSO2 Identity Server. This includes the WSO2 Identity Server Console and any other web applications. For instructions, see [Enable HTTP Strict Transport Security (HSTS) Headers]({{base_path}}/deploy/security/enable-hsts).
 
+### Content Security Policy (CSP)
+
+It is recommended to add the following header to the Console and My Account applications at the deployment level, to control which sites can load them in a frame:
+
+```
+Content-Security-Policy: frame-ancestors 'self'
+```
+
+Apply it only to the Console and My Account paths, including tenant-qualified paths such as `/t/<tenant_domain>/console`. Other endpoints, such as `/oidc/checksession`, are designed to be loaded in frames by your applications.
+
+!!! warning
+    Do not use `frame-ancestors 'none'`. The Console and My Account load their own pages in hidden frames for silent sign-in and session management, and `'none'` breaks these features.
+
+{% if is_version != "7.0.0" %}
+You can add this header using the [custom header filter]({{base_path}}/deploy/configure/custom-header-filter) or at the load balancer or reverse proxy.
+{% else %}
+You can add this header at the load balancer or reverse proxy.
+{% endif %}
+
 ### Browser cache
 
 If there are dynamic pages in your application with sensitive information, you need to prevent browser caching. This can be done by making sure that the applications deployed in your server will return the relevant HTTP response headers.
