@@ -69,6 +69,25 @@ HSTS is disabled by default to avoid interrupting development workflows that rel
 
 Make sure to enable HSTS for all the applications that are deployed in WSO2 Identity Server. This includes the WSO2 Identity Server Console and any other web applications. For instructions, see [Enable HTTP Strict Transport Security (HSTS) Headers]({{base_path}}/deploy/security/enable-hsts).
 
+### Content Security Policy (CSP)
+
+It is recommended to add the following header to the Console and My Account applications at the deployment level, to control which sites can load them in a frame:
+
+```
+Content-Security-Policy: frame-ancestors 'self'
+```
+
+Apply it only to the Console and My Account paths, including tenant-qualified paths such as `/t/<tenant_domain>/console`. Other endpoints, such as `/oidc/checksession`, are designed to be loaded in frames by your applications.
+
+!!! warning
+    Do not use `frame-ancestors 'none'`. The Console and My Account load their own pages in hidden frames for silent sign-in and session management, and `'none'` breaks these features.
+
+{% if is_version != "7.0.0" %}
+You can add this header using the [custom header filter]({{base_path}}/deploy/configure/custom-header-filter) or at the load balancer or reverse proxy.
+{% else %}
+You can add this header at the load balancer or reverse proxy.
+{% endif %}
+
 ### Browser cache
 
 If there are dynamic pages in your application with sensitive information, you need to prevent browser caching. This can be done by making sure that the applications deployed in your server will return the relevant HTTP response headers.
@@ -123,6 +142,21 @@ When connecting WSO2 Identity Server to external databases or a user store (LDAP
 The majority of users only need to sign in to connected service providers via WSO2 Identity Server. Such users should not have permission to sign in to the WSO2 Identity Server Console.
 
 Make sure that the permission for signing in to the WSO2 Identity Server Console is granted only to users that need to use the Console. Instead of granting all permissions to one administrator, distribute the responsibilities among multiple administrators by assigning different permissions. For instructions, see [Manage User Roles]({{base_path}}/guides/users/manage-roles/).
+
+### Role management permissions
+
+{{product_name}} does not restrict which roles a user with role management permissions can manage. Such a user can:
+
+- assign any role in the organization, including the **Administrator** role, to any user, including themselves.
+- add any available permission to any role, including the roles assigned to themselves.
+
+A user who can update groups can reach the same result by adding users to a group that is assigned to a role.
+
+Treat these permissions as equal to administrator access. This applies to role and group management permissions in the root organization and in each child organization.
+
+- Grant role and group management permissions only to trusted administrators.
+- Do not add these permissions to roles meant for limited tasks, such as help desk or support roles.
+- Regularly review which users and groups are assigned roles that include these permissions.
 
 ### API invocation
 

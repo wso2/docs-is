@@ -8,8 +8,7 @@ Public clients such as SPAs, mobile apps can't store credentials securely. Those
 
 
 !!! note
-    - Revoking a refresh token via the revocation endpoint will not revoke the respective access token.
-    - Revoking an access token via the revocation endpoint will not revoke the respective refresh token.
+    An access token and the refresh token issued with it are revoked together. Revoking either token via the revocation endpoint makes both tokens unusable.{% if product_name == "WSO2 Identity Server" and is_version > "7.1.0" %} However, if you have enabled [non-persistent access tokens]({{base_path}}/deploy/token-persistence/#optimizing-jwt-access-token-persistence), revoking a refresh token does not revoke the JWT access tokens issued with it, because {{ product_name }} does not store those access tokens.{% endif %}
 
 **Token revocation endpoint**
 

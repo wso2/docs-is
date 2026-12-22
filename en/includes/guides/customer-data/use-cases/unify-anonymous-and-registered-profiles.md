@@ -3,10 +3,8 @@
 
 # Unify anonymous and registered profiles
 
-{% if product_name == "WSO2 Identity Server" %}
 !!! tip
     Try this journey in a sample application with the [quickstart]({{base_path}}/guides/customer-data/get-started/unify-profiles/).
-{% endif %}
 
 This use case keeps a visitor's activity attached to them as they go from an anonymous visitor to a registered user.
 
