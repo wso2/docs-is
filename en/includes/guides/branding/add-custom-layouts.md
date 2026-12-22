@@ -208,6 +208,139 @@ Select **Custom** layout as the **Login Layout** and click **Save & Publish** to
 
 6. Refresh the browser and check out the added custom layout.
 
+{% if product_name == "WSO2 Identity Server" and is_version == "7.1.0" %}
+
+## Add custom layouts for organizations
+
+If you have set up [organizations]({{base_path}}/guides/organization-management/manage-organizations/), you can add a custom layout for an organization. The steps above place the layout in the `carbon.super` folder, which serves the root organization. An organization uses a folder of its own, named with the organization ID.
+
+{% if product_name == "WSO2 Identity Server" and is_version == "7.1.0" %}
+!!! note "Required updates"
+    Custom layouts for organizations require update level 66 or later. To have the login page fall back to the default layout when an organization has no layout folder of its own (see [Step 3](#step-3-publish-the-custom-layout-for-the-organization)), you need update level 83 or later.
+{% endif %}
+
+!!! tip
+    The steps below use `authenticationendpoint` as the example. To apply the custom layout to all pages, repeat Steps 1 and 2 for `accountrecoveryendpoint` and `x509certificateauthenticationendpoint`. You need to build only once.
+
+### Step 1: Create the layout folder for the organization
+
+1. In the `webapps/authenticationendpoint/extensions/layouts/custom` folder, create a folder named with the organization ID.
+
+2. To add a layout for a specific application of the organization, create an `apps` folder inside it, and a folder named with the application ID inside `apps`.
+
+    ```
+    └── extensions
+        └── layouts
+            └── custom
+                ├── carbon.super
+                └── <ORGANIZATION_ID>
+                    └── apps
+                        └── <APPLICATION_ID>
+    ```
+
+    {% if product_name == "WSO2 Identity Server" and is_version == "7.1.0" %}
+    !!! note "Application-level layouts inherited from a parent organization"
+        From update level 83, an application in an organization can use the custom layout of an ancestor organization's application-level branding that it inherits. This is turned off by default. To turn it on, add the following to the `<IS_HOME>/repository/conf/deployment.toml` file.
+
+        ```toml
+        [webappscommon]
+        inherit_app_level_custom_layout = true
+        ```
+
+        When it is turned off, the layout is read from the requesting organization and application. Organization-level layouts are not affected.
+    {% endif %}
+
+3. Create the following files and the folder inside the `<ORGANIZATION_ID>` folder (or the `<APPLICATION_ID>` folder for an application-specific layout):
+    - `body.html` file
+    - `styles.css` file
+    - `script.js` file
+    - `assets` folder
+
+    !!! note
+        You do not create the `body.ser` file manually. The build in [Step 2](#step-2-add-the-layout-design-for-the-organization) generates it.
+
+### Step 2: Add the layout design for the organization
+
+1. Add the layout code to the folder you created.
+
+    1. Copy the code snippet from the [html file](https://github.com/wso2/docs-is/tree/master/en/identity-server/{{is_version}}/docs/assets/code-samples/body.html){target="_blank"} into the `body.html` file.
+
+    2. Copy the code snippet from the [css file](https://github.com/wso2/docs-is/tree/master/en/identity-server/{{is_version}}/docs/assets/code-samples/styles.css){target="_blank"} into the `styles.css` file.
+
+    3. Copy the code snippet from the [javascript file](https://github.com/wso2/docs-is/tree/master/en/identity-server/{{is_version}}/docs/assets/code-samples/script.js){target="_blank"} into the `script.js` file.
+
+    4. Copy the [illustration.svg file](https://github.com/wso2/docs-is/tree/master/en/identity-server/{{is_version}}/docs/assets/code-samples/illustration.svg){target="_blank"} into the `assets` folder.
+
+    5. In the `body.html` file, replace `carbon.super` with the organization ID in the illustration image path and the script path. For an application-specific layout, use `<ORGANIZATION_ID>/apps/<APPLICATION_ID>` instead.
+
+        ```html
+        <img src="extensions/layouts/custom/<ORGANIZATION_ID>/assets/illustration.svg" alt="Auth Page Illustration Image">
+        ...
+        <script src="extensions/layouts/custom/<ORGANIZATION_ID>/script.js"></script>
+        ```
+
+2. Download the relevant [identity-apps source code]({{content.identity_apps_core_release_url}}){target="_blank"} from GitHub and extract it. This directory will be referred to as `IDENTITY_APPS_HOME` in the next steps.
+
+3. Setup the development tools.
+    1. Install [JDK 11](https://openjdk.org/projects/jdk/)
+    2. Install [Maven](https://maven.apache.org/download.cgi).
+
+4. Follow the steps below to build the layouts.
+
+    1. Copy the `<IS_HOME>/repository/deployment/server/webapps/authenticationendpoint/extensions/layouts/custom` directory, which contains the `<ORGANIZATION_ID>` folder, and place it into the `<IDENTITY_APPS_HOME>/identity-apps-core/components/login-portal-layouts/layouts` directory.
+
+    2. Navigate to the `<IDENTITY_APPS_HOME>/identity-apps-core/components/login-portal-layouts` directory and build the source code using the `mvn clean install` command. The build must succeed before you continue.
+
+    3. Copy the compiled `<ORGANIZATION_ID>` folder from the `<IDENTITY_APPS_HOME>/identity-apps-core/apps/authentication-portal/src/main/webapp/extensions/layouts/custom` directory and paste it into the `<IS_HOME>/repository/deployment/server/webapps/authenticationendpoint/extensions/layouts/custom` directory. Replace the existing `<ORGANIZATION_ID>` folder. The compiled folder contains the generated `body.ser` file.
+
+    !!! tip
+        The same build generates the compiled layout for all the apps. To apply the layout to the other apps, copy the compiled `<ORGANIZATION_ID>` folder in the same way:
+
+        - **accountrecoveryendpoint:** from `<IDENTITY_APPS_HOME>/identity-apps-core/apps/recovery-portal/src/main/webapp/extensions/layouts/custom`
+        - **x509certificateauthenticationendpoint:** from `<IDENTITY_APPS_HOME>/identity-apps-core/apps/x509-certificate-authentication-portal/src/main/webapp/extensions/layouts/custom`
+
+### Step 3: Publish the custom layout for the organization
+
+The organization uses its custom layout only after it publishes its own branding.
+
+1. Switch to the organization in the {{product_name}} Console.
+2. Go to **Branding** > **Styles & Text** > **Design**.
+3. Select **Custom** as the **Login Layout** and click **Save & Publish**.
+
+!!! note
+    Until the organization publishes its own branding, it inherits the branding of its parent, and the layout files are read from the parent's folder. The organization's own folder is ignored. Branding is inherited as a whole. See [UI branding inheritance]({{base_path}}/guides/organization-management/inheritance-in-organizations/ui-branding-inheritance/) for details.
+
+### Step 4: Verify the custom layout
+
+1. Open the sign-in page of the organization and refresh the browser. The custom layout should appear.
+2. To check which organization the layout is read from, call the branding preference resolve API.
+
+    ```bash
+    curl -k 'https://localhost:9443/o/<organization-id>/api/server/v1/branding-preference/resolve?type=ORG&name=<organization-id>&locale=en-US'
+    ```
+
+    In the response, read `resolvedFrom.organization`. This field is available from update level 83. On earlier update levels, read `resolvedFrom.name` instead.
+
+    - If it is the ID of the parent organization (or `carbon.super`), the organization inherits, and the layout files are read from that organization's folder.
+    - If it is the organization's own ID, the layout files are read from its own folder.
+
+    The Console shows **Custom** as selected even in an organization that only inherits it, so use this check instead of the Console.
+
+### Prevent the default layout from appearing
+
+If an organization only inherits its branding, the **Design** tab shows **Custom** as selected. If an administrator saves any field in that organization, such as the display name, logo or colors, the organization stores `activeLayout: custom` for itself and starts resolving branding from its own level.
+
+If the organization has no folder of its own, the login page then shows the default layout instead of the parent's custom layout{% if product_name == "WSO2 Identity Server" and is_version == "7.1.0" %}, and nothing is logged (update level 83 and later){% else %}, and nothing is logged{% endif %}. To avoid this, add the layout files to the organization's folder before saving any branding change.
+
+### Revert to the parent's layout
+
+To make an organization use its parent's layout again, switch to that organization, go to **Branding** > **Styles & Text** > **Danger Zone** and click **Revert to default**.
+
+- Application-specific branding has its own revert. Revert it separately for each application.
+- Reverting removes all branding saved at that level, including any custom text. For more information, see [Configure UI branding]({{base_path}}/guides/branding/configure-ui-branding/#revert-branding).
+
+{% endif %}
+
 
 ## Best Practices
 
