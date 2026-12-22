@@ -121,17 +121,13 @@ You can also ask users to verify themselves with Authsignal when they register, 
 When a user registers, the verification methods they set up in Authsignal, such as a passkey, are saved to their new account, so they can use them the next time they sign in.
 
 !!! note
-    - For registration, the Authsignal flow must verify an email address or a mobile number, for example, with an email or SMS one-time password. If the user entered an email address or a mobile number in the registration form, the one Authsignal verifies must match it.
-    - If the registration form doesn't ask for an email address or a mobile number, and Authsignal verifies one, {{ product_name }} adds it to the new account. For example, if the form asks only for a mobile number and the Authsignal flow verifies an email address, the account gets both.
-    - For password recovery, enter the action code of an Authsignal flow that only verifies methods the user already has, and doesn't let them add new ones.
+    - For registration, the Authsignal flow must verify an email address or a mobile number that matches the one the user entered. If the form didn't ask for it, {{ product_name }} adds the verified one to the new account.
+    - For password recovery, use an Authsignal flow that only verifies the user's existing methods.
 
 ## What Authsignal updates in user profiles
 
-Authsignal updates the following details in a user's profile in {{ product_name }}.
-
-- **Verified email address and mobile number**: After a user registers, {{ product_name }} marks their email address as verified only if the user verified the same email address in Authsignal. The same applies to the mobile number. {{ product_name }} copies an email address or a mobile number from Authsignal to the user's profile only if the user didn't enter one during registration.
-
-- **Passkey status**: Each time a user completes an Authsignal flow, {{ product_name }} records whether the user has a passkey in Authsignal. It saves this in the `passkeyManagedExternally` attribute (`http://wso2.org/claims/identity/passkeyManagedExternally`) of the user. If saving it fails, the user can still sign in or register.
+- **Verified email address and mobile number**: After registration, {{ product_name }} marks them as verified only if the user verified the same ones in Authsignal.
+- **Passkey status**: After each Authsignal flow, {{ product_name }} saves whether the user has a passkey in Authsignal in the `passkeyManagedExternally` attribute.
 
 ## Recover from a failed account link
 
