@@ -262,18 +262,22 @@ The table manages these settings across the following user interfaces:
     </tbody>
 </table>
 
-!!! Danger "Only for display purposes"
-
-    {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version not in ["7.0.0", "7.1.0", "7.2.0", "7.3.0"]) %}The **Display** and **Required** settings{% else %}These settings{% endif %} only control how the attributes behave in WSO2-managed user interfaces. They **do not** affect backend or API validation.
-
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version not in ["7.0.0", "7.1.0", "7.2.0", "7.3.0"]) %}
 
-!!! note "Read-only attributes in SCIM 2.0 APIs"
+!!! note "Attribute settings and SCIM 2.0 APIs"
 
     {% if product_name == "WSO2 Identity Platform" %}For organizations created on or after **January 20, 2027**, the{% else %}The{% endif %} **Read-only** setting also applies to attribute updates through the SCIM 2.0 APIs. The **Administrator Console** setting applies to the `/scim2/Users` and `/scim2/Bulk` endpoints, and the **End-User Profile** setting applies to the `/scim2/Me` endpoint. `PUT` requests ignore the values of read-only attributes and keep their existing values, and `PATCH` requests that update a read-only attribute fail.
 {% if product_name == "WSO2 Identity Platform" %}
     If your organization was created before that date and you need this, contact {{ product_name }} support through the [WSO2 cloud support portal](https://cloud-support.wso2.com/){:target="_blank"}.
 {% endif %}
+
+    The **Display** and **Required** settings only control how the attributes behave in WSO2-managed user interfaces and **do not** affect backend or API validation.
+
+{% else %}
+
+!!! Danger "Only for display purposes"
+
+    These settings only control how the attributes behave in WSO2-managed user interfaces. They **do not** affect backend or API validation.
 
 {% endif %}
 
