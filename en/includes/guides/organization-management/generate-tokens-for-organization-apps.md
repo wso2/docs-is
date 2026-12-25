@@ -1,5 +1,9 @@
 # Generate tokens for organization applications
 
+{% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version >= "7.1.0") %}
+If you haven't created an application yet, see [Create an application in an organization]({{base_path}}/guides/organization-management/organization-applications/).
+
+{% endif %}
 After you authorize applications to API resources and assign users to the appropriate roles, you can generate tokens to access the protected resources. Organization applications support the following OAuth 2.0 grant types to generate tokens and issue scopes.
 
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0" ) %}

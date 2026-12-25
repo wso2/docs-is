@@ -1,6 +1,6 @@
 # Create an application in an organization
 
-Organization administrators can create and mange applications directly within their organizations. These applications can access and consume the organization’s API resources. To create an application, it must meet the following conditions:
+Organization administrators can create and manage applications directly within their organizations. These applications can access and consume the organization’s API resources. To create an application, it must meet the following conditions:
 
 - Use OAuth2.
 {% if product_name == "WSO2 Identity Platform" or (product_name == "WSO2 Identity Server" and is_version > "7.2.0" ) %}
@@ -80,3 +80,5 @@ You can find the created applications in the **Application** section of your org
 {% endif %}
 
 ![Organization Application Edit]({{base_path}}/assets/img/guides/applications/organization-applications/organization-application-edit.png){: style="display: block; margin: 0; border: 0.3px solid lightgrey;"}
+
+To request an access token for this application, use the organization-specific token endpoint described in [Generate tokens for organization applications]({{base_path}}/guides/organization-management/generate-tokens-for-organization-apps/).
